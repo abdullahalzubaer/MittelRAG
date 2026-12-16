@@ -1,0 +1,14 @@
+{
+  "dataset": "german",
+  "date": "2026-12-16T214142Z",
+  "embedding_model": "Qwen/Qwen3-Embedding-4B",
+  "passage_chars": 800,
+  "new": 6186,
+  "changed": 0,
+  "deleted": 0,
+  "unchanged": 0,
+  "failed": 0,
+  "skipped": 0,
+  "embedded_passages": 12100,
+  "seconds": 248.2
+}

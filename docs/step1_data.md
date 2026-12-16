@@ -1,4 +1,4 @@
-[README](../README.md) · Step 2: connector (next) →
+[README](../README.md) · [Step 2: connector](step2_connector.md) →
 
 # Step 1: data and models
 

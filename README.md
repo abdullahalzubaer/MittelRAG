@@ -14,6 +14,7 @@ documents ─► connector ─► policy tag ─► search ─► answer with so
 | Step | What | Doc | Script |
 |---|---|---|---|
 | 1 | Data and models | [`step1_data.md`](docs/step1_data.md) | [`01_data.py`](scripts/01_data.py), [`01b_check_unanswerable.py`](scripts/01b_check_unanswerable.py) |
+| 2 | Connector: new, changed and deleted files | [`step2_connector.md`](docs/step2_connector.md) | [`02_connector.py`](scripts/02_connector.py), [`02a_passage_size.py`](scripts/02a_passage_size.py), [`02b_try_connector.py`](scripts/02b_try_connector.py), [`02c_instruction.py`](scripts/02c_instruction.py) |
 
 Also: [`RESEARCH.md`](RESEARCH.md) (questions, data, limitations), [`PROGRESS.md`](PROGRESS.md) (status, log),
 [`AGENTS.md`](AGENTS.md) (rules for this repo).
@@ -24,6 +25,8 @@ Also: [`RESEARCH.md`](RESEARCH.md) (questions, data, limitations), [`PROGRESS.md
 python3.10 -m venv .venv && .venv/bin/python -m pip install -r requirements.lock && .venv/bin/python -m pip install --no-deps -e .
 cp .env.example .env                       # add your keys
 .venv/bin/python scripts/01_data.py        # 1.4 GB download, needs about 9 GB memory
+docker compose up -d                       # starts the database, Qdrant
+.venv/bin/python scripts/02_connector.py   # fills it; about 25 minutes the first time, seconds after that
 .venv/bin/python -m pytest
 ```
 

@@ -1,0 +1,14 @@
+{
+  "dataset": "wix",
+  "date": "2026-12-16T215034Z",
+  "embedding_model": "Qwen/Qwen3-Embedding-4B",
+  "passage_chars": 800,
+  "new": 6221,
+  "changed": 0,
+  "deleted": 0,
+  "unchanged": 0,
+  "failed": 0,
+  "skipped": 0,
+  "embedded_passages": 23631,
+  "seconds": 527.9
+}

@@ -9,6 +9,9 @@ __pycache__/
 data/raw/
 data/*/*.jsonl
 
+# built by scripts/02_connector.py
+data/share/
+
 # raw model outputs; the small record per run (runs/**/record.json) is committed
 runs/**/*.jsonl
 

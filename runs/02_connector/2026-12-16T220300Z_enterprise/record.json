@@ -1,0 +1,14 @@
+{
+  "dataset": "enterprise",
+  "date": "2026-12-16T220300Z",
+  "embedding_model": "Qwen/Qwen3-Embedding-4B",
+  "passage_chars": 800,
+  "new": 5000,
+  "changed": 0,
+  "deleted": 0,
+  "unchanged": 0,
+  "failed": 0,
+  "skipped": 0,
+  "embedded_passages": 48752,
+  "seconds": 745.4
+}

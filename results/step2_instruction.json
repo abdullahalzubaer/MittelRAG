@@ -1,0 +1,32 @@
+[
+  {
+    "dataset": "enterprise",
+    "documents": 5000,
+    "passages": 48752,
+    "questions": 54,
+    "keyword search": 0.843,
+    "own words": 0.43,
+    "no instruction": 0.738,
+    "from the documentation": 0.747
+  },
+  {
+    "dataset": "wix",
+    "documents": 6221,
+    "passages": 23631,
+    "questions": 60,
+    "keyword search": 0.7,
+    "own words": 0.678,
+    "no instruction": 0.786,
+    "from the documentation": 0.825
+  },
+  {
+    "dataset": "german",
+    "documents": 6186,
+    "passages": 12100,
+    "questions": 45,
+    "keyword search": 0.933,
+    "own words": 0.511,
+    "no instruction": 0.978,
+    "from the documentation": 0.978
+  }
+]

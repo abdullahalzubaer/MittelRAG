@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-16",
+  "note": "One-time comparison on the tune questions before SQLite was removed; the SQLite version is not in this repository. Times are without the embedding model.",
+  "results": [
+    {
+      "dataset": "enterprise",
+      "questions": 54,
+      "search": "sqlite keyword",
+      "recall_at_10": 0.848,
+      "median_ms": 67.0,
+      "same_top10_as_sqlite": 1.0
+    },
+    {
+      "dataset": "enterprise",
+      "questions": 54,
+      "search": "qdrant keyword",
+      "recall_at_10": 0.843,
+      "median_ms": 2.4,
+      "same_top10_as_sqlite": 0.898
+    },
+    {
+      "dataset": "enterprise",
+      "questions": 54,
+      "search": "sqlite embedding",
+      "recall_at_10": 0.738,
+      "median_ms": 664.5,
+      "same_top10_as_sqlite": 1.0
+    },
+    {
+      "dataset": "enterprise",
+      "questions": 54,
+      "search": "qdrant embedding exact",
+      "recall_at_10": 0.738,
+      "median_ms": 12.2,
+      "same_top10_as_sqlite": 1.0
+    },
+    {
+      "dataset": "enterprise",
+      "questions": 54,
+      "search": "qdrant embedding",
+      "recall_at_10": 0.738,
+      "median_ms": 5.4,
+      "same_top10_as_sqlite": 1.0
+    },
+    {
+      "dataset": "wix",
+      "questions": 60,
+      "search": "sqlite keyword",
+      "recall_at_10": 0.658,
+      "median_ms": 23.7,
+      "same_top10_as_sqlite": 0.998
+    },
+    {
+      "dataset": "wix",
+      "questions": 60,
+      "search": "qdrant keyword",
+      "recall_at_10": 0.7,
+      "median_ms": 1.7,
+      "same_top10_as_sqlite": 0.887
+    },
+    {
+      "dataset": "wix",
+      "questions": 60,
+      "search": "sqlite embedding",
+      "recall_at_10": 0.825,
+      "median_ms": 342.4,
+      "same_top10_as_sqlite": 0.998
+    },
+    {
+      "dataset": "wix",
+      "questions": 60,
+      "search": "qdrant embedding exact",
+      "recall_at_10": 0.825,
+      "median_ms": 7.8,
+      "same_top10_as_sqlite": 0.998
+    },
+    {
+      "dataset": "wix",
+      "questions": 60,
+      "search": "qdrant embedding",
+      "recall_at_10": 0.825,
+      "median_ms": 4.7,
+      "same_top10_as_sqlite": 0.998
+    },
+    {
+      "dataset": "german",
+      "questions": 45,
+      "search": "sqlite keyword",
+      "recall_at_10": 0.933,
+      "median_ms": 1.1,
+      "same_top10_as_sqlite": 1.0
+    },
+    {
+      "dataset": "german",
+      "questions": 45,
+      "search": "qdrant keyword",
+      "recall_at_10": 0.933,
+      "median_ms": 1.6,
+      "same_top10_as_sqlite": 0.904
+    },
+    {
+      "dataset": "german",
+      "questions": 45,
+      "search": "sqlite embedding",
+      "recall_at_10": 0.978,
+      "median_ms": 210.1,
+      "same_top10_as_sqlite": 1.0
+    },
+    {
+      "dataset": "german",
+      "questions": 45,
+      "search": "qdrant embedding exact",
+      "recall_at_10": 0.978,
+      "median_ms": 5.5,
+      "same_top10_as_sqlite": 1.0
+    },
+    {
+      "dataset": "german",
+      "questions": 45,
+      "search": "qdrant embedding",
+      "recall_at_10": 0.978,
+      "median_ms": 5.1,
+      "same_top10_as_sqlite": 1.0
+    }
+  ]
+}

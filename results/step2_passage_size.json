@@ -1,0 +1,290 @@
+[
+  {
+    "dataset": "enterprise",
+    "questions": 54,
+    "passage_chars": 800,
+    "words": "plain words",
+    "passages": 47923,
+    "recall_at_10": 0.839
+  },
+  {
+    "dataset": "enterprise",
+    "questions": 54,
+    "passage_chars": 800,
+    "words": "stemming",
+    "passages": 47923,
+    "recall_at_10": 0.863
+  },
+  {
+    "dataset": "enterprise",
+    "questions": 54,
+    "passage_chars": 800,
+    "words": "stemming, no filler words",
+    "passages": 47923,
+    "recall_at_10": 0.848
+  },
+  {
+    "dataset": "enterprise",
+    "questions": 54,
+    "passage_chars": 1500,
+    "words": "plain words",
+    "passages": 25352,
+    "recall_at_10": 0.868
+  },
+  {
+    "dataset": "enterprise",
+    "questions": 54,
+    "passage_chars": 1500,
+    "words": "stemming",
+    "passages": 25352,
+    "recall_at_10": 0.868
+  },
+  {
+    "dataset": "enterprise",
+    "questions": 54,
+    "passage_chars": 1500,
+    "words": "stemming, no filler words",
+    "passages": 25352,
+    "recall_at_10": 0.852
+  },
+  {
+    "dataset": "enterprise",
+    "questions": 54,
+    "passage_chars": 3000,
+    "words": "plain words",
+    "passages": 13204,
+    "recall_at_10": 0.823
+  },
+  {
+    "dataset": "enterprise",
+    "questions": 54,
+    "passage_chars": 3000,
+    "words": "stemming",
+    "passages": 13204,
+    "recall_at_10": 0.822
+  },
+  {
+    "dataset": "enterprise",
+    "questions": 54,
+    "passage_chars": 3000,
+    "words": "stemming, no filler words",
+    "passages": 13204,
+    "recall_at_10": 0.811
+  },
+  {
+    "dataset": "enterprise",
+    "questions": 54,
+    "passage_chars": 1000000,
+    "words": "plain words",
+    "passages": 5000,
+    "recall_at_10": 0.837
+  },
+  {
+    "dataset": "enterprise",
+    "questions": 54,
+    "passage_chars": 1000000,
+    "words": "stemming",
+    "passages": 5000,
+    "recall_at_10": 0.808
+  },
+  {
+    "dataset": "enterprise",
+    "questions": 54,
+    "passage_chars": 1000000,
+    "words": "stemming, no filler words",
+    "passages": 5000,
+    "recall_at_10": 0.803
+  },
+  {
+    "dataset": "wix",
+    "questions": 60,
+    "passage_chars": 800,
+    "words": "plain words",
+    "passages": 23631,
+    "recall_at_10": 0.658
+  },
+  {
+    "dataset": "wix",
+    "questions": 60,
+    "passage_chars": 800,
+    "words": "stemming",
+    "passages": 23631,
+    "recall_at_10": 0.65
+  },
+  {
+    "dataset": "wix",
+    "questions": 60,
+    "passage_chars": 800,
+    "words": "stemming, no filler words",
+    "passages": 23631,
+    "recall_at_10": 0.742
+  },
+  {
+    "dataset": "wix",
+    "questions": 60,
+    "passage_chars": 1500,
+    "words": "plain words",
+    "passages": 14273,
+    "recall_at_10": 0.594
+  },
+  {
+    "dataset": "wix",
+    "questions": 60,
+    "passage_chars": 1500,
+    "words": "stemming",
+    "passages": 14273,
+    "recall_at_10": 0.628
+  },
+  {
+    "dataset": "wix",
+    "questions": 60,
+    "passage_chars": 1500,
+    "words": "stemming, no filler words",
+    "passages": 14273,
+    "recall_at_10": 0.636
+  },
+  {
+    "dataset": "wix",
+    "questions": 60,
+    "passage_chars": 3000,
+    "words": "plain words",
+    "passages": 9105,
+    "recall_at_10": 0.594
+  },
+  {
+    "dataset": "wix",
+    "questions": 60,
+    "passage_chars": 3000,
+    "words": "stemming",
+    "passages": 9105,
+    "recall_at_10": 0.603
+  },
+  {
+    "dataset": "wix",
+    "questions": 60,
+    "passage_chars": 3000,
+    "words": "stemming, no filler words",
+    "passages": 9105,
+    "recall_at_10": 0.653
+  },
+  {
+    "dataset": "wix",
+    "questions": 60,
+    "passage_chars": 1000000,
+    "words": "plain words",
+    "passages": 6221,
+    "recall_at_10": 0.611
+  },
+  {
+    "dataset": "wix",
+    "questions": 60,
+    "passage_chars": 1000000,
+    "words": "stemming",
+    "passages": 6221,
+    "recall_at_10": 0.619
+  },
+  {
+    "dataset": "wix",
+    "questions": 60,
+    "passage_chars": 1000000,
+    "words": "stemming, no filler words",
+    "passages": 6221,
+    "recall_at_10": 0.628
+  },
+  {
+    "dataset": "german",
+    "questions": 45,
+    "passage_chars": 800,
+    "words": "plain words",
+    "passages": 12100,
+    "recall_at_10": 0.778
+  },
+  {
+    "dataset": "german",
+    "questions": 45,
+    "passage_chars": 800,
+    "words": "stemming",
+    "passages": 12100,
+    "recall_at_10": 0.933
+  },
+  {
+    "dataset": "german",
+    "questions": 45,
+    "passage_chars": 800,
+    "words": "stemming, no filler words",
+    "passages": 12100,
+    "recall_at_10": 0.933
+  },
+  {
+    "dataset": "german",
+    "questions": 45,
+    "passage_chars": 1500,
+    "words": "plain words",
+    "passages": 7597,
+    "recall_at_10": 0.822
+  },
+  {
+    "dataset": "german",
+    "questions": 45,
+    "passage_chars": 1500,
+    "words": "stemming",
+    "passages": 7597,
+    "recall_at_10": 0.933
+  },
+  {
+    "dataset": "german",
+    "questions": 45,
+    "passage_chars": 1500,
+    "words": "stemming, no filler words",
+    "passages": 7597,
+    "recall_at_10": 0.933
+  },
+  {
+    "dataset": "german",
+    "questions": 45,
+    "passage_chars": 3000,
+    "words": "plain words",
+    "passages": 6186,
+    "recall_at_10": 0.822
+  },
+  {
+    "dataset": "german",
+    "questions": 45,
+    "passage_chars": 3000,
+    "words": "stemming",
+    "passages": 6186,
+    "recall_at_10": 0.933
+  },
+  {
+    "dataset": "german",
+    "questions": 45,
+    "passage_chars": 3000,
+    "words": "stemming, no filler words",
+    "passages": 6186,
+    "recall_at_10": 0.933
+  },
+  {
+    "dataset": "german",
+    "questions": 45,
+    "passage_chars": 1000000,
+    "words": "plain words",
+    "passages": 6186,
+    "recall_at_10": 0.822
+  },
+  {
+    "dataset": "german",
+    "questions": 45,
+    "passage_chars": 1000000,
+    "words": "stemming",
+    "passages": 6186,
+    "recall_at_10": 0.933
+  },
+  {
+    "dataset": "german",
+    "questions": 45,
+    "passage_chars": 1000000,
+    "words": "stemming, no filler words",
+    "passages": 6186,
+    "recall_at_10": 0.933
+  }
+]

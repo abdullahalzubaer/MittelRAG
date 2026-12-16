@@ -4,13 +4,16 @@ MittelRAG: a small prototype (12/2026) of a search assistant for company documen
 that blocks worse versions. The owner must be able to **explain every part**, so simple and clear beats clever.
 
 **Start here:** `PROGRESS.md`. Read it before working; after every step, update it and add a short log entry.
-Keep it to one screen: move older log entries to `docs/log.md`. Questions and limitations: `RESEARCH.md`.
+It also says, in simple words, what each step is and why we do it.
+Keep the log short: move older log entries to `docs/log.md`. Questions and limitations: `RESEARCH.md`.
 
 ## Rules
 
 - **Simple code.** One script per step (`scripts/0N_*.py`), plain functions, short comments; shared code in
   `src/mittelrag/`. No framework layers.
 - **Step by step.** Finish, run and check one step with the owner before starting the next.
+- **Major decisions first.** Database, models, frameworks, methods: show the options, the usual standard and a
+  recommendation, and wait for the owner's choice. Before each step, explain why it is needed.
 - **Short docs.** Tables and bullets. `README.md` links every doc; each step doc links the previous and next step.
 - **Data.** Never edit `data/` by hand; `scripts/01_data.py` rebuilds it. Dataset versions are fixed in that script.
 - **Tuning and test questions.** Prompts and settings are chosen on `tune` only; `test` is for the final comparison.
@@ -20,6 +23,6 @@ Keep it to one screen: move older log entries to `docs/log.md`. Questions and li
 - **Runs.** Raw outputs stay in `runs/` (git-ignored); each run also writes a small `record.json` (model, prompt,
   data version, date), which is committed.
 - **Numbers** in README and report come from `results/` through `scripts/make_report.py`, never typed by hand.
-- **Honesty.** Report what failed too.
+- **Honesty.** Report what failed too. Findings for the report are collected in `technical_report/notes.md`.
 - **This repo will be public.** No personal notes, no names of other people, no information that is not public, no keys.
 - No git commits or pushes unless the owner asks.

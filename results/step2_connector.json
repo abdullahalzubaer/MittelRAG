@@ -1,0 +1,86 @@
+[
+  {
+    "step": "nothing changed",
+    "seconds": 0.7,
+    "new": 0,
+    "changed": 0,
+    "deleted": 0,
+    "unchanged": 5000,
+    "embedded_passages": 0,
+    "keyword": {
+      "first": "slack/dsid_92c335f5ce23407ab0d4a145122efe70.md",
+      "seconds": 0.004,
+      "file_found": false,
+      "old_text_found": false
+    },
+    "embedding": {
+      "first": "slack/dsid_f29864057e6d47f598437afbf7bbfea1.md",
+      "seconds": 0.254,
+      "file_found": false,
+      "old_text_found": false
+    }
+  },
+  {
+    "step": "file added (110 euro)",
+    "seconds": 1.0,
+    "new": 1,
+    "changed": 0,
+    "deleted": 0,
+    "unchanged": 5000,
+    "embedded_passages": 1,
+    "keyword": {
+      "first": "google_drive/travel_costs.md",
+      "seconds": 0.002,
+      "file_found": true,
+      "old_text_found": true
+    },
+    "embedding": {
+      "first": "google_drive/travel_costs.md",
+      "seconds": 0.209,
+      "file_found": true,
+      "old_text_found": true
+    }
+  },
+  {
+    "step": "file changed (140 euro)",
+    "seconds": 0.9,
+    "new": 0,
+    "changed": 1,
+    "deleted": 0,
+    "unchanged": 5000,
+    "embedded_passages": 1,
+    "keyword": {
+      "first": "google_drive/travel_costs.md",
+      "seconds": 0.002,
+      "file_found": true,
+      "old_text_found": false
+    },
+    "embedding": {
+      "first": "google_drive/travel_costs.md",
+      "seconds": 0.189,
+      "file_found": true,
+      "old_text_found": false
+    }
+  },
+  {
+    "step": "file deleted",
+    "seconds": 0.7,
+    "new": 0,
+    "changed": 0,
+    "deleted": 1,
+    "unchanged": 5000,
+    "embedded_passages": 0,
+    "keyword": {
+      "first": "slack/dsid_92c335f5ce23407ab0d4a145122efe70.md",
+      "seconds": 0.002,
+      "file_found": false,
+      "old_text_found": false
+    },
+    "embedding": {
+      "first": "slack/dsid_f29864057e6d47f598437afbf7bbfea1.md",
+      "seconds": 0.218,
+      "file_found": false,
+      "old_text_found": false
+    }
+  }
+]
