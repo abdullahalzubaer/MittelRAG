@@ -1,0 +1,72 @@
+"""Calls to the models in endpoints.yaml. All endpoints speak the OpenAI API, so plain HTTP is enough."""
+
+import os
+import time
+
+import httpx
+import yaml
+from dotenv import load_dotenv
+
+from mittelrag import ROOT
+
+TIMEOUT_S = 300  # some models reason before they answer
+RETRY_STATUS = {429, 500, 502, 503, 504}  # busy or temporarily down: worth another try
+MAX_TRIES = 7
+MAX_WAIT_S = 60
+
+
+def get_model(name: str) -> dict:
+    """Endpoint settings of a listed model. An unlisted model is an error, so no model is used unnoticed."""
+    cfg = yaml.safe_load((ROOT / "endpoints.yaml").read_text())
+    if name not in cfg["models"]:
+        raise KeyError(f"Model '{name}' is not listed in endpoints.yaml")
+    entry = cfg["models"][name]
+    return {"name": name, "kind": entry["kind"], "endpoint": entry["endpoint"], **cfg["endpoints"][entry["endpoint"]]}
+
+
+def post(model: str, path: str, body: dict) -> dict:
+    """POST to the model's endpoint; waits and tries again when the server is busy."""
+    load_dotenv(ROOT / ".env")
+    m = get_model(model)
+    key = os.environ.get(m["token_env"])
+    if not key:
+        raise RuntimeError(f"{m['token_env']} is not set in .env")
+    for attempt in range(1, MAX_TRIES + 1):
+        wait = min(2**attempt, MAX_WAIT_S)
+        try:
+            r = httpx.post(m["base_url"] + path, json={"model": model, **body}, timeout=TIMEOUT_S,
+                           headers={"Authorization": f"Bearer {key}"})
+        except httpx.TransportError:
+            if attempt == MAX_TRIES:
+                raise
+        else:
+            if r.status_code not in RETRY_STATUS or attempt == MAX_TRIES:
+                r.raise_for_status()
+                return r.json()
+            if r.headers.get("retry-after", "").isdigit():  # the server says how long to wait
+                wait = min(int(r.headers["retry-after"]) + 1, MAX_WAIT_S)
+        time.sleep(wait)
+    raise AssertionError("unreachable")
+
+
+def chat(model: str, messages: list[dict], **options) -> dict:
+    """One answer: text, token counts, seconds and the model name that the server reports."""
+    start = time.monotonic()
+    body = {"messages": messages, "temperature": 0, "cache": {"no-cache": True}, **options}  # never a stored answer
+    r = post(model, "/chat/completions", body)
+    usage = r.get("usage") or {}
+    return {"text": r["choices"][0]["message"]["content"] or "", "finish": r["choices"][0]["finish_reason"],
+            "served_model": r.get("model"), "input_tokens": usage.get("prompt_tokens"),
+            "output_tokens": usage.get("completion_tokens"), "seconds": round(time.monotonic() - start, 2)}
+
+
+def embed(model: str, texts: list[str]) -> list[list[float]]:
+    """One vector per text, in the same order."""
+    data = post(model, "/embeddings", {"input": texts})["data"]
+    return [d["embedding"] for d in sorted(data, key=lambda d: d["index"])]
+
+
+def rerank(model: str, query: str, texts: list[str]) -> list[float]:
+    """One relevance score (0 to 1) per text, in the same order."""
+    results = post(model, "/rerank", {"query": query, "documents": texts})["results"]
+    return [r["relevance_score"] for r in sorted(results, key=lambda r: r["index"])]

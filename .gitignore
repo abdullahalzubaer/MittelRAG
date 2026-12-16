@@ -1,0 +1,22 @@
+.env
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# rebuilt by scripts/01_data.py; only data/manifest.json is committed
+data/raw/
+data/*/*.jsonl
+
+# raw model outputs; the small record per run (runs/**/record.json) is committed
+runs/**/*.jsonl
+
+# LaTeX build files (the PDF is kept)
+technical_report/*.aux
+technical_report/*.log
+technical_report/*.out
+technical_report/*.fls
+technical_report/*.fdb_latexmk
+technical_report/*.bbl
+technical_report/*.blg

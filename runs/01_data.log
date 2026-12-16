@@ -1,0 +1,4 @@
+enterprise: 426 correct documents, 2188 similar ones, rest random
+enterprise {'repo': 'onyx-dot-app/EnterpriseRAG-Bench', 'revision': '69916e31c68aa5963c00248fd7f0bc12d04fd235', 'docs': 5000, 'questions': 200, 'tune': 60, 'test': 140, 'unanswerable': 20, 'types': {'semantic': 60, 'project_related': 40, 'basic': 25, 'completeness': 20, 'conflicting_info': 20, 'info_not_found': 20, 'constrained': 15}}
+wix {'repo': 'Wix/WixQA', 'revision': 'd662dc42479c14e202eccd832f8c4b66a035c4cc', 'docs': 6221, 'questions': 200, 'tune': 60, 'test': 140, 'unanswerable': 0, 'types': {'single_article': 148, 'multi_article': 52}}
+german {'repo': 'DiscoResearch/germanrag', 'revision': 'dcaafc4bf5b44c96a1ced56c0a7d42da5a3a2c45', 'docs': 6186, 'questions': 200, 'tune': 60, 'test': 140, 'unanswerable': 50, 'types': {'answerable': 150, 'passage_removed': 50}}

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mittelrag"
+version = "0.1.0"
+description = "Small prototype: RAG for company documents with evaluation and a release gate"
+requires-python = ">=3.10"
+dependencies = ["httpx", "pyyaml", "python-dotenv", "numpy", "pandas", "pyarrow", "bm25s", "PyStemmer"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120

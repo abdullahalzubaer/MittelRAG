@@ -1,0 +1,23 @@
+# Every model used must be listed here (keys in .env, never committed).
+# endpoints: name -> base_url (OpenAI-compatible), token_env (name of the key in .env)
+# models:    name sent to the API -> endpoint, kind (chat | embedding | rerank)
+# Names checked with GET /models on 2026-12-16.
+
+endpoints:
+  nhr_fau:
+    base_url: "https://hub.nhr.fau.de/api/llmgw/v1"
+    token_env: "nhr_fau_api"
+  innkube:                       # University of Passau
+    base_url: "https://llms.innkube.fim.uni-passau.de"
+    token_env: "innkube_api"
+
+models:
+  "Qwen/Qwen3.6-35B-A3B-FP8":           {endpoint: nhr_fau, kind: chat}
+  "gpt-oss-120b":                       {endpoint: nhr_fau, kind: chat}
+  "deepseek-ai/DeepSeek-V4-Flash-0731": {endpoint: nhr_fau, kind: chat}
+  "ibm-granite/granite-4.1-3b":         {endpoint: nhr_fau, kind: chat}
+  "qwen38-27b":                         {endpoint: innkube, kind: chat}
+  "gemma4-31b-it":                      {endpoint: innkube, kind: chat}
+  "Qwen/Qwen3-Embedding-4B":            {endpoint: nhr_fau, kind: embedding}
+  "octen-embedding-8b":                 {endpoint: innkube, kind: embedding}
+  "qwen3-reranker-4b":                  {endpoint: innkube, kind: rerank}

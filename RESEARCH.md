@@ -1,0 +1,35 @@
+# RESEARCH
+
+## Goal
+
+Build a small search assistant for company documents, measure how good it is, and show that a worse version cannot
+be released.
+
+## Questions
+
+| # | Question | Measured by |
+|---|---|---|
+| Q1 | Does agentic search (the model may search again) beat a single search? | correct documents found, correct answers, time |
+| Q2 | Can the LLM judge be trusted? | agreement with expert labels (RAGTruth) and with 40 labels by the owner |
+| Q3 | Can a smaller self-hosted model replace a larger one without a loss in quality? | paired comparison (McNemar), answers that got worse |
+| Q4 | Does the release gate catch a system that was broken on purpose? | broken versions blocked, good versions let through |
+
+## Data
+
+| Dataset | Why | Weakness |
+|---|---|---|
+| EnterpriseRAG-Bench | e-mails, tickets, wikis of one invented company; conflicting, multi-document and unanswerable questions | synthetic, English |
+| WixQA | real support questions, answers by experts | public help pages: models may know some answers |
+| GermanRAG | German | Wikipedia text, not company text |
+| RAGTruth (step 5) | expert labels for hallucinations, to check the judge | English; answers of other systems |
+
+Not used: BrowseComp-Plus (100,195 web documents, far from company use), HERB (synthetic, non-commercial licence),
+permission-aware-enterprise-rag-benchmark (many reference answers only name a document and state no fact).
+
+## Limitations (known so far)
+
+- No real company documents and no real users of this system.
+- 5,000 of 511,962 EnterpriseRAG-Bench documents: search is easier than in the full set, so the scores cannot be
+  compared with the public leaderboard.
+- University endpoints: the provider can change a model without notice. We record the model name and the date; only
+  self-hosted models (step 7) have a fixed version.

@@ -1,0 +1,924 @@
+{
+ "date": "2026-12-16",
+ "checkers": [
+  "gemma4-31b-it",
+  "deepseek-ai/DeepSeek-V4-Flash-0731"
+ ],
+ "prompt": "check_unanswerable_v1",
+ "candidates": [
+  {
+   "question": "Bei welcher Vogelart wurde ihre Orientierungsfähigkeit anhand des nächtlichen Sternenhimmels zuerst nachgewiesen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wann wurde die Berner Kirche reformiert?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Im Februar 1528 setzte sich die von der Stadt unterstützte Reformation unter Berchtold Haller in Bern durch.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Im Februar 1528 setzte sich die von der Stadt unterstützte Reformation unter Berchtold Haller in Bern durch."
+   }
+  },
+  {
+   "question": "Was ist intermodale Verkehrsanbindung?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wo von stammt der Name des Macintosh?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Der Name ist von der Apfelsorte ''McIntosh'' abgeleitet",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Der Name ist von der Apfelsorte ''McIntosh'' abgeleitet;"
+   }
+  },
+  {
+   "question": "Wann beherrschte Avicenna den Koran?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wo wurde der iPod touch der ersten Generation präsentiert?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Am 5. September 2007 stellte Apple den iPod touch bei einem Special Event in San Francisco vor.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Am 5. September 2007 stellte Apple den iPod touch bei einem Special Event in San Francisco vor."
+   }
+  },
+  {
+   "question": "Welche Sprache hat die iranische Sprache abgelöst?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Zudem hatte die altaserbaidschanische Sprache einen starken Einfluss auf das Aserbaidschan-Türkisch, welches in der Folge ihren Platz in der Region einnahm."
+   }
+  },
+  {
+   "question": "Wer begrüßt in der US-Armee als erster?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wie kamen Hip-Hop und Breakdance nach Bronx?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Warum ist es gesund Hühnerfleisch zu essen?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Geflügelfleisch hat einen niedrigen Fettgehalt im Muskelgewebe und enthält wie andere Fleischarten Protein, Vitamine und Mineralstoffe.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Geflügelfleisch hat einen niedrigen Fettgehalt im Muskelgewebe und enthält wie andere Fleischarten Protein, Vitamine und Mineralstoffe."
+   }
+  },
+  {
+   "question": "Warum müssen Unis in Deutschland im Allgemeinen keine Körperschaftssteuern zahlen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Seit wann besteht eine besondere Konkurrenz zwischen der Englischen und der Argentinischen Fußballnationalmannschaft?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Welcher Wirtschaftsbereich in Utrecht ist am wichtigsten?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Für was steht die tibetische Bezeichnung bod chen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wo kann man die von der FAA erfassten Daten finden?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Welchen Grund gab Trump für das entlassen von James B. Comey an?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Was versteht man unter dem Gedächtnis?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Seit wann werden Urheberechte im Bereich der Comics geschützt?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wie werden die politischen Bezirke in Samoa untergliedert?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Welchen Namen erhielt das Herzogtum Preußen nach seiner Verbindung in einer Personalunion mit Brandenburg?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Das Herzogtum Preußen wurde in dieser Zeit auch als ''Fürstentum'' bezeichnet (so in Kirchenbüchern vor 1700).",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Das Herzogtum Preußen wurde in dieser Zeit auch als ''Fürstentum'' bezeichnet (so in Kirchenbüchern vor 1700)."
+   }
+  },
+  {
+   "question": "Seit wann verfügt North Carolina über eine Zeitung?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wer hat die Royal Collection im Privatbesitz?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wie war der Meeresspiegel verglichen mit heute in der letzten Eiszeit?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Diese Inseln waren in der letzten Eiszeit, als der Meeresspiegel 100–150 m tiefer als heute lag, miteinander verbunden.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Diese Inseln waren in der letzten Eiszeit, als der Meeresspiegel 100–150 m tiefer als heute lag, miteinander verbunden."
+   }
+  },
+  {
+   "question": "Aus was besteht die Atmosphäre Neptuns?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Die oberen Schichten der Atmosphäre bestehen hauptsächlich aus Wasserstoff (80 ± 3,2 Vol-%) und Helium (19 ± 3,2 Vol-%), etwas Methan (1,5 ± 0,5 Vol-%), deuteriertem Wasserstoff ''HD'' (192 Vol-ppm) und Spuren von Ethan (1,5 Vol-ppm).",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Die oberen Schichten der Atmosphäre bestehen hauptsächlich aus Wasserstoff (80 ± 3,2 Vol-%) und Helium (19 ± 3,2 Vol-%), etwas Methan (1,5 ± 0,5 Vol-%), deuteriertem Wasserstoff ''HD'' (192 Vol-ppm) und Spuren von Ethan (1,5 Vol-ppm)."
+   }
+  },
+  {
+   "question": "In welchem Teil von Himachal Pradesh leben viele Tibeter, die im Exil sind?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Welches Gebiet der Mathematik beschäftigt sich mit der Untersuchung der Gruppen?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {
+    "gemma4-31b-it": "Man verwendet die Darstellungstheorie unter anderem in der Algebra, um die Struktur von Gruppen zu untersuchen, in der Harmonischen Analyse und in der Zahlentheorie."
+   }
+  },
+  {
+   "question": "Seit wann existieren Comicshops?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Welche Bakterien bilden sich in Essen?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Sie können auch in Nahrungsmitteln, wie z. B. in rohem Gemüse, gefunden werden.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Sie können auch in Nahrungsmitteln, wie z. B. in rohem Gemüse, gefunden werden."
+   }
+  },
+  {
+   "question": "Welcher See enthält den größten Anteil an Salz auf der Erde?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Was ist an der nigerianischen Literatur im Vergleich zu anderen westafrikanischen Ländern anders?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Was machte Avicenna für as-Suhaili in Gurgandsch?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "In welchen deutschen Bundesländern ist Tuberkulose am weitesten verbreitet?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Für welche Konsole waren Digimon-Spiele vor dem Erscheinen für Nintendo nur erhältlich?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Plattformen: PlayStation Vita, PlayStation 4"
+   }
+  },
+  {
+   "question": "Was legt die Höhe der Antenne über Grund fest?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "In der Praxis bedeutet das, dass die Reichweite maßgeblich von der Höhe der Antenne abhängt."
+   }
+  },
+  {
+   "question": "Wie viele Soldaten starben in Europa im Siebenjährigen Krieg?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wonach ist die Stadt Santa Monica benannt?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Welchen Unterschied hat der 30GB IPod Foto im Vergleich zum normalen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Welche Arten von Prüfautomaten für Leiterplatten gibt es?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wohin musste Johann Ohneland Ende 1202 zurück weichen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wie funktioniert ein Heizkraftwerk?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Mittels der sogenannten Kraft-Wärme-Kopplung werden im Müllheizkraftwerk Strom und Fernwärme erzeugt."
+   }
+  },
+  {
+   "question": "Wie sieht das Klima in Tadschikistan aus?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wann wurde die Todesstrafe in New Jersey offiziell abgeschafft?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Woher kommt die Energie der Sonne?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Sie ist dort höher als die an der Oberfläche, weil im Inneren durch Kernfusion große Wärmemengen freigesetzt werden.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Sie ist dort höher als die an der Oberfläche, weil im Inneren durch Kernfusion große Wärmemengen freigesetzt werden."
+   }
+  },
+  {
+   "question": "Welche Religionsgemeinschaft war vor 1990 diejenige, deren Mitgliederzahlen am schnellsten wuchsen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Was sind die Piccadilly Arcade und die Burlington Arcade in London?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wann hat man angefangen Nutztiere zu domestizieren?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Dabei stellte er fest, dass fast alle Haustiere – wie Hund, Schaf, Rind, Ziege oder Pferd – bereits in der Vorgeschichte des Menschen domestiziert wurden, während in historischer Zeit praktisch kaum weitere Tiere hinzukamen.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Dabei stellte er fest, dass fast alle Haustiere – wie Hund, Schaf, Rind, Ziege oder Pferd – bereits in der Vorgeschichte des Menschen domestiziert wurden, während in historischer Zeit praktisch kaum weitere Tiere hinzukamen."
+   }
+  },
+  {
+   "question": "Wo studierte Angelo Giuseppe Roncalli?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Ernesto Buonaiuti studierte von 1895 bis 1903 am Priesterseminar Sant'Apollinare seiner Heimatstadt Rom, in den letzten Jahren zusammen mit Angelo Roncalli, dem späteren Papst Johannes XXIII.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Ernesto Buonaiuti studierte von 1895 bis 1903 am Priesterseminar Sant'Apollinare seiner Heimatstadt Rom, in den letzten Jahren zusammen mit Angelo Roncalli, dem späteren Papst Johannes XXIII."
+   }
+  },
+  {
+   "question": "Wie viel Speicherplatz hat der iPod nano der 5.Generation?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Warum ist der Haushund sehr beliebt als Haustier?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wie viele Menschen wurden nach dem Erdbeben am 8. Oktober 1961 auf Tristan da Cunha evakuiert?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Welche Energietypen werden über Leitungen übertragen?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Das Kraftwerk wurde im Auftrag des norwegischen ''Zentralamtes für den Schienenverkehr'' (heute ''Jernbaneverket'') gebaut, erzeugt nur Bahnstrom und ist Ausgangspunkt des südnorwegischen Bahnstromnetzes, welches mit 16⅔ Hz und 55 kV betrieben wird. Eine Leitung führt zum Unterwerk in Sande, eine an",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Bahnstromleitungen versorgen die Unterwerke, die ihrerseits über den Fahrdraht an der Bahnstrecke die Triebfahrzeuge speisen (Speiseleitung)."
+   }
+  },
+  {
+   "question": "Wie wird versucht Sanskrit wieder einzuführen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Ab wann wurde Johann Ohneland Ohneland genannt?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Welcher Musiker hat über Atlantic city gesungen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wo wurden Johann Ohneland seine Grundbesitze aberkannt?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Ludwig nahm seit dem Jahr 1204 an den Feldzügen seines Vaters gegen Johann Ohneland teil, welcher per Parlamentsurteil all seiner Territorien in Frankreich für verlustig erklärt worden war.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "welcher per Parlamentsurteil all seiner Territorien in Frankreich für verlustig erklärt worden war."
+   }
+  },
+  {
+   "question": "Wann hatte das Gesetz zur Abschaffung der Todessstrafe in Delaware einen Misserfolg?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wo wurde Digimon Story: Cyber Sleuth zuerst veröffentlicht?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {
+    "gemma4-31b-it": "Erscheinungsdatum: 2. Februar 2016 (Nordamerika), 5. Februar 2016 (Europa)"
+   }
+  },
+  {
+   "question": "Welches war das erfolgreichste Spiel auf Super Nintendo?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Was sind die wichtigsten internationalen humanistischen Organisationen?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Die Internationale Humanistische und Ethische Union (IHEU; engl. ''International Humanist and Ethical Union'') ist eine in New York registrierte Nichtregierungsorganisation (NGO); sie bildet die Hauptorganisation von über 170 zusammengeschlossenen, nichtreligiösen humanistischen und säkularen Organi",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Die Internationale Humanistische und Ethische Union (IHEU; engl. ''International Humanist and Ethical Union'') ist eine in New York registrierte Nichtregierungsorganisation (NGO); sie bildet die Hauptorganisation von über 170 zusammengeschlossenen, nichtreligiösen humanistischen und säkularen Organi"
+   }
+  },
+  {
+   "question": "Wann kam der erste Satellit in den Kosmos?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Warum wurde Atlantic City als erstklassiger Ferienort angesehen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Was ist der Unterschied in der Länge eines Sonnenjahres und eines julianischen Kalenderjahres?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Damit liegt ihm eine durchschnittliche Jahreslänge von 365,2425 Tagen zugrunde, die den etwa 365,2422 Tagen des Sonnenjahres (Tropisches Jahr) näherkommt als noch die 365,25 Tage des julianischen Kalenders.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Damit liegt ihm eine durchschnittliche Jahreslänge von 365,2425 Tagen zugrunde, die den etwa 365,2422 Tagen des Sonnenjahres (Tropisches Jahr) näherkommt als noch die 365,25 Tage des julianischen Kalenders."
+   }
+  },
+  {
+   "question": "In welchem Werk beschrieb Whitehead was Vernunft ist?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Mit welcher Strahlung wird die Infrarotstrahlung vergleichbar gemacht?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Bei der Infrarotstrahlung handelt es sich letztlich um Wärme",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Der bei weitem größte Teil der Energie wird hingegen im infraroten Bereich als Wärmestrahlung abgestrahlt."
+   }
+  },
+  {
+   "question": "Wo befindet sich Liberia?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Er befindet sich etwa 10 Kilometer Luftlinie nördlich vom Stadtzentrum Monrovias, der Hauptstadt der westafrikanischen Republik Liberia.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Er befindet sich etwa 10 Kilometer Luftlinie nördlich vom Stadtzentrum Monrovias, der Hauptstadt der westafrikanischen Republik Liberia."
+   }
+  },
+  {
+   "question": "Durch welchen Mechanismus können manchen Gene innerhalb der DNA wandern?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Außerdem ist es möglich, dass das Gen durch Translokation auf das X-Chromosom gelangt, wodurch auch bei einem XX-Satz sterile männliche Individuen entstehen (XX-Mann).",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Außerdem ist es möglich, dass das Gen durch Translokation auf das X-Chromosom gelangt, wodurch auch bei einem XX-Satz sterile männliche Individuen entstehen (XX-Mann)."
+   }
+  },
+  {
+   "question": "Welche Sonderausstellungen stehen Besuchern des Museums of Science in Boston zur Verfügung?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Warum werden die im Ausland lebenden Schweizer als \"Fünfte Schweiz\" bezeichnet?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {
+    "gemma4-31b-it": "Sie bietet den im Ausland lebenden Schweizern („Fünfte Schweiz“) die Möglichkeit, sich gegenseitig zu kontaktieren, zu kommunizieren und eine enge Verbindung zur Heimat aufrechtzuerhalten."
+   }
+  },
+  {
+   "question": "Wofür ist das \"Freiangelrecht\" der Schweiz?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Einige Kantone kennen ein sogenanntes ''Freiangelrecht'', womit meistens an den größeren stehenden Gewässern vom Ufer aus mit einfachen Montagen ohne Patent gefischt werden darf",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Einige Kantone kennen ein sogenanntes ''Freiangelrecht'', womit meistens an den größeren stehenden Gewässern vom Ufer aus mit einfachen Montagen ohne Patent gefischt werden darf, so z. B. an den größeren Seen des Kantons St. Gallen, wie Bodensee, Zürichsee und Walensee, im Kanton Thurgau neben dem B"
+   }
+  },
+  {
+   "question": "Wie wurde Alaska zur Zeit des Verkaufs an die USA auch abwertend bezeichnet?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Welches Flugabwehrsysteme gibt es?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Die größte Veränderung war die Ablösung der M-11 Schtorm- und 4K33-Osa-AKM-Flugabwehrsysteme durch acht 24-fach-Raketenstarter 3K95 Kinschal.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Die größte Veränderung war die Ablösung der M-11 Schtorm- und 4K33-Osa-AKM-Flugabwehrsysteme durch acht 24-fach-Raketenstarter 3K95 Kinschal."
+   }
+  },
+  {
+   "question": "Was wird Energie in der klassischen Mechanik definiert?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Die mechanische Gesamtenergie E, bestehend aus der kinetischen Energie, der Formänderungsenergie und der potentiellen Energie, ist mithin in einem konservativen System zeitlich konstant, was als ''Energieerhaltungssatz'' bekannt ist.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Heute gilt der Energieerhaltungssatz als etabliert und wird sogar häufig zur Definition der Energie herangezogen."
+   }
+  },
+  {
+   "question": "Was bezeichnet man als islamische Aufklärung?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wie hoch ist der Anteil an Minderjährigen in North Carolina?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wie kann man die Bronchiale Hyperreaktivität von Asthmatikern nachweisen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Welche Finanziellen Folgen hatte der Siebenjährige Krieg für Frankreich?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Für Frankreich, das im deutschen Konflikt wenig zu gewinnen hatte, war der Siebenjährige Krieg dagegen ein politisches, territoriales und finanzielles Desaster, von dem es sich lange nicht erholen sollte.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Für Frankreich, das im deutschen Konflikt wenig zu gewinnen hatte, war der Siebenjährige Krieg dagegen ein politisches, territoriales und finanzielles Desaster, von dem es sich lange nicht erholen sollte."
+   }
+  },
+  {
+   "question": "Wie hoch ist der Luftdruck des Balles im Canadian Football?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Was ist ein Gott?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Als Gott (je nach Zusammenhang auch ''Göttin'') oder Gottheit wird meist ein übernatürliches Wesen bezeichnet, das über eine große und nicht naturwissenschaftlich beschreibbare transzendente Macht verfügt.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Als Gott (je nach Zusammenhang auch ''Göttin'') oder Gottheit wird meist ein übernatürliches Wesen bezeichnet, das über eine große und nicht naturwissenschaftlich beschreibbare transzendente Macht verfügt."
+   }
+  },
+  {
+   "question": "Seit wann ist das Emirates Stadium die Heimspielstätte des FC Arsenal?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "In welchen Kontext stellt Josef Braml Eisenhowers Warnung in seiner Abschiedsrede?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wer ist Gouverneur in Colorado?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Der jetzige Gouverneur, Jared Polis, führt dieses weiter und unterzeichnete am 23. März 2020 ein Gesetz, mit welchem die Todesstrafe für Verbrechen abgeschafft wird, die am oder nach dem 1. Juli 2020 begangen werden.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Der jetzige Gouverneur, Jared Polis, führt dieses weiter und unterzeichnete am 23. März 2020 ein Gesetz, mit welchem die Todesstrafe für Verbrechen abgeschafft wird, die am oder nach dem 1. Juli 2020 begangen werden."
+   }
+  },
+  {
+   "question": "Im Sinne welcher Politik annektierte Frankreich das Elsass im 17. Jahrhundert?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Im Mittelalter gehörte die Stadt als Freie Reichsstadt zum Heiligen Römischen Reich, 1681 wurde sie durch Frankreich besetzt, das den Rhein als seine natürliche Grenze ansah.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "1681 wurde sie durch Frankreich besetzt, das den Rhein als seine natürliche Grenze ansah."
+   }
+  },
+  {
+   "question": "Was bereitet größeren Flugzeugen Schwierigkeiten beim Anfliegen des Flughafens auf St.Helena?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wann hatte Eisenhower einen Myokardinfarkt?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Seit wann gibt es Milizfeuerwehren in Bern?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Was ist eine LED?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "LED-Leuchtmittel sind elektrische Lichtquellen, die zum Erzeugen des Lichts Leuchtdioden (kurz ''LEDs'', von ) einsetzen.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "LED-Leuchtmittel sind elektrische Lichtquellen, die zum Erzeugen des Lichts Leuchtdioden (kurz ''LEDs'', von ) einsetzen."
+   }
+  },
+  {
+   "question": "In welche Teile kann man Karl Poppers Werk aufteilen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Popper ist bekannt für seine Ablehnung der hergebrachten positivistisch-induktivistischen Sicht, der zufolge die wissenschaftliche Methode durch Verallgemeinerungsschlüsse von Beobachtungen auf wissenschaftliche Theorien gekennzeichnet sei. ... Popper ist außerdem bekannt als Gegner des klassischen "
+   }
+  },
+  {
+   "question": "Gemälde welcher Künstler könnte man Anfang des 20.Jhs in der Ausstellung Thannhauser sehen?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Le Fauconnier war zwischen 1909 und 1911 Mitglied der Neuen Künstlervereinigung München, als diese drei wichtige Ausstellungen in der Münchner Galerie Thannhauser veranstaltet hatte.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Le Fauconnier war zwischen 1909 und 1911 Mitglied der Neuen Künstlervereinigung München, als diese drei wichtige Ausstellungen in der Münchner Galerie Thannhauser veranstaltet hatte."
+   }
+  },
+  {
+   "question": "Was ist die Amtssprache in Liechtenstein?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {
+    "gemma4-31b-it": "Die Vertragsstaaten des Londoner Übereinkommens, die eine der Amtssprachen des Europäischen Patentamts (Deutsch, Englisch oder Französisch) als Amtssprache haben, verzichten auf die Einreichung einer Übersetzung von europäischen Patenten. [...] Deutschland – Liechtenstein – Luxemburg – Schweiz"
+   }
+  },
+  {
+   "question": "Wann gelang es den Briten im Siebenjährigen Krieg Montreal einzunehmen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wie lang ist die Strecke des Appalachian National Scenic Trail?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Der Appalachian Trail (''AT'', engl. für  ''Appalachen-Weg'') ist ein etwa 3500 Kilometer langer Fernwanderweg des National Trails Systems.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Der Appalachian Trail (''AT'', engl. für  ''Appalachen-Weg'') ist ein etwa 3500 Kilometer langer Fernwanderweg des National Trails Systems."
+   }
+  },
+  {
+   "question": "Wie wird der Bahnstrom zu Unterstationen weitergeleitet?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Bahnstromleitungen versorgen die Unterwerke, die ihrerseits über den Fahrdraht an der Bahnstrecke die Triebfahrzeuge speisen (Speiseleitung).",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Bahnstromleitungen versorgen die Unterwerke, die ihrerseits über den Fahrdraht an der Bahnstrecke die Triebfahrzeuge speisen (Speiseleitung)."
+   }
+  },
+  {
+   "question": "Wie hießen die Provinzen im Osmanischen Reich vor der Tanzimatzeit?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Was bezeichnete das Wort \"Kultur\" im 17.Jahrhundert in der deutschen Sprache?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Ab welchem Jahr nahm die Bedeutung der NWA im Wrestling ab?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "In welchem Bundesland gibt es keine integrierten Gesamtschulen?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  },
+  {
+   "question": "Wie hoch ist die Auflösung von HDTV?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Zur optimalen Darstellung von HDTV muss das Anzeigegerät eine physikalische Auflösung von 1920 × 1080 Pixel beherrschen, was bei den meisten aktuellen Geräten der Fall ist (Full-HD).",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Zur optimalen Darstellung von HDTV muss das Anzeigegerät eine physikalische Auflösung von 1920 × 1080 Pixel beherrschen, was bei den meisten aktuellen Geräten der Fall ist (Full-HD)."
+   }
+  },
+  {
+   "question": "Wer war der Vater von Johann Ohneland?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Johann wurde weiterhin in Urkunden nur als „Königssohn“ tituliert und blieb seinem Vater unterstellt.",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Johann als jüngster Sohn Heinrichs II."
+   }
+  },
+  {
+   "question": "Welche Lampen enthalten Quecksilber?",
+   "answerable": {
+    "gemma4-31b-it": true,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": true
+   },
+   "quotes": {
+    "gemma4-31b-it": "Niederdruckentladungslampen (Spektrallampen)(Neon, Quecksilber, Natrium) mit Spektren",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Diese Lampen haben massive Elektroden aus Wolfram, zum Teil sehr große Mengen an Quecksilber und meist Schraubklemmen als Anschlüsse."
+   }
+  },
+  {
+   "question": "Wann wurde das Bulgarische Reich gegründet?",
+   "answerable": {
+    "gemma4-31b-it": false,
+    "deepseek-ai/DeepSeek-V4-Flash-0731": false
+   },
+   "quotes": {}
+  }
+ ]
+}

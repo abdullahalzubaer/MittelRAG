@@ -1,0 +1,55 @@
+{
+  "seed": 42,
+  "datasets": {
+    "enterprise": {
+      "repo": "onyx-dot-app/EnterpriseRAG-Bench",
+      "revision": "69916e31c68aa5963c00248fd7f0bc12d04fd235",
+      "docs": 5000,
+      "questions": 200,
+      "tune": 60,
+      "test": 140,
+      "unanswerable": 20,
+      "types": {
+        "semantic": 60,
+        "project_related": 40,
+        "basic": 25,
+        "completeness": 20,
+        "conflicting_info": 20,
+        "info_not_found": 20,
+        "constrained": 15
+      },
+      "docs_sha256": "896988cc305b96cae7884b489bf28c6c823ca305be1d9b81c19ffe52d28d075a",
+      "questions_sha256": "45e2ccab9d1988cc40fa364a9694b45063a0f9f41dbdf40a2766832042854539"
+    },
+    "wix": {
+      "repo": "Wix/WixQA",
+      "revision": "d662dc42479c14e202eccd832f8c4b66a035c4cc",
+      "docs": 6221,
+      "questions": 200,
+      "tune": 60,
+      "test": 140,
+      "unanswerable": 0,
+      "types": {
+        "single_article": 148,
+        "multi_article": 52
+      },
+      "docs_sha256": "d5da9286e3850793681c71f7b707c7956816dc916af49f017ea88224591fe08b",
+      "questions_sha256": "6de55433cf58a7641f9e00c4456073980457a19e97ae7eacafa426c18b5e8c61"
+    },
+    "german": {
+      "repo": "DiscoResearch/germanrag",
+      "revision": "dcaafc4bf5b44c96a1ced56c0a7d42da5a3a2c45",
+      "docs": 6186,
+      "questions": 200,
+      "tune": 60,
+      "test": 140,
+      "unanswerable": 50,
+      "types": {
+        "answerable": 150,
+        "passage_removed": 50
+      },
+      "docs_sha256": "ffd9510e34a488426762fd011eab23f63b2cbe60c02a263fc19c152c2a6c5a80",
+      "questions_sha256": "6e651415da99744de1568bbadc7898228ce501cbdb36426caf28ba7a6139bf72"
+    }
+  }
+}
