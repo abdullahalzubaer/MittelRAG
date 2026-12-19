@@ -20,8 +20,8 @@ Keep the log short: move older log entries to `docs/log.md`. Questions and limit
 - **LLM calls.** Every model is listed in `endpoints.yaml`; keys only in `.env` (never committed). Use the two
   university endpoints; paid calls only with the owner's approval.
 - **Prompts** are versioned files in `prompts/`; a changed prompt gets a new version once a run has used it.
-- **Runs.** Raw outputs stay in `runs/` (git-ignored); each run also writes a small `record.json` (model, prompt,
-  data version, date), which is committed.
+- **Runs.** Raw outputs stay in `runs/` (git-ignored). Steps 2 and 3 also write a small `record.json` there (model, prompt,
+  data version, date), benchmarks a file in `results/`; both are committed.
 - **Numbers** in README and report come from `results/` through `scripts/make_report.py`, never typed by hand.
 - **Honesty.** Report what failed too. Findings for the report are collected in `technical_report/notes.md`.
 - **This repo will be public.** No personal notes, no names of other people, no information that is not public, no keys.

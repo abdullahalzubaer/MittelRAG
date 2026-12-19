@@ -99,7 +99,8 @@ def examples() -> list[dict]:
 def results() -> dict:
     """The benchmark results that the page shows, as they are in results/."""
     files = {"search": "step4_search_test", "tagging": "step3_documents_test_v3_v1",
-             "judge": "step5a_supported_test", "correct": "step5a_correct"}
+             "judge": "step5a_supported_test", "correct": "step5a_correct",
+             "answers": "step5b_answers_test"}
     paths = {name: ROOT / "results" / f"{file}.json" for name, file in files.items()}
     return {name: json.loads(path.read_text()) for name, path in paths.items() if path.exists()}
 

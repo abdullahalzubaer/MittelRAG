@@ -1,4 +1,4 @@
-← [Step 4a: search](step4_search.md) · [README](../README.md) · Step 5b: which language model answers best (next) →
+← [Step 4a: search](step4_search.md) · [README](../README.md) · [Step 5b: answers](step5_answers.md) →
 
 # Step 5a: can a language model mark the answers?
 

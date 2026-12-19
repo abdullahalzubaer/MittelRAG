@@ -18,7 +18,8 @@ documents ─► connector ─► policy tag ─► search ─► answer with so
 | 3 | Policy tagging: who may read what | [`step3_policy_tagging.md`](docs/step3_policy_tagging.md), [`step3_labels.md`](docs/step3_labels.md) | [`03_policy_tagging.py`](scripts/03_policy_tagging.py), [`03a_compare_taggers.py`](scripts/03a_compare_taggers.py), [`03b_try_roles.py`](scripts/03b_try_roles.py), [`03c_check_documents.py`](scripts/03c_check_documents.py) |
 | 4a | Which search finds the right document | [`step4_search.md`](docs/step4_search.md) | [`04a_search_benchmark.py`](scripts/04a_search_benchmark.py) |
 | 4b | Web page: ask questions in four roles, see the results (in work) | | [`service.py`](src/mittelrag/service.py), [`04b_save_answers.py`](scripts/04b_save_answers.py) |
-| 5a | Can a language model mark the answers? | [`step5_judge.md`](docs/step5_judge.md) | [`05a_judge_supported.py`](scripts/05a_judge_supported.py), [`05a_judge_correct.py`](scripts/05a_judge_correct.py), answers from [`05b_answers.py`](scripts/05b_answers.py) |
+| 5a | Can a language model mark the answers? | [`step5_judge.md`](docs/step5_judge.md) | [`05a_judge_supported.py`](scripts/05a_judge_supported.py), [`05a_judge_correct.py`](scripts/05a_judge_correct.py) |
+| 5b | Which language model answers best (in work) | [`step5_answers.md`](docs/step5_answers.md) | [`05b_answers.py`](scripts/05b_answers.py), [`05b_judge.py`](scripts/05b_judge.py) |
 
 Also: [`RESEARCH.md`](RESEARCH.md) (questions, data, limitations), [`PROGRESS.md`](PROGRESS.md) (status, log),
 [`AGENTS.md`](AGENTS.md) (rules for this repo).
@@ -37,6 +38,11 @@ Search: share of the correct documents among the first 10 found (recall@10), on 
 | Both, Octen-8B | 87.3 % | 84.5 % | 99.1 % | 89.6 % | 87.0–92.2 % |
 | Both, Qwen3-4B, reranker (**used**) | 89.0 % | 83.6 % | 100.0 % | 90.0 % | 87.5–92.4 % |
 | Both, Octen-8B, reranker | 89.4 % | 86.0 % | 100.0 % | 91.1 % | 88.6–93.4 % |
+
+- **Access rights** (step 3): 21 of 25 documents labelled correctly, 4 too strict, 0 leaks, 25 of 25 hidden secrets found.
+  The correct labels were written by an AI assistant; no person checked them.
+- **Judge** (step 5a): `gpt-oss-120b` agrees with people for 83 % of 150 public answers, similarity with a
+  threshold for 70 %.
 <!-- results:end -->
 
 Method and limits: [technical report](technical_report/technical_report.pdf).

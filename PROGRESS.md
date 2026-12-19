@@ -10,7 +10,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 | 2 | Connector | done |
 | 3 | Policy tagging | done; labelling of all documents is running |
 | 4 | RAG and web service: 4a search benchmark (Q5), 4b first web page with a temporary model, 4c agentic search | 4a done; 4b works with a temporary model; 4c written, not yet on the page |
-| 5 | Evaluation: 5a check of the LLM judge (Q2), 5b answer benchmark, choose the model (Q3), 5c single or agentic (Q1) | 5a done; 5b: answers to the validation questions are there |
+| 5 | Evaluation: 5a check of the LLM judge (Q2), 5b answer benchmark, choose the model (Q3), 5c single or agentic (Q1) | 5a done; 5b: `qwen38-27b` chosen on validation; test is running |
 | 6 | Agentic testing | open |
 | 7 | Model update and release gate (Q4) | open |
 | 8 | Docker, automatic tests, GitLab pipeline | open |
@@ -21,7 +21,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 **1. Data and models**
 - *What:* three public document collections, each with 200 questions whose correct answers are known, and a connection
-  to nine language models.
+  to nine models: six that write answers, two for the search by meaning, one reranker.
 - *Why:* without known answers we cannot measure whether the assistant is right.
 
 **2. Connector**
@@ -42,8 +42,10 @@ What is done, what is open, what needs a decision, and why each step exists. Que
   benchmarks of step 5 decide which model and which version it uses in the end.
 
 **5. Evaluation and LLM judge**
-- *What:* measures how often the answers are correct. A language model marks the answers, and we compare its marks with
-  human ones.
+- *What:* measures how often the answers are correct. Two language models (the judges) mark the answers; no person marks
+  them.
+- *Can we trust the judges?* "Is it supported by the passages?" was compared with the marks of people in a public dataset
+  (RAGTruth, 150 test answers). "Is it correct?" was compared with 40 marks by Claude Opus 5.5, **not by a person**.
 - *Why:* nobody can read hundreds of answers after every change, but an automatic judge must first earn our trust.
 - *Order:* check the judge (5a), compare the language models with the same passages (5b), then one search against
   several with the best model (5c). The winners go into the web service.
@@ -54,8 +56,13 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 - *Why:* ready-made questions do not cover everything that real users ask.
 
 **7. Model update and release gate**
-- *What:* compares a new model or prompt with the current one on the same questions, and blocks it if it is worse.
+- *What:* compares a new model or prompt with the current one on the same questions, and blocks it if it is worse. The old
+  version keeps running. Then we look for the cause by changing one part at a time, try a remedy, check it on separate
+  questions, and a person approves the release. Questions that broke stay in the test set.
 - *Why:* models are replaced often. An update can be better on average and still break answers that were right before.
+- *To do, a real case:* `qwen38-27b` says "I don't know" too often. In 37 of 43 such cases on validation, the correct document
+  was among the passages (step 5b). Write new instructions (`answer_v2`) that make it less careful, and let the gate decide
+  whether this version is better: more right answers, but not more wrong or invented ones.
 
 **8. Docker, automatic tests, GitLab pipeline**
 - *What:* packs the system so that it runs anywhere, and checks every code change automatically: tests, security, speed,
@@ -63,7 +70,8 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 - *Why:* mistakes should be found before users see them, not after.
 
 **9. Monitoring**
-- *What:* records failed searches, repeated questions and slow answers while the system is used.
+- *What:* records failed searches, repeated questions and slow answers while the system is used. Such questions become new
+  test questions for step 7.
 - *Why:* tests cannot foresee everything; real use shows what to improve next.
 
 **10. Technical report**
@@ -93,6 +101,13 @@ What is done, what is open, what needs a decision, and why each step exists. Que
   27. In the report and on the results page.
 - **Corrected** — the docs said that the owner had checked 5 of the 50 document labels of step 3. No person has.
 - **Answers for 5b** — six models answered the 180 validation questions with the same passages.
+- **Rule for 5b, fixed before the first mark** — right +1, wrong −1, "I don't know" or uncertain 0; the highest mean on
+  validation wins. A wrong answer is worse than none.
+- **Model chosen (5b)** — `qwen38-27b` stays. On validation it is equal to the first one (Qwen3.6-35B), with the fewest wrong
+  answers and no invented ones; but it says "I don't know" too often. Discussed first, because each judge alone puts another
+  model first; no sign that a judge prefers its own model. The test runs with all six.
+- **Web page as a chat** — input field at the bottom, sources as labels that open the passage, formatted answers. The four
+  roles side by side, the translations and the results tab stay. Dark mode with a switch.
 - **Search decided (4a)** — by words and by meaning (Qwen3-Embedding-4B) together, then the reranker. Decided on the 159
   validation questions, before the test questions were run: recall@10 93 %, by words only 81 %, by meaning only 83 %.
   The larger Octen-Embedding-8B is not measurably better (+0.2 points, 95 % interval −1.3 to +2.0) and is slower.

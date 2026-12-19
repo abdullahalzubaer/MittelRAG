@@ -6,11 +6,14 @@
 <title>MittelRAG</title>
 <style>
   :root { --ink:#1d2429; --soft:#5d6870; --line:#d9dee1; --paper:#f5f7f7; --card:#fff; --accent:#0b6e69; --tint:#e3f0ee;
-          --warn:#8a5300; --warn-tint:#fbf0dc; }
+          --warn:#8a5300; --warn-tint:#fbf0dc; --on-accent:#fff; color-scheme:light }
+  :root[data-theme=dark] { --ink:#e4e9eb; --soft:#9daab1; --line:#333e44; --paper:#12181b; --card:#1b2327; --accent:#62c9bf;
+          --tint:#1c3b39; --warn:#f0bd6a; --warn-tint:#3d2f17; --on-accent:#0c2321; color-scheme:dark }
   * { box-sizing:border-box }
-  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif }
-  header { background:var(--card); border-bottom:1px solid var(--line) }
-  .wrap { max-width:1180px; margin:0 auto; padding:0 20px }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif;
+         min-height:100vh; min-height:100dvh; display:flex; flex-direction:column }
+  header { background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2 }
+  .wrap { max-width:1180px; width:100%; margin:0 auto; padding:0 20px }
   header .wrap { display:flex; align-items:center; gap:28px; min-height:60px; flex-wrap:wrap }
   h1 { font-size:19px; margin:0 } h2 { font-size:18px; margin:30px 0 4px } p { margin:6px 0 }
   nav { display:flex; gap:4px }
@@ -19,23 +22,43 @@
   nav button { border:0; background:none; padding:8px 12px; border-radius:6px; color:var(--soft) }
   nav button[aria-selected=true] { background:var(--tint); color:var(--accent); font-weight:600 }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
-  main.wrap { padding-top:22px; padding-bottom:60px }
+  main.wrap { flex:1; display:flex; flex-direction:column }
+  #results { padding-bottom:60px }
   .soft { color:var(--soft); font-size:14px }
-  form { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px }
-  textarea { width:100%; border:1px solid var(--line); border-radius:6px; padding:10px 12px; resize:vertical; min-height:62px }
-  .row { display:flex; gap:12px; align-items:center; margin-top:12px; flex-wrap:wrap }
-  select { border:1px solid var(--line); border-radius:6px; padding:8px 10px; background:var(--card) }
-  .go { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:9px 20px; font-weight:600 }
-  .go:disabled { opacity:.55; cursor:default }
-  details.examples { margin-top:12px } summary { cursor:pointer }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px }
-  .chips button { border:1px solid var(--line); background:var(--card); border-radius:16px; padding:4px 12px; font-size:14px }
+  #ask { flex:1; display:flex; flex-direction:column }
+  #thread { flex:1; padding:24px 0 }
+  #start { max-width:760px; margin:0 auto; padding-top:7vh } #start h2 { font-size:26px; margin:0 0 4px }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 12px }
+  .chips button { border:1px solid var(--line); background:var(--card); border-radius:10px; padding:8px 14px; text-align:left }
   .chips button:hover { border-color:var(--accent) }
-  #answers { display:grid; gap:16px; margin-top:20px }
-  #answers.four { grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); align-items:start }
+  summary { cursor:pointer }
+  .composer { position:sticky; bottom:0; padding:0 0 12px; background:linear-gradient(transparent, var(--paper) 22px) }
+  form { max-width:820px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:18px;
+         padding:12px 14px; box-shadow:0 4px 18px rgb(29 36 41 / .09) }
+  form:focus-within { border-color:var(--accent) }
+  textarea { width:100%; border:0; outline:0; background:none; padding:4px 6px; resize:none; display:block; max-height:180px }
+  .row { display:flex; gap:8px; align-items:center; margin-top:8px }
+  select { border:1px solid var(--line); border-radius:14px; padding:6px 10px; background:var(--tint); color:var(--accent);
+           font-weight:600; font-size:14px; min-width:0 }
+  .go { background:var(--accent); color:var(--on-accent); border:0; border-radius:14px; padding:7px 20px; font-weight:600; margin-left:auto }
+  .go:disabled { opacity:.55; cursor:default }
+  .composer > p { text-align:center; margin:8px 0 0; font-size:13px }
+  .plain { border:0; background:none; color:var(--accent); text-decoration:underline; padding:0; font-size:inherit }
+  .turn { margin-bottom:34px; scroll-margin-top:76px }
+  .turn:last-child { min-height:calc(100vh - 290px) }  /* room to scroll the newest question to the top */
+  .asked { max-width:820px; margin:0 auto 14px; display:flex; flex-direction:column; align-items:flex-end }
+  .asked div { background:var(--tint); border-radius:18px 18px 4px 18px; padding:9px 16px; max-width:85%; overflow-wrap:anywhere }
+  .answers { display:grid; gap:16px } .answers:not(.four) { max-width:820px; margin:0 auto }
+  .answers.four { grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); align-items:start }
   .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; min-width:0 }
   .card h3 { margin:0 0 8px; font-size:15px; text-transform:capitalize } .card h3.hr { text-transform:uppercase }
   .text { white-space:pre-wrap; overflow-wrap:anywhere } .none { color:var(--soft) }
+  .answer { overflow-wrap:anywhere } .answer p { margin:0 0 8px }
+  .item { display:flex; gap:8px; margin:3px 0 } .item > :last-child { min-width:0 } .item > b { font-weight:400; color:var(--soft); flex:none }
+  code { background:var(--paper); border-radius:4px; padding:1px 4px; font-size:.9em }
+  .cite { border:0; border-radius:10px; background:var(--tint); color:var(--accent); font-size:12px; line-height:1.5; padding:1px 8px;
+          margin:0 2px; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle }
+  .cite:hover { text-decoration:underline } .cite.locked { background:var(--warn-tint); color:var(--warn) }
   .english { border-left:3px solid var(--accent); padding-left:10px; margin-top:10px }
   .label { font-size:13px; color:var(--soft); display:block }
   p.label { margin:14px 0 4px } .none + .source { margin-top:12px }
@@ -49,8 +72,16 @@
   th, td { padding:8px 14px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; font-variant-numeric:tabular-nums }
   th:first-child, td:first-child { text-align:left } tr:last-child td { border-bottom:0 } th { color:var(--soft); font-weight:600 }
   td.best { font-weight:700; color:var(--accent) }
+  @media (max-width:560px) { header .wrap { gap:6px 10px; padding-block:6px } nav button { padding:8px } #theme { padding:4px 10px } }
   [hidden] { display:none !important }
+  @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth } }
+  #theme { margin-left:auto; border:1px solid var(--line); background:none; border-radius:14px; padding:5px 14px; font-size:14px; color:var(--soft) }
 </style>
+<script>
+  // before the page is drawn, so it does not flash white: the last choice, otherwise the setting of the computer
+  document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
 </head>
 <body>
 <header><div class="wrap">
@@ -59,28 +90,38 @@
     <button role="tab" aria-selected="true" data-tab="ask">Ask</button>
     <button role="tab" aria-selected="false" data-tab="results">Benchmark results</button>
   </nav>
+  <button id="theme"></button>
 </div></header>
 
 <main class="wrap">
 <section id="ask">
-  <form id="form">
-    <label class="label" for="question">Question about the company documents, in English or German</label>
-    <textarea id="question" required minlength="3" maxlength="1000">What does Anna Huber earn?</textarea>
-    <div class="row">
-      <label for="role">Ask as</label>
-      <select id="role">
-        <option value="all">all four roles, side by side</option>
-        <option value="employee">employee</option>
-        <option value="hr">HR</option>
-        <option value="management">management</option>
-        <option value="managing director">managing director</option>
-      </select>
-      <button class="go">Ask</button>
-      <span class="soft">In a company, the role comes from the login.</span>
+  <div id="thread" aria-live="polite">
+    <div id="start">
+      <h2>Ask the company documents</h2>
+      <p class="soft">In English or German. The label shows who may read the document that holds the answer. Try a question with
+        all four roles and compare the answers.</p>
+      <div class="chips" id="suggested"></div>
+      <details><summary class="soft">More example questions</summary><div class="chips" id="examples"></div></details>
     </div>
-    <details class="examples"><summary class="soft">Example questions</summary><div class="chips" id="examples"></div></details>
-  </form>
-  <div id="answers" aria-live="polite"></div>
+  </div>
+  <div class="composer">
+    <form id="form">
+      <textarea id="question" required minlength="3" maxlength="1000" rows="1" placeholder="Ask a question"
+        aria-label="Question about the company documents"></textarea>
+      <div class="row">
+        <select id="role" aria-label="Ask as">
+          <option value="all">Ask as: all four roles</option>
+          <option value="employee">Ask as: employee</option>
+          <option value="hr">Ask as: HR</option>
+          <option value="management">Ask as: management</option>
+          <option value="managing director">Ask as: managing director</option>
+        </select>
+        <button class="go">Ask</button>
+      </div>
+    </form>
+    <p class="soft">Every question is answered on its own, without the earlier ones. In a company, the role comes from the login.
+      <button class="plain" id="clear" hidden>Clear this page</button></p>
+  </div>
 </section>
 
 <section id="results" hidden></section>
@@ -103,22 +144,63 @@ async function call(path, body) {
   return data;
 }
 
-async function addEnglish(place, text, ready) {
+async function addEnglish(place, text, ready, show) {
   const box = el("div", "english");
-  box.append(el("span", "label", "English translation"), el("div", "text", ready || "…"));
+  const fill = english => box.lastChild.replaceWith(show ? show(english) : el("div", "text", english));
+  box.append(el("span", "label", "English translation"), el("div", "text", "…"));
   place.append(box);
-  if (ready) return;
-  try { box.lastChild.textContent = (await call("/translate", {texts: [text]}))[0]; }
+  try { fill(ready || (await call("/translate", {texts: [text]}))[0]); }
   catch (error) { box.lastChild.textContent = error.message; }
+}
+
+const locked = passage => passage.needs.some(need => ["confidential", "personal"].includes(need));
+
+// Bold, italic, code and [2] inside a line. A source becomes a button that opens its passage below the answer.
+function inline(place, line, passages, open) {
+  const parts = /\*\*(.+?)\*\*|`([^`]+)`|\*(?=\S)([^*]+?)\*|((?:\[\d+(?:\s*,\s*\d+)*\]\s*)+)/g;
+  let last = 0;
+  for (const found of line.matchAll(parts)) {
+    place.append(line.slice(last, found.index));
+    last = found.index + found[0].length;
+    if (found[1]) { const bold = el("strong"); inline(bold, found[1], passages, open); place.append(bold); }
+    else if (found[2]) place.append(el("code", "", found[2]));
+    else if (found[3]) { const italic = el("em"); inline(italic, found[3], passages, open); place.append(italic); }
+    else for (const n of new Set(found[4].match(/\d+/g).map(Number))) {
+      const passage = passages[n - 1];
+      if (!passage) continue;
+      const button = el("button", "cite" + (locked(passage) ? " locked" : ""), `${n} ${passage.title}`);
+      button.title = passage.title;
+      button.addEventListener("click", () => open(n));
+      place.append(button);
+    }
+  }
+  place.append(line.slice(last));
+}
+
+// The small part of Markdown that the models use: paragraphs, headings, lists.
+function formatted(text, passages, open) {
+  const box = el("div", "answer");
+  for (const line of text.split("\n").filter(l => l.trim())) {
+    const item = line.match(/^(\s*)([-*•]|\d+[.)])\s+(.*)$/), heading = line.match(/^#+\s+(.*)$/);
+    const row = el(item ? "div" : "p", item ? "item" : ""), content = item ? el("div") : heading ? el("strong") : row;
+    if (item) {
+      row.style.paddingLeft = `${4 + 10 * Math.min(item[1].replace(/\t/g, "    ").length, 6) / 2}px`;
+      row.append(el("b", "", /\d/.test(item[2]) ? item[2] : "•"));
+    }
+    if (content !== row) row.append(content);
+    inline(content, item ? item[3] : heading ? heading[1] : line.trim(), passages, open);
+    box.append(row);
+  }
+  return box;
 }
 
 function source(passage, number, used) {
   const box = el("details", "source"), head = el("summary");
   head.append(`[${number}] ${passage.title} `);
   for (const need of passage.needs)
-    head.append(el("span", "tag" + (["confidential", "personal"].includes(need) ? " locked" : ""), need), " ");
+    head.append(el("span", "tag" + (locked({needs: [need]}) ? " locked" : ""), need), " ");
   if (!used) head.className = "soft";
-  box.append(head, el("div", "text", passage.text));
+  box.append(head, el("div", "text", passage.text.replaceAll("\\n", "\n")));  // some documents hold a written \n
   if (passage.german) box.addEventListener("toggle", () => {
     if (box.open && !box.querySelector(".english")) addEnglish(box, passage.text, passage.english);
   });
@@ -127,14 +209,17 @@ function source(passage, number, used) {
 
 function show(card, result) {
   if (result.saved) card.append(el("div", "notice", `The models are not reachable. This answer was saved on ${result.saved}.`));
+  const boxes = {};
+  const open = n => { boxes[n].open = true; boxes[n].scrollIntoView({block: "center"}); boxes[n].querySelector("summary").focus({preventScroll: true}); };
+  const format = text => formatted(text, result.passages, open);
   if (result.answered) {
-    card.append(el("div", "text", result.text));
-    if (result.german) addEnglish(card, result.text, result.english);
+    card.append(format(result.text));
+    if (result.german) addEnglish(card, result.text, result.english, format);
   } else card.append(el("div", "none", "I don't know. I found nothing about this in the documents that you may read."));
-  const used = result.cited.map(n => [result.passages[n - 1], n]);
+  const used = [...result.cited].sort((a, b) => a - b).map(n => [result.passages[n - 1], n]);
   if (used.length) {
     card.append(el("p", "label", "Sources"));
-    used.forEach(([passage, n]) => card.append(source(passage, n, true)));
+    used.forEach(([passage, n]) => card.append(boxes[n] = source(passage, n, true)));
   }
   const others = result.passages.map((p, i) => [p, i + 1]).filter(([, n]) => !result.cited.includes(n));
   if (others.length) {
@@ -148,21 +233,35 @@ function show(card, result) {
 
 $("form").addEventListener("submit", async event => {
   event.preventDefault();
-  const roles = $("role").value === "all" ? ROLES : [$("role").value], button = document.querySelector(".go");
-  $("answers").replaceChildren();
-  $("answers").className = roles.length > 1 ? "four" : "";
-  button.disabled = true;
-  await Promise.all(roles.map(async role => {
-    const card = el("div", "card"), wait = el("div", "none", "Searching…");
+  const question = $("question").value.trim(), role = $("role").value, button = document.querySelector(".go");
+  if (button.disabled) return;
+  const roles = role === "all" ? ROLES : [role], turn = el("div", "turn"), asked = el("div", "asked");
+  const answers = el("div", "answers" + (roles.length > 1 ? " four" : ""));
+  asked.append(el("div", "", question));
+  turn.append(asked, answers);
+  $("start").hidden = true;
+  $("clear").hidden = false;
+  $("thread").append(turn);
+  $("question").value = "";
+  button.disabled = $("clear").disabled = true;
+  const jobs = roles.map(async role => {
+    const card = el("div", "card"), wait = el("div", "none", "Searching the documents…");
     card.append(el("h3", role === "hr" ? "hr" : "", role), wait);
-    $("answers").append(card);
-    try { const result = await call("/ask", {question: $("question").value.trim(), role}); wait.remove(); show(card, result); }
+    answers.append(card);
+    try { const result = await call("/ask", {question, role}); wait.remove(); show(card, result); }
     catch (error) { wait.textContent = error.message; }
-  }));
-  button.disabled = false;
+  });
+  turn.scrollIntoView({block: "start"});
+  await Promise.all(jobs);
+  button.disabled = $("clear").disabled = false;
+});
+$("clear").addEventListener("click", () => {
+  document.querySelectorAll(".turn").forEach(turn => turn.remove());
+  $("start").hidden = false;
+  $("clear").hidden = true;
 });
 $("question").addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); $("form").requestSubmit(); }
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); $("form").requestSubmit(); }
 });
 
 function table(head, rows) {
@@ -177,6 +276,15 @@ function table(head, rows) {
   box.append(t);
   return box;
 }
+function nameTheme() { $("theme").textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode"; }
+$("theme").addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("theme", theme);
+  nameTheme();
+});
+nameTheme();
+
 const percent = x => (100 * x).toFixed(1) + " %";
 
 async function showResults() {
@@ -200,6 +308,15 @@ async function showResults() {
         return [model, `${c.correct ?? 0} of 25`, c["too strict"] ?? 0, (c.leak ?? 0) + (c["wrong group"] ?? 0), `${r.secrets["second look"]} of 25`];
       })));
   }
+  if (data.answers) {
+    const rows = data.answers.table, top = Math.max(...rows.map(r => r.points));
+    place.append(el("h2", "", "Which language model answers best?"),
+      el("p", "soft", `${data.answers.questions} test questions, the same passages for every model, marked by two other language models, not by people. Right: +1 point, wrong: −1, "I don't know" although there is an answer: 0, and 0 if the judges disagree. Invented: answered although there is no answer; also counted as wrong.`),
+      table(["Model", "Points per question", "Interval", "Right", "Wrong", "Judges disagree", "I don't know", "Invented"], rows.map(r => [
+        r.model.split("/").pop() + (r.model === data.answers.chosen ? " (used)" : ""), {text: r.points.toFixed(2), best: r.points === top},
+        `${r.low.toFixed(2)} to ${r.high.toFixed(2)}`, r.right, r.wrong, r.uncertain, r.unanswered,
+        `${r.no_answer_exists - r.no_answer_noticed} of ${r.no_answer_exists}`])));
+  }
   if (data.judge) {
     const rows = [...data.judge.table].sort((a, b) => b.agreement - a.agreement);
     const role = name => name === data.judge.main ? " (main judge)" : name === data.judge.second ? " (second judge)"
@@ -219,12 +336,17 @@ document.querySelectorAll("[data-tab]").forEach(tab => tab.addEventListener("cli
   if (tab.dataset.tab === "results") showResults().catch(error => $("results").replaceChildren(el("p", "", error.message)));
 }));
 
-call("/examples").then(list => list.forEach(({question}) => {
-  const chip = el("button", "", question);
-  chip.type = "button";
-  chip.addEventListener("click", () => { $("question").value = question; $("form").requestSubmit(); });
-  $("examples").append(chip);
-}));
+call("/examples").then(list => {
+  const kinds = new Set();  // one question of each kind at the start, the others behind "More"
+  for (const {question, needs} of list) {
+    const chip = el("button", "", question + " "), kind = needs.join(" + ");
+    chip.type = "button";
+    chip.append(el("span", "tag" + (locked({needs}) ? " locked" : ""), kind));
+    chip.addEventListener("click", () => { $("question").value = question; $("form").requestSubmit(); });
+    (kinds.has(kind) ? $("examples") : $("suggested")).append(chip);
+    kinds.add(kind);
+  }
+});
 </script>
 </body>
 </html>

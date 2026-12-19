@@ -91,3 +91,11 @@ Source: `results/step3_documents_test_v3_v1.json`.
 - `gpt-oss-120b` names sources as 【2】: our page would have shown no source, and a judge could recognise its own answers.
 - The models differ a lot in saying "I don't know" although the answer exists (validation: 5 of 159 for `gpt-oss-120b`, 46
   for DeepSeek-V4-Flash). Counts only, not yet marked.
+
+## Step 5b: too careful, although the document was found (2026-12-19)
+
+- Validation: `qwen38-27b` says "I don't know" for 43 of 159 questions that have an answer. For 37 of them the correct document
+  was among the 10 passages (the document, not necessarily the right passage). So the search is probably not the main cause.
+- To do in step 7: new instructions (`answer_v2`) as a real candidate for the release gate. It must give more right answers
+  without more wrong or invented ones.
+- Neither judge prefers its own model: less than 1 point of difference to how it treats the other models.

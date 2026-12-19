@@ -138,6 +138,43 @@ def judging() -> str:
     return text + macro("nCorrect", marks["answers"])
 
 
+MODELS = {"qwen38-27b": "Qwen3.8-27B", "Qwen/Qwen3.6-35B-A3B-FP8": "Qwen3.6-35B", "gpt-oss-120b": "gpt-oss-120b",
+          "gemma4-31b-it": "Gemma4-31B", "deepseek-ai/DeepSeek-V4-Flash-0731": "DeepSeek-V4-Flash",
+          "ibm-granite/granite-4.1-3b": "Granite-4.1-3B"}
+
+
+def answering() -> str:
+    tune, test = load("step5b_answers_tune"), load("step5b_answers_test")
+    if test is None:
+        return macro("answersDone", 0)
+    before = {r["model"]: r for r in tune["table"]}
+    rows = sorted(test["table"], key=lambda r: -r["points"])
+    best = marked([r["points"] for r in rows])
+    write("answer_table.tex", [
+        [MODELS[r["model"]] + (" (used)" if r["model"] == test["chosen"] else ""), percent(before[r["model"]]["points"]), shown,
+         f"{percent(r['low'])} to {percent(r['high'])}", *(str(r[k]) for k in ("right", "wrong", "uncertain", "unanswered")),
+         str(r["no_answer_exists"] - r["no_answer_noticed"]), f"{100 * r['unsupported']:.1f}", f"{r['median_seconds']:.1f}"]
+        for r, shown in zip(rows, best, strict=True)])
+    used = next(r for r in rows if r["model"] == test["chosen"])
+    text = macro("answersDone", 1) + macro("nAnswerQuestions", test["questions"]) + macro("nNoAnswer", used["no_answer_exists"]) + \
+        macro("answerPoints", percent(used["points"])) + macro("answerRight", used["right"]) + \
+        macro("answerWrong", used["wrong"]) + macro("answerUnanswered", used["unanswered"]) + \
+        macro("answerInvented", used["no_answer_exists"] - used["no_answer_noticed"])
+    letters = {"Qwen/Qwen3.6-35B-A3B-FP8": "QwenSmall", "gpt-oss-120b": "Gptoss", "gemma4-31b-it": "Gemma",
+               "deepseek-ai/DeepSeek-V4-Flash-0731": "Deepseek", "ibm-granite/granite-4.1-3b": "Granite"}
+    for d in test["chosen_minus_other"]:
+        mean, low, high = (f"${100 * d[k]:+.1f}$" for k in ("points", "low", "high"))
+        text += macro(f"answerGain{letters[d['than']]}", f"{mean} [{low}, {high}]")
+    # self-preference: how much more often a judge calls answers correct than the other judge, own model minus the others
+    for (judge, own), other in zip({"gpt-oss-120b": "gpt-oss-120b", "Qwen3.6-35B, reasoning": "Qwen/Qwen3.6-35B-A3B-FP8"}.items(),
+                                   reversed(test["judges"]), strict=True):
+        kinder = {r["model"]: r["called_correct_by"][judge] - r["called_correct_by"][other] for r in rows}
+        rest = [v for model, v in kinder.items() if model != own]
+        text += macro("ownMain" if judge == test["judges"][0] else "ownSecond",
+                      f"${100 * (kinder[own] - sum(rest) / len(rest)):+.1f}$")
+    return text
+
+
 def readme():
     result = load("step4_search_test")
     if result is None:
@@ -148,6 +185,15 @@ def readme():
         total = find(result["table"], method, "all")
         label += " (**used**)" if method == result["chosen"] else ""
         table += f"| {label} | {' | '.join(cells)} | {percent(total['low'])}–{percent(total['high'])} % |\n"
+    used = load("step3_documents_test_v3_v1")["models"]["qwen38-27b, first look at once"]
+    labels, judges = used["documents"]["second look"], load("step5a_supported_test")
+    share = {r["judge"]: f"{100 * r['agreement']:.0f} %" for r in judges["table"]}
+    table += (f"\n- **Access rights** (step 3): {labels['correct']} of 25 documents labelled correctly, {labels['too strict']} "
+              f"too strict, {labels.get('leak', 0) + labels.get('wrong group', 0)} leaks, {used['secrets']['second look']} of "
+              "25 hidden secrets found.\n  The correct labels were written by an AI assistant; no person checked them.\n"
+              f"- **Judge** (step 5a): `{judges['main']}` agrees with people for {share[judges['main']]} of "
+              f"{judges['answers']} public answers, similarity with a\n  threshold for "
+              f"{share['similarity, weakest sentence']}.\n")
     start, end = "<!-- results:start (scripts/make_report.py) -->\n", "<!-- results:end -->"
     text = (ROOT / "README.md").read_text()
     before, rest = text.split(start)
@@ -156,7 +202,7 @@ def readme():
 
 def main():
     GENERATED.mkdir(exist_ok=True)
-    text = data() + tagging() + search() + judging()
+    text = data() + tagging() + search() + judging() + answering()
     (GENERATED / "macros.tex").write_text("% written by scripts/make_report.py, do not edit\n" + text)
     readme()
 
