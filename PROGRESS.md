@@ -9,13 +9,13 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 | 1 | Data and models | done |
 | 2 | Connector | done |
 | 3 | Policy tagging | done; labelling of all documents is running |
-| 4 | RAG: single search and agentic search | open |
-| 5 | Evaluation and LLM judge (Q1, Q2) | open |
+| 4 | RAG and web service: 4a search benchmark (Q5), 4b first web page with a temporary model, 4c agentic search | 4a done; 4b works with a temporary model; 4c written, not yet on the page |
+| 5 | Evaluation: 5a check of the LLM judge (Q2), 5b answer benchmark, choose the model (Q3), 5c single or agentic (Q1) | open |
 | 6 | Agentic testing | open |
-| 7 | Model update and release gate (Q3, Q4) | open |
+| 7 | Model update and release gate (Q4) | open |
 | 8 | Docker, automatic tests, GitLab pipeline | open |
 | 9 | Monitoring | open |
-| 10 | Technical report | open, grows with every step |
+| 10 | Technical report | started; grows with every benchmark |
 
 ## What each step is, and why we do it
 
@@ -38,11 +38,15 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 - *What:* the assistant finds passages and writes an answer with its source. Two versions: one search, or the model
   decides itself whether to search again.
 - *Why:* this is the product itself. Searching again may help with difficult questions but takes longer.
+- *Order:* first a benchmark decides how to search (4a). The web page starts with a temporary model (4b), and the
+  benchmarks of step 5 decide which model and which version it uses in the end.
 
 **5. Evaluation and LLM judge**
 - *What:* measures how often the answers are correct. A language model marks the answers, and we compare its marks with
   human ones.
 - *Why:* nobody can read hundreds of answers after every change, but an automatic judge must first earn our trust.
+- *Order:* check the judge (5a), compare the language models with the same passages (5b), then one search against
+  several with the best model (5c). The winners go into the web service.
 
 **6. Agentic testing**
 - *What:* a language model writes difficult questions to find weak points, for example German questions about English
@@ -63,17 +67,30 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 - *Why:* tests cannot foresee everything; real use shows what to improve next.
 
 **10. Technical report**
-- *What:* a paper-style report with the method, results and limits.
+- *What:* a paper-style report with the method, results and limits. A script fills in all numbers from `results/`.
 - *Why:* others can check what we did and how far the results can be trusted.
+
+## Future work (only if time is left at the end)
+
+- **Login with Keycloak, running locally in Docker**
+  - *What:* people sign in, and the assistant reads their role from the login instead of from the menu on the page.
+  - *Why:* today the role is only a claim: anyone can choose "managing director". That is fine for a demo on one laptop
+    with invented documents, but not for real ones.
 
 ## Decisions waiting on you
 
-- Step 4: compare the two embedding models (Qwen3-Embedding-4B is used until then).
+- Step 5a: which model judges the answers.
 
 ## Log (latest; older entries in `docs/log.md`)
 
 ### 2026-12-19
 
+- **Search decided (4a)** — by words and by meaning (Qwen3-Embedding-4B) together, then the reranker. Decided on the 159
+  validation questions, before the test questions were run: recall@10 93 %, by words only 81 %, by meaning only 83 %.
+  The larger Octen-Embedding-8B is not measurably better (+0.2 points, 95 % interval −1.3 to +2.0) and is slower.
+- **Search tested (4a)** — 371 test questions, run once: recall@10 90 %. Clearly better than by words (+14.8 points),
+  and the reranker helps (+2.8). Not measurably better than by meaning alone (+1.7, interval −0.5 to +3.9): it wins on the
+  company documents, not on the Wix help pages. The choice stays, see `docs/step4_search.md` (D4).
 - **Step 3 built** — `scripts/03_policy_tagging.py`: fixed rules, then `qwen38-27b` on every passage, then a second look
   at the whole document. Final half: 21 of 25 documents correct, 0 leaks, 4 too strict, 25 of 25 hidden secrets found.
   Problems found and solved: allowing only one label caused a leak (D6); some answers never ended and blocked the run

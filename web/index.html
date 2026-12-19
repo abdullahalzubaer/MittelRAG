@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MittelRAG</title>
+<style>
+  :root { --ink:#1d2429; --soft:#5d6870; --line:#d9dee1; --paper:#f5f7f7; --card:#fff; --accent:#0b6e69; --tint:#e3f0ee;
+          --warn:#8a5300; --warn-tint:#fbf0dc; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui,"Segoe UI",Roboto,sans-serif }
+  header { background:var(--card); border-bottom:1px solid var(--line) }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 20px }
+  header .wrap { display:flex; align-items:center; gap:28px; min-height:60px; flex-wrap:wrap }
+  h1 { font-size:19px; margin:0 } h2 { font-size:18px; margin:30px 0 4px } p { margin:6px 0 }
+  nav { display:flex; gap:4px }
+  button, select, textarea { font:inherit; color:inherit }
+  button { cursor:pointer }
+  nav button { border:0; background:none; padding:8px 12px; border-radius:6px; color:var(--soft) }
+  nav button[aria-selected=true] { background:var(--tint); color:var(--accent); font-weight:600 }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+  main.wrap { padding-top:22px; padding-bottom:60px }
+  .soft { color:var(--soft); font-size:14px }
+  form { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px }
+  textarea { width:100%; border:1px solid var(--line); border-radius:6px; padding:10px 12px; resize:vertical; min-height:62px }
+  .row { display:flex; gap:12px; align-items:center; margin-top:12px; flex-wrap:wrap }
+  select { border:1px solid var(--line); border-radius:6px; padding:8px 10px; background:var(--card) }
+  .go { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:9px 20px; font-weight:600 }
+  .go:disabled { opacity:.55; cursor:default }
+  details.examples { margin-top:12px } summary { cursor:pointer }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px }
+  .chips button { border:1px solid var(--line); background:var(--card); border-radius:16px; padding:4px 12px; font-size:14px }
+  .chips button:hover { border-color:var(--accent) }
+  #answers { display:grid; gap:16px; margin-top:20px }
+  #answers.four { grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); align-items:start }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; min-width:0 }
+  .card h3 { margin:0 0 8px; font-size:15px; text-transform:capitalize } .card h3.hr { text-transform:uppercase }
+  .text { white-space:pre-wrap; overflow-wrap:anywhere } .none { color:var(--soft) }
+  .english { border-left:3px solid var(--accent); padding-left:10px; margin-top:10px }
+  .label { font-size:13px; color:var(--soft); display:block }
+  p.label { margin:14px 0 4px } .none + .source { margin-top:12px }
+  .source { border-top:1px solid var(--line); padding:8px 0; font-size:14px }
+  .source .text { margin-top:8px }
+  .tag { display:inline-block; border-radius:4px; padding:0 7px; font-size:13px; background:var(--tint); color:var(--accent) }
+  .tag.locked { background:var(--warn-tint); color:var(--warn) }
+  .notice { background:var(--warn-tint); color:var(--warn); border-radius:6px; padding:8px 12px; margin:0 0 10px; font-size:14px }
+  .scroll { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; margin-top:10px }
+  table { border-collapse:collapse; width:100%; font-size:15px }
+  th, td { padding:8px 14px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; font-variant-numeric:tabular-nums }
+  th:first-child, td:first-child { text-align:left } tr:last-child td { border-bottom:0 } th { color:var(--soft); font-weight:600 }
+  td.best { font-weight:700; color:var(--accent) }
+  [hidden] { display:none !important }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>MittelRAG</h1>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="ask">Ask</button>
+    <button role="tab" aria-selected="false" data-tab="results">Benchmark results</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="ask">
+  <form id="form">
+    <label class="label" for="question">Question about the company documents, in English or German</label>
+    <textarea id="question" required minlength="3" maxlength="1000">What does Anna Huber earn?</textarea>
+    <div class="row">
+      <label for="role">Ask as</label>
+      <select id="role">
+        <option value="all">all four roles, side by side</option>
+        <option value="employee">employee</option>
+        <option value="hr">HR</option>
+        <option value="management">management</option>
+        <option value="managing director">managing director</option>
+      </select>
+      <button class="go">Ask</button>
+      <span class="soft">In a company, the role comes from the login.</span>
+    </div>
+    <details class="examples"><summary class="soft">Example questions</summary><div class="chips" id="examples"></div></details>
+  </form>
+  <div id="answers" aria-live="polite"></div>
+</section>
+
+<section id="results" hidden></section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const ROLES = ["employee", "hr", "management", "managing director"];
+// All texts are set as text, never as HTML, so a document cannot change the page.
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+async function call(path, body) {
+  const reply = await fetch(path, body && {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await reply.json();
+  if (!reply.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The question could not be sent.");
+  return data;
+}
+
+async function addEnglish(place, text, ready) {
+  const box = el("div", "english");
+  box.append(el("span", "label", "English translation"), el("div", "text", ready || "…"));
+  place.append(box);
+  if (ready) return;
+  try { box.lastChild.textContent = (await call("/translate", {texts: [text]}))[0]; }
+  catch (error) { box.lastChild.textContent = error.message; }
+}
+
+function source(passage, number, used) {
+  const box = el("details", "source"), head = el("summary");
+  head.append(`[${number}] ${passage.title} `);
+  for (const need of passage.needs)
+    head.append(el("span", "tag" + (["confidential", "personal"].includes(need) ? " locked" : ""), need), " ");
+  if (!used) head.className = "soft";
+  box.append(head, el("div", "text", passage.text));
+  if (passage.german) box.addEventListener("toggle", () => {
+    if (box.open && !box.querySelector(".english")) addEnglish(box, passage.text, passage.english);
+  });
+  return box;
+}
+
+function show(card, result) {
+  if (result.saved) card.append(el("div", "notice", `The models are not reachable. This answer was saved on ${result.saved}.`));
+  if (result.answered) {
+    card.append(el("div", "text", result.text));
+    if (result.german) addEnglish(card, result.text, result.english);
+  } else card.append(el("div", "none", "I don't know. I found nothing about this in the documents that you may read."));
+  const used = result.cited.map(n => [result.passages[n - 1], n]);
+  if (used.length) {
+    card.append(el("p", "label", "Sources"));
+    used.forEach(([passage, n]) => card.append(source(passage, n, true)));
+  }
+  const others = result.passages.map((p, i) => [p, i + 1]).filter(([, n]) => !result.cited.includes(n));
+  if (others.length) {
+    const more = el("details", "source");
+    more.append(el("summary", "soft", `${others.length} ${used.length ? "other " : ""}passages that the model read`));
+    others.forEach(([passage, n]) => more.append(source(passage, n, false)));
+    card.append(more);
+  }
+  card.append(el("p", "soft", `Search ${result.seconds.search} s, answer ${result.seconds.answer} s`));
+}
+
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const roles = $("role").value === "all" ? ROLES : [$("role").value], button = document.querySelector(".go");
+  $("answers").replaceChildren();
+  $("answers").className = roles.length > 1 ? "four" : "";
+  button.disabled = true;
+  await Promise.all(roles.map(async role => {
+    const card = el("div", "card"), wait = el("div", "none", "Searching…");
+    card.append(el("h3", role === "hr" ? "hr" : "", role), wait);
+    $("answers").append(card);
+    try { const result = await call("/ask", {question: $("question").value.trim(), role}); wait.remove(); show(card, result); }
+    catch (error) { wait.textContent = error.message; }
+  }));
+  button.disabled = false;
+});
+$("question").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); $("form").requestSubmit(); }
+});
+
+function table(head, rows) {
+  const box = el("div", "scroll"), t = el("table"), top = el("tr");
+  head.forEach(text => top.append(el("th", "", text)));
+  t.append(top);
+  for (const row of rows) {
+    const line = el("tr");
+    row.forEach(cell => line.append(el("td", cell.best ? "best" : "", cell.text ?? cell)));
+    t.append(line);
+  }
+  box.append(t);
+  return box;
+}
+const percent = x => (100 * x).toFixed(1) + " %";
+
+async function showResults() {
+  const place = $("results"), data = await call("/results");
+  place.replaceChildren();
+  if (data.search) {
+    const all = data.search.table, sets = ["enterprise", "wix", "german", "all"];
+    const methods = [...new Set(all.map(r => r.method))], get = (m, d) => all.find(r => r.method === m && r.dataset === d);
+    const best = Object.fromEntries(sets.map(d => [d, Math.max(...methods.map(m => get(m, d).recall))]));
+    place.append(el("h2", "", "Which search finds the correct documents?"),
+      el("p", "soft", `Share of the correct documents among the first 10, ${get(methods[0], "all").questions} test questions with known answers. Interval: 95 %.`),
+      table(["Search", "Enterprise", "Wix", "German", "All", "Interval"], methods.map(m => [m === data.search.chosen ? `${m} (used)` : m,
+        ...sets.map(d => ({text: percent(get(m, d).recall), best: get(m, d).recall === best[d]})),
+        `${percent(get(m, "all").low)} to ${percent(get(m, "all").high)}`])));
+  }
+  if (data.tagging) {
+    place.append(el("h2", "", "Does the model label documents correctly?"),
+      el("p", "soft", "25 real documents, and 25 secrets hidden in other documents, after the second look. A leak: somebody can read what they should not."),
+      table(["Model", "Correct", "Too strict", "Leaks", "Secrets found"], Object.entries(data.tagging.models).map(([model, r]) => {
+        const c = r.documents["second look"];
+        return [model, `${c.correct ?? 0} of 25`, c["too strict"] ?? 0, (c.leak ?? 0) + (c["wrong group"] ?? 0), `${r.secrets["second look"]} of 25`];
+      })));
+  }
+}
+
+document.querySelectorAll("[data-tab]").forEach(tab => tab.addEventListener("click", () => {
+  document.querySelectorAll("[data-tab]").forEach(t => t.setAttribute("aria-selected", t === tab));
+  for (const id of ["ask", "results"]) $(id).hidden = id !== tab.dataset.tab;
+  if (tab.dataset.tab === "results") showResults().catch(error => $("results").replaceChildren(el("p", "", error.message)));
+}));
+
+call("/examples").then(list => list.forEach(({question}) => {
+  const chip = el("button", "", question);
+  chip.type = "button";
+  chip.addEventListener("click", () => { $("question").value = question; $("form").requestSubmit(); });
+  $("examples").append(chip);
+}));
+</script>
+</body>
+</html>

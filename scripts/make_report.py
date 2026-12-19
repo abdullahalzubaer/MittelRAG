@@ -1,0 +1,138 @@
+"""Write every number of the technical report and the results table in README.md from results/ and data/manifest.json.
+
+    .venv/bin/python scripts/make_report.py && cd technical_report && latexmk -pdf technical_report.tex
+
+The report types no number by hand: it uses the macros and table rows written to technical_report/generated/.
+"""
+
+import json
+
+from mittelrag import ROOT
+
+GENERATED = ROOT / "technical_report" / "generated"
+DATASETS = {"enterprise": "Enterprise", "wix": "Wix", "german": "German"}
+SEARCHES = {"words": "By words (BM25)", "meaning, Qwen 4B": "By meaning, Qwen3-4B",
+            "meaning, Octen 8B": "By meaning, Octen-8B", "both, Qwen 4B": "Both, Qwen3-4B",
+            "both, Octen 8B": "Both, Octen-8B", "both, Qwen 4B, reranker": "Both, Qwen3-4B, reranker",
+            "both, Octen 8B, reranker": "Both, Octen-8B, reranker"}
+TAGGERS = {"qwen38-27b, first look at once": "Qwen3.8-27B, fast", "qwen38-27b": "Qwen3.8-27B",
+           "gpt-oss-120b": "gpt-oss-120b"}
+
+
+def load(name: str) -> dict | None:
+    """A result file, or None if this benchmark has not been run yet."""
+    file = ROOT / "results" / f"{name}.json"
+    return json.loads(file.read_text()) if file.exists() else None
+
+
+def macro(name: str, value) -> str:
+    return f"\\newcommand{{\\{name}}}{{{value}}}\n"
+
+
+def number(value: int) -> str:
+    return f"{value:,}".replace(",", "{,}")
+
+
+def percent(value: float) -> str:
+    return f"{100 * value:.1f}"
+
+
+def marked(values: list[float]) -> list[str]:
+    """The values in percent, the best one bold and the second best underlined."""
+    shown = [percent(v) for v in values]
+    top = sorted({float(s) for s in shown}, reverse=True) + [None]
+    return [f"\\textbf{{{s}}}" if float(s) == top[0] else f"\\underline{{{s}}}" if float(s) == top[1] else s
+            for s in shown]
+
+
+def write(name: str, rows: list[list[str]]):
+    body = "".join(" & ".join(row) + " \\\\\n" for row in rows)
+    (GENERATED / name).write_text("% written by scripts/make_report.py, do not edit\n" + body)
+
+
+def data() -> str:
+    sets = json.loads((ROOT / "data" / "manifest.json").read_text())["datasets"]
+    write("data_table.tex", [[label, number(sets[k]["docs"]), str(sets[k]["tune"]), str(sets[k]["test"]),
+                              str(sets[k]["unanswerable"])] for k, label in DATASETS.items()])
+    return macro("nDocs", number(sum(s["docs"] for s in sets.values()))) + \
+        macro("nQuestions", sum(s["questions"] for s in sets.values())) + \
+        macro("nTune", sum(s["tune"] for s in sets.values())) + macro("nTest", sum(s["test"] for s in sets.values()))
+
+
+def find(table: list[dict], method: str, dataset: str) -> dict:
+    return next(t for t in table if (t["method"], t["dataset"]) == (method, dataset))
+
+
+def search_rows(result: dict, columns: list[str]) -> list[list[str]]:
+    """One row per method: recall@10 per dataset, recall of all with its interval, MRR, seconds."""
+    marks = {c: marked([find(result["table"], m, c)["recall"] for m in SEARCHES]) for c in columns}
+    mrr = marked([find(result["table"], m, "all")["mrr"] for m in SEARCHES])
+    rows = []
+    for i, (method, label) in enumerate(SEARCHES.items()):
+        total = find(result["table"], method, "all")
+        used = " (used)" if method == result["chosen"] else ""
+        rows.append([label + used, *(marks[c][i] for c in columns), f"{percent(total['low'])}--{percent(total['high'])}", mrr[i]])
+    return rows
+
+
+def search() -> str:
+    result = load("step4_search_test")
+    if result is None:  # the report still compiles and says openly what is missing
+        (GENERATED / "search_table.tex").write_text("\\multicolumn{7}{c}{\\emph{Not measured yet.}} \\\\\n")
+        return macro("searchDone", 0) + macro("nSearchQuestions", "test")
+    write("search_table.tex", search_rows(result, [*DATASETS, "all"]))
+    text = macro("searchDone", 1) + macro("nSearchQuestions", find(result["table"], "words", "all")["questions"])
+    for part, name in {"words": "Words", "qwen": "Qwen", "octen": "Octen", "reranker": "Reranker"}.items():
+        text += macro(f"ms{name}", round(1000 * result["median_seconds"][part]))
+    chosen = find(result["table"], result["chosen"], "all")
+    text += macro("recallChosen", percent(chosen["recall"])) + macro("chosenSearch", SEARCHES[result["chosen"]])
+    others = {"words": "Words", "meaning, Qwen 4B": "Meaning", "both, Qwen 4B": "NoReranker",
+              "both, Octen 8B, reranker": "Octen"}
+    for d in result["chosen_minus_other"]:  # in points: chosen search minus the other one
+        if d["than"] in others and d["dataset"] != "german":  # german: nearly everything is found anyway
+            mean, low, high = (f"${100 * d[k]:+.1f}$" for k in ("recall", "low", "high"))
+            text += macro(f"gain{others[d['than']]}{DATASETS.get(d['dataset'], '')}", f"{mean} [{low}, {high}]")
+    return text
+
+
+def tagging() -> str:
+    models = load("step3_documents_test_v3_v1")["models"]
+    rows = []
+    for model, label in TAGGERS.items():
+        for look in ("first look", "second look"):
+            counts = models[model]["documents"][look]
+            rows.append([label if look == "first look" else "", look.split()[0], str(counts.get("correct", 0)),
+                         str(counts.get("too strict", 0)), str(counts.get("leak", 0) + counts.get("wrong group", 0)),
+                         str(models[model]["secrets"][look])])
+    write("tagging_table.tex", rows)
+    used = models["qwen38-27b, first look at once"]
+    return macro("tagCorrect", used["documents"]["second look"]["correct"]) + \
+        macro("tagStrict", used["documents"]["second look"]["too strict"]) + \
+        macro("tagSecrets", used["secrets"]["second look"]) + macro("tagDocs", 25)
+
+
+def readme():
+    result = load("step4_search_test")
+    if result is None:
+        return
+    table = "| Search | Enterprise | Wix | German | All | 95 % interval |\n|---|---|---|---|---|---|\n"
+    for method, label in SEARCHES.items():
+        cells = [f"{100 * find(result['table'], method, d)['recall']:.1f} %" for d in [*DATASETS, "all"]]
+        total = find(result["table"], method, "all")
+        label += " (**used**)" if method == result["chosen"] else ""
+        table += f"| {label} | {' | '.join(cells)} | {percent(total['low'])}–{percent(total['high'])} % |\n"
+    start, end = "<!-- results:start (scripts/make_report.py) -->\n", "<!-- results:end -->"
+    text = (ROOT / "README.md").read_text()
+    before, rest = text.split(start)
+    (ROOT / "README.md").write_text(before + start + table + end + rest.split(end)[1])
+
+
+def main():
+    GENERATED.mkdir(exist_ok=True)
+    text = data() + tagging() + search()
+    (GENERATED / "macros.tex").write_text("% written by scripts/make_report.py, do not edit\n" + text)
+    readme()
+
+
+if __name__ == "__main__":
+    main()

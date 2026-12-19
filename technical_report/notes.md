@@ -65,3 +65,12 @@ Source: `results/step3_documents_test_v3_v1.json`.
 - Limits: few documents; differences of one or two are chance. Labels and secrets were written by an AI assistant; the
   owner checked 5 of the 50 documents. 16 of the 50 were marked as doubtful in advance, among them all 4 that are
   too strict with the setup used.
+
+## Step 4: the test questions corrected us (2026-12-19)
+
+- On the validation questions, the chosen search was 9.8 points better than the search by meaning alone; on the test
+  questions only 1.7 (interval −0.5 to +3.9). Part of the first lead was luck. Lesson: this is why the test set is separate.
+- The better search depends on the documents: company documents +7.6, Wix help pages −3.1 (interval includes 0).
+- The text template from the reranker's model card made the results worse (validation: 91.8 % instead of 93.3 %, interval
+  of the difference includes 0). Our server probably adds it already. Together with finding 1: how a model is called
+  must be measured on the server that is used.

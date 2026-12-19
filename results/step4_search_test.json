@@ -1,0 +1,436 @@
+{
+ "date": "2026-12-19",
+ "split": "test",
+ "measure": "recall@10 and MRR@10, documents",
+ "median_seconds": {
+  "words": 0.005,
+  "qwen": 0.208,
+  "octen": 0.322,
+  "reranker": 0.451
+ },
+ "table": [
+  {
+   "method": "words",
+   "dataset": "enterprise",
+   "questions": 126,
+   "recall": 0.8337,
+   "low": 0.7777,
+   "high": 0.8815,
+   "mrr": 0.792
+  },
+  {
+   "method": "words",
+   "dataset": "wix",
+   "questions": 140,
+   "recall": 0.594,
+   "low": 0.5131,
+   "high": 0.6667,
+   "mrr": 0.409
+  },
+  {
+   "method": "words",
+   "dataset": "german",
+   "questions": 105,
+   "recall": 0.8667,
+   "low": 0.8,
+   "high": 0.9238,
+   "mrr": 0.5384
+  },
+  {
+   "method": "words",
+   "dataset": "all",
+   "questions": 371,
+   "recall": 0.7526,
+   "low": 0.7106,
+   "high": 0.7909,
+   "mrr": 0.5757
+  },
+  {
+   "method": "meaning, Qwen 4B",
+   "dataset": "enterprise",
+   "questions": 126,
+   "recall": 0.8133,
+   "low": 0.7565,
+   "high": 0.868,
+   "mrr": 0.7073
+  },
+  {
+   "method": "meaning, Qwen 4B",
+   "dataset": "wix",
+   "questions": 140,
+   "recall": 0.8667,
+   "low": 0.819,
+   "high": 0.9119,
+   "mrr": 0.6287
+  },
+  {
+   "method": "meaning, Qwen 4B",
+   "dataset": "german",
+   "questions": 105,
+   "recall": 0.9905,
+   "low": 0.9714,
+   "high": 1.0,
+   "mrr": 0.8971
+  },
+  {
+   "method": "meaning, Qwen 4B",
+   "dataset": "all",
+   "questions": 371,
+   "recall": 0.8836,
+   "low": 0.8557,
+   "high": 0.9111,
+   "mrr": 0.7314
+  },
+  {
+   "method": "meaning, Octen 8B",
+   "dataset": "enterprise",
+   "questions": 126,
+   "recall": 0.8523,
+   "low": 0.801,
+   "high": 0.8988,
+   "mrr": 0.7317
+  },
+  {
+   "method": "meaning, Octen 8B",
+   "dataset": "wix",
+   "questions": 140,
+   "recall": 0.8988,
+   "low": 0.8571,
+   "high": 0.9357,
+   "mrr": 0.6584
+  },
+  {
+   "method": "meaning, Octen 8B",
+   "dataset": "german",
+   "questions": 105,
+   "recall": 0.9905,
+   "low": 0.9714,
+   "high": 1.0,
+   "mrr": 0.9011
+  },
+  {
+   "method": "meaning, Octen 8B",
+   "dataset": "all",
+   "questions": 371,
+   "recall": 0.9089,
+   "low": 0.8832,
+   "high": 0.9315,
+   "mrr": 0.752
+  },
+  {
+   "method": "both, Qwen 4B",
+   "dataset": "enterprise",
+   "questions": 126,
+   "recall": 0.8702,
+   "low": 0.8215,
+   "high": 0.9141,
+   "mrr": 0.7902
+  },
+  {
+   "method": "both, Qwen 4B",
+   "dataset": "wix",
+   "questions": 140,
+   "recall": 0.7929,
+   "low": 0.731,
+   "high": 0.8464,
+   "mrr": 0.5793
+  },
+  {
+   "method": "both, Qwen 4B",
+   "dataset": "german",
+   "questions": 105,
+   "recall": 0.981,
+   "low": 0.9524,
+   "high": 1.0,
+   "mrr": 0.7856
+  },
+  {
+   "method": "both, Qwen 4B",
+   "dataset": "all",
+   "questions": 371,
+   "recall": 0.8724,
+   "low": 0.8437,
+   "high": 0.9016,
+   "mrr": 0.7093
+  },
+  {
+   "method": "both, Octen 8B",
+   "dataset": "enterprise",
+   "questions": 126,
+   "recall": 0.8733,
+   "low": 0.8257,
+   "high": 0.9157,
+   "mrr": 0.818
+  },
+  {
+   "method": "both, Octen 8B",
+   "dataset": "wix",
+   "questions": 140,
+   "recall": 0.8452,
+   "low": 0.7905,
+   "high": 0.894,
+   "mrr": 0.6479
+  },
+  {
+   "method": "both, Octen 8B",
+   "dataset": "german",
+   "questions": 105,
+   "recall": 0.9905,
+   "low": 0.9714,
+   "high": 1.0,
+   "mrr": 0.7952
+  },
+  {
+   "method": "both, Octen 8B",
+   "dataset": "all",
+   "questions": 371,
+   "recall": 0.8959,
+   "low": 0.8696,
+   "high": 0.9219,
+   "mrr": 0.7474
+  },
+  {
+   "method": "both, Qwen 4B, reranker",
+   "dataset": "enterprise",
+   "questions": 126,
+   "recall": 0.8896,
+   "low": 0.8466,
+   "high": 0.9278,
+   "mrr": 0.8159
+  },
+  {
+   "method": "both, Qwen 4B, reranker",
+   "dataset": "wix",
+   "questions": 140,
+   "recall": 0.8357,
+   "low": 0.7821,
+   "high": 0.8845,
+   "mrr": 0.6354
+  },
+  {
+   "method": "both, Qwen 4B, reranker",
+   "dataset": "german",
+   "questions": 105,
+   "recall": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "mrr": 0.9317
+  },
+  {
+   "method": "both, Qwen 4B, reranker",
+   "dataset": "all",
+   "questions": 371,
+   "recall": 0.9005,
+   "low": 0.8745,
+   "high": 0.9244,
+   "mrr": 0.7806
+  },
+  {
+   "method": "both, Octen 8B, reranker",
+   "dataset": "enterprise",
+   "questions": 126,
+   "recall": 0.8941,
+   "low": 0.8521,
+   "high": 0.9325,
+   "mrr": 0.8305
+  },
+  {
+   "method": "both, Octen 8B, reranker",
+   "dataset": "wix",
+   "questions": 140,
+   "recall": 0.8595,
+   "low": 0.8083,
+   "high": 0.906,
+   "mrr": 0.6402
+  },
+  {
+   "method": "both, Octen 8B, reranker",
+   "dataset": "german",
+   "questions": 105,
+   "recall": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "mrr": 0.9266
+  },
+  {
+   "method": "both, Octen 8B, reranker",
+   "dataset": "all",
+   "questions": 371,
+   "recall": 0.911,
+   "low": 0.8863,
+   "high": 0.9336,
+   "mrr": 0.7859
+  }
+ ],
+ "chosen": "both, Qwen 4B, reranker",
+ "chosen_minus_other": [
+  {
+   "than": "words",
+   "dataset": "enterprise",
+   "recall": 0.0559,
+   "low": 0.0161,
+   "high": 0.0997
+  },
+  {
+   "than": "words",
+   "dataset": "wix",
+   "recall": 0.2417,
+   "low": 0.1726,
+   "high": 0.3131
+  },
+  {
+   "than": "words",
+   "dataset": "german",
+   "recall": 0.1333,
+   "low": 0.0762,
+   "high": 0.2
+  },
+  {
+   "than": "words",
+   "dataset": "all",
+   "recall": 0.1479,
+   "low": 0.1134,
+   "high": 0.1864
+  },
+  {
+   "than": "meaning, Qwen 4B",
+   "dataset": "enterprise",
+   "recall": 0.0763,
+   "low": 0.0397,
+   "high": 0.1179
+  },
+  {
+   "than": "meaning, Qwen 4B",
+   "dataset": "wix",
+   "recall": -0.031,
+   "low": -0.0738,
+   "high": 0.0071
+  },
+  {
+   "than": "meaning, Qwen 4B",
+   "dataset": "german",
+   "recall": 0.0095,
+   "low": 0.0,
+   "high": 0.0286
+  },
+  {
+   "than": "meaning, Qwen 4B",
+   "dataset": "all",
+   "recall": 0.0169,
+   "low": -0.0049,
+   "high": 0.0391
+  },
+  {
+   "than": "meaning, Octen 8B",
+   "dataset": "enterprise",
+   "recall": 0.0373,
+   "low": 0.0012,
+   "high": 0.0792
+  },
+  {
+   "than": "meaning, Octen 8B",
+   "dataset": "wix",
+   "recall": -0.0631,
+   "low": -0.1119,
+   "high": -0.0143
+  },
+  {
+   "than": "meaning, Octen 8B",
+   "dataset": "german",
+   "recall": 0.0095,
+   "low": 0.0,
+   "high": 0.0286
+  },
+  {
+   "than": "meaning, Octen 8B",
+   "dataset": "all",
+   "recall": -0.0084,
+   "low": -0.0332,
+   "high": 0.0144
+  },
+  {
+   "than": "both, Qwen 4B",
+   "dataset": "enterprise",
+   "recall": 0.0194,
+   "low": -0.0074,
+   "high": 0.0499
+  },
+  {
+   "than": "both, Qwen 4B",
+   "dataset": "wix",
+   "recall": 0.0429,
+   "low": 0.0012,
+   "high": 0.0881
+  },
+  {
+   "than": "both, Qwen 4B",
+   "dataset": "german",
+   "recall": 0.019,
+   "low": 0.0,
+   "high": 0.0476
+  },
+  {
+   "than": "both, Qwen 4B",
+   "dataset": "all",
+   "recall": 0.0281,
+   "low": 0.0081,
+   "high": 0.0485
+  },
+  {
+   "than": "both, Octen 8B",
+   "dataset": "enterprise",
+   "recall": 0.0163,
+   "low": -0.0113,
+   "high": 0.0461
+  },
+  {
+   "than": "both, Octen 8B",
+   "dataset": "wix",
+   "recall": -0.0095,
+   "low": -0.05,
+   "high": 0.0333
+  },
+  {
+   "than": "both, Octen 8B",
+   "dataset": "german",
+   "recall": 0.0095,
+   "low": 0.0,
+   "high": 0.0286
+  },
+  {
+   "than": "both, Octen 8B",
+   "dataset": "all",
+   "recall": 0.0046,
+   "low": -0.0146,
+   "high": 0.025
+  },
+  {
+   "than": "both, Octen 8B, reranker",
+   "dataset": "enterprise",
+   "recall": -0.0045,
+   "low": -0.0118,
+   "high": 0.0024
+  },
+  {
+   "than": "both, Octen 8B, reranker",
+   "dataset": "wix",
+   "recall": -0.0238,
+   "low": -0.0524,
+   "high": 0.0
+  },
+  {
+   "than": "both, Octen 8B, reranker",
+   "dataset": "german",
+   "recall": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  {
+   "than": "both, Octen 8B, reranker",
+   "dataset": "all",
+   "recall": -0.0105,
+   "low": -0.0219,
+   "high": -0.0013
+  }
+ ]
+}

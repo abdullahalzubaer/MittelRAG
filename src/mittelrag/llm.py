@@ -60,6 +60,11 @@ def chat(model: str, messages: list[dict], **options) -> dict:
             "output_tokens": usage.get("completion_tokens"), "seconds": round(time.monotonic() - start, 2)}
 
 
+def no_thinking(model: str) -> dict:
+    """Options that make a Qwen model answer at once, without reasoning first. Other models do not know them."""
+    return {"chat_template_kwargs": {"enable_thinking": False}} if "qwen" in model.lower() else {}
+
+
 def embed(model: str, texts: list[str]) -> list[list[float]]:
     """One vector per text, in the same order."""
     data = post(model, "/embeddings", {"input": texts})["data"]

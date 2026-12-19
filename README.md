@@ -16,9 +16,29 @@ documents ─► connector ─► policy tag ─► search ─► answer with so
 | 1 | Data and models | [`step1_data.md`](docs/step1_data.md) | [`01_data.py`](scripts/01_data.py), [`01b_check_unanswerable.py`](scripts/01b_check_unanswerable.py) |
 | 2 | Connector: new, changed and deleted files | [`step2_connector.md`](docs/step2_connector.md) | [`02_connector.py`](scripts/02_connector.py), [`02a_passage_size.py`](scripts/02a_passage_size.py), [`02b_try_connector.py`](scripts/02b_try_connector.py), [`02c_instruction.py`](scripts/02c_instruction.py) |
 | 3 | Policy tagging: who may read what | [`step3_policy_tagging.md`](docs/step3_policy_tagging.md), [`step3_labels.md`](docs/step3_labels.md) | [`03_policy_tagging.py`](scripts/03_policy_tagging.py), [`03a_compare_taggers.py`](scripts/03a_compare_taggers.py), [`03b_try_roles.py`](scripts/03b_try_roles.py), [`03c_check_documents.py`](scripts/03c_check_documents.py) |
+| 4a | Which search finds the right document | [`step4_search.md`](docs/step4_search.md) | [`04a_search_benchmark.py`](scripts/04a_search_benchmark.py) |
+| 4b | Web page: ask questions in four roles, see the results (in work) | | [`service.py`](src/mittelrag/service.py), [`04b_save_answers.py`](scripts/04b_save_answers.py) |
 
 Also: [`RESEARCH.md`](RESEARCH.md) (questions, data, limitations), [`PROGRESS.md`](PROGRESS.md) (status, log),
 [`AGENTS.md`](AGENTS.md) (rules for this repo).
+
+## Results so far
+
+Search: share of the correct documents among the first 10 found (recall@10), on the test questions.
+
+<!-- results:start (scripts/make_report.py) -->
+| Search | Enterprise | Wix | German | All | 95 % interval |
+|---|---|---|---|---|---|
+| By words (BM25) | 83.4 % | 59.4 % | 86.7 % | 75.3 % | 71.1–79.1 % |
+| By meaning, Qwen3-4B | 81.3 % | 86.7 % | 99.1 % | 88.4 % | 85.6–91.1 % |
+| By meaning, Octen-8B | 85.2 % | 89.9 % | 99.1 % | 90.9 % | 88.3–93.2 % |
+| Both, Qwen3-4B | 87.0 % | 79.3 % | 98.1 % | 87.2 % | 84.4–90.2 % |
+| Both, Octen-8B | 87.3 % | 84.5 % | 99.1 % | 89.6 % | 87.0–92.2 % |
+| Both, Qwen3-4B, reranker (**used**) | 89.0 % | 83.6 % | 100.0 % | 90.0 % | 87.5–92.4 % |
+| Both, Octen-8B, reranker | 89.4 % | 86.0 % | 100.0 % | 91.1 % | 88.6–93.4 % |
+<!-- results:end -->
+
+Method and limits: [technical report](technical_report/technical_report.pdf).
 
 ## Quick start
 
@@ -29,10 +49,11 @@ cp .env.example .env                       # add your keys
 docker compose up -d                       # starts the database, Qdrant
 .venv/bin/python scripts/02_connector.py   # fills it; about 25 minutes the first time, seconds after that
 .venv/bin/python scripts/03_policy_tagging.py   # labels 120 documents, about 20 minutes; the others stay hidden from every role
+.venv/bin/uvicorn mittelrag.service:app --port 8000   # the web page: http://localhost:8000
 .venv/bin/python -m pytest
 ```
 
 ## Data licences
 
-EnterpriseRAG-Bench and WixQA: MIT. GermanRAG: CC BY-SA 4.0. No documents are stored in this repository,
-only 100 GermanRAG questions with short quotes (`questions/german_unanswerable.json`, same licence as GermanRAG).
+EnterpriseRAG-Bench and WixQA: MIT. GermanRAG: CC BY-SA 4.0. The datasets are not stored in this repository,
+only the passages shown in `web/saved_answers.json` (EnterpriseRAG-Bench and invented documents) and 100 GermanRAG questions with short quotes (`questions/german_unanswerable.json`, same licence as GermanRAG).

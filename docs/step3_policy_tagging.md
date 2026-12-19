@@ -1,4 +1,4 @@
-← [Step 2: connector](step2_connector.md) · [README](../README.md) · Step 4: RAG (next) →
+← [Step 2: connector](step2_connector.md) · [README](../README.md) · [Step 4a: search](step4_search.md) →
 
 # Step 3: policy tagging
 

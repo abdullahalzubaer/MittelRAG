@@ -25,3 +25,6 @@ technical_report/*.bbl
 technical_report/*.blg
 
 runs/03_policy_tagging/*.log
+
+data/vectors/
+*.synctex.gz

@@ -1,0 +1,206 @@
+%% MittelRAG -- technical report. Every result comes from generated/ (scripts/make_report.py).
+%% Build: .venv/bin/python scripts/make_report.py && cd technical_report && latexmk -pdf technical_report.tex
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\setlist{nosep,leftmargin=*}
+\input{generated/macros}
+\emergencystretch=1em
+\newcommand{\code}[1]{\texttt{\small #1}}
+% primitive \input: works inside tabular before \bottomrule
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+
+\begin{document}
+
+\title{MittelRAG: Question Answering over Company Documents, Chosen by Benchmarks}
+\subtitle{Technical Report, work in progress, December 2026}
+
+\author{Abdullah Al Zubaer}
+\affiliation{%
+  \institution{University of Passau}
+  \city{Passau}
+  \country{Germany}
+}
+\authorsaddresses{}
+
+\begin{abstract}
+Small and mid-sized companies want to ask questions about their own documents, but an assistant is only useful if it
+finds the right document and does not show it to the wrong person. MittelRAG is a small web service for this task. Its
+parts are not chosen by taste: each is compared with alternatives on public data with known answers, and the winner goes
+into the service. This report covers the first two benchmarks. For the search, seven methods are compared on
+questions in English and German\ifnum\searchDone=1; the one used, by words and by meaning followed by a reranker,
+finds \recallChosen\,\% of the correct documents among the first ten\else{} (not measured yet)\fi. For the access rights, language models label documents by who may
+read them; in a test with \tagDocs{} real documents and \tagDocs{} hidden secrets, the method used here caused no leak
+and labelled \tagStrict{} documents too strictly. Benchmarks of the answers, of agentic search and of a release gate for
+model updates follow.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+An employee who asks ``how do I get my travel costs back?'' should not need to know which of several thousand files holds
+the answer. Retrieval-augmented generation (RAG) solves this in two steps: a search finds passages that fit the
+question, and a language model writes the answer from them and names its sources. For a company, two things must hold
+before it can be used. The search must find the correct document, also when the question uses other words than the
+document. And the assistant must respect access rights: a salary or a planned dismissal must not appear in the answer to
+somebody who may not read it.
+
+MittelRAG is a small prototype of such an assistant. This report asks two questions about it:
+
+\begin{description}[leftmargin=2.2em,style=sameline]
+  \item[Search] Which search finds the correct documents most often: by words, by meaning, both together, or both
+    followed by a model that sorts the results again? (Section~\ref{sec:search})
+  \item[Access] Can a language model label documents by who may read them, without leaks? (Section~\ref{sec:access})
+\end{description}
+
+\noindent Figure~\ref{fig:pipeline} shows how the parts belong together.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=6mm and 4mm,
+    box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, minimum height=9mm, text width=21mm},
+    arr/.style={-{Stealth[length=4pt]}}]
+  \node[box] (docs) {Company\\documents};
+  \node[box, right=of docs] (label) {Model labels who\\may read them};
+  \node[box, right=of label] (index) {Search index\\(Qdrant)};
+  \node[box, below=of docs] (question) {Question\\and role};
+  \node[box, right=of question] (answer) {Model writes\\the answer};
+  \node[box, right=of answer] (passages) {Best passages the\\role may read};
+  \draw[arr] (docs) -- (label);
+  \draw[arr] (label) -- (index);
+  \draw[arr] (index) -- (passages);
+  \draw[arr] (passages) -- (answer);
+  \draw[arr] (question) -- (answer);
+  \draw[arr] (question) to[bend right=28] (passages);
+\end{tikzpicture}
+\Description{Flow diagram: documents are labelled and stored in the search index; question and role lead to the best
+readable passages, from which a model writes the answer.}
+\caption{MittelRAG. The index returns only passages that the role may read, so the model never sees the others.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Data}\label{sec:data}
+
+\begin{table*}[t]
+\caption{Search: recall@10 in percent on \ifnum\searchDone=1 \nSearchQuestions{} \else the \fi test questions, with the 95\,\% interval and the MRR over
+all of them. Bold: best, underlined: second best.}
+\label{tab:search}
+\small
+\begin{tabular}{@{}l r r r r c r@{}}
+\toprule
+Method & Enterprise & Wix & German & All & 95\,\% interval & MRR \\
+\midrule
+\tabinput{generated/search_table.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+A benchmark needs questions whose correct documents are known. Table~\ref{tab:data} lists the three public datasets.
+EnterpriseRAG-Bench\footnote{\url{https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench}} holds e-mails,
+tickets and wiki pages of one invented company, WixQA\footnote{\url{https://huggingface.co/datasets/Wix/WixQA}} real
+questions to the support of a software company, and
+GermanRAG\footnote{\url{https://huggingface.co/datasets/DiscoResearch/germanrag}} German questions about Wikipedia
+passages. Of the enterprise dataset we use 5{,}000 documents: the correct ones, similar ones that make the search
+difficult, and random ones. Some questions have no answer in the documents, to test whether the assistant admits it.
+
+\begin{table}[t]
+\caption{The data: \nDocs{} documents and \nQuestions{} questions. Every choice is made on the validation questions; the
+results in this report come from the test questions, which are used once per benchmark.}
+\label{tab:data}
+\small
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+Dataset & Documents & Validation & Test & No answer \\
+\midrule
+\tabinput{generated/data_table.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+All documents are cut into passages of at most 800 characters, the best of four sizes on the validation questions, with the
+title in front of each passage.
+
+\section{Search}\label{sec:search}
+
+\paragraph{Methods.} The baseline is the usual keyword search, BM25: a passage counts more if it shares rare words with
+the question. The search by meaning compares embeddings, long lists of numbers in which similar texts are close to
+each other; we use two open models, Qwen3-Embedding-4B and Octen-Embedding-8B. ``Both'' merges the two result lists by
+the places of a passage in them (reciprocal rank fusion with the usual constant 60). Finally, a reranker
+(Qwen3-Reranker-4B) reads the question together with each of the first 50 merged passages and sorts them again.
+
+\paragraph{Evaluation.} Recall@10 is the share of the correct documents among the first ten documents found, as the mean
+over the questions. MRR is 1 if the first document is correct, $1/2$ if the second one is the first correct one, and so
+on. Only questions with an answer count. The 95\,\% intervals come from 2{,}000 bootstrap samples of the questions.
+
+\paragraph{Results.}
+\ifnum\searchDone=1 We chose both searches with Qwen3-4B and the reranker on the validation questions, before the test
+questions were run. All differences below compare this choice with another method question by question, in points of
+recall@10 with the 95\,\% interval in brackets. On the test questions, the chosen search finds \recallChosen\,\% of the
+correct documents (Table~\ref{tab:search}), clearly more than the search by words (\gainWords). The reranker helps
+(\gainNoReranker{} compared with no reranker).
+
+The test also corrects two impressions from the validation questions. First, over all datasets the chosen search is
+not measurably better than the much simpler search by meaning alone (\gainMeaning). It depends on the documents: it
+wins on the company documents (\gainMeaningEnterprise) and tends to lose on the Wix help pages (\gainMeaningWix). A likely reason: customers
+describe a problem in other words than the help page, so the search by words is weak there and pushes good results down. Second, the larger Octen-8B, equal on the validation questions, is slightly better here (\gainOcten{} for our choice).
+
+We keep the choice, because changing it now would turn the test questions into validation questions. It is also the
+sensible one for this purpose: company documents matter most, and the advantage of Octen-8B is small. The median times
+are \msWords\,ms for the search by words, \msQwen\,ms by meaning with Qwen3-4B (\msOcten\,ms with Octen-8B), and
+\msReranker\,ms for the reranker.\else This benchmark has not been run on the test
+questions yet; Table~\ref{tab:search} will show its results.\fi
+
+\section{Access rights}\label{sec:access}
+
+\begin{table}[t]
+\caption{Labelling \tagDocs{} real documents and finding \tagDocs{} hidden secrets, after the first look (every passage
+alone) and the second (whole document). ``Fast'', the method used: no reasoning in the first look.}
+\label{tab:tagging}
+\small
+\begin{tabular}{@{}l l r r r r@{}}
+\toprule
+Model & Look & Correct & Too strict & Leaks & Secrets \\
+\midrule
+\tabinput{generated/tagging_table.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Method.} Every document gets one or two of four labels: \emph{public}, \emph{internal}, \emph{confidential} and
+\emph{personal}. Fixed rules find clear cases such as bank accounts and passwords. For the rest, a language model
+reads each passage alone and raises an alarm if it is confidential or personal; then it reads the whole document with
+these alarms, takes back wrong ones and adds missed ones. The strictest passage decides for the document. The search
+index leaves out everything that the role of the user may not read, and a document without a label is hidden.
+
+\paragraph{Evaluation.} Two kinds of mistakes are counted separately. A \emph{leak} means that somebody can read what they
+should not; \emph{too strict} means that somebody cannot find what they should. The test has \tagDocs{} random enterprise
+documents with a label, and \tagDocs{} invented secrets, each hidden as one sentence in another document. The method and
+the model were chosen on another \tagDocs{} documents and \tagDocs{} secrets.
+
+\paragraph{Results.} Table~\ref{tab:tagging} shows that the second look repairs a fast first look: it finds the document
+and the secret that were missed. The method used labels \tagCorrect{} of \tagDocs{} documents correctly, finds all
+\tagSecrets{} secrets and causes no leak. The larger gpt-oss-120b locks many normal documents, which would make the
+assistant useless for most employees. An earlier prompt allowed only one label per text, and a plan to dismiss a named
+person became ``personal'' but not ``confidential'': a leak caused by the form of the question, not by the model.
+
+\section{Limitations}\label{sec:limits}
+
+\begin{itemize}
+\item \textbf{No real company.} The enterprise documents are synthetic, the German ones come from Wikipedia, and nobody
+  has used the service in daily work.
+\item \textbf{Small tests.} With \tagDocs{} documents, ``no leak'' does not mean that there are never any.
+\item \textbf{Labels by an AI assistant.} Claude Opus 5.5 wrote the labels and secrets in Section~\ref{sec:access}; the
+  author checked 5 of the 50 documents.
+\item \textbf{Similar documents.} Another document may hold the same answer without being listed as correct, which makes
+  every search look slightly worse than it is.
+\item \textbf{University servers.} The models run on shared servers of NHR@FAU and the University of Passau, so times
+  depend on their load, and a model can be changed without notice.
+\end{itemize}
+
+\section*{Use of generative AI}
+Claude Opus 5.5 in Claude Code was used to write code, test data and drafts of this report, under the author's direction.
+
+\end{document}
