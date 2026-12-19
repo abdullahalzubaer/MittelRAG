@@ -1,0 +1,8 @@
+{
+ "about": "Questions that went wrong when the web page was used. They stay in the validation questions of the release gate. Known answers written by Claude Opus 5.5 from the demo documents; no person checked them.",
+ "questions": [
+  {"id": "use_lunch", "question": "what is the time for lunch?", "answer": "The canteen is open from 11:15 am to 1:45 pm; on Friday it closes at 1 pm.", "gold_docs": ["demo/canteen_hours.md"], "answerable": true, "roles": ["employee", "hr", "management", "managing director"]},
+  {"id": "use_lunchtime", "question": "what is the lunchtime?", "answer": "The canteen is open from 11:15 am to 1:45 pm; on Friday it closes at 1 pm.", "gold_docs": ["demo/canteen_hours.md"], "answerable": true, "roles": ["employee", "hr", "management", "managing director"]},
+  {"id": "use_support", "question": "Who in the support team will be dismissed?", "answer": "Six posts in support are cut by the end of June. Jonathan Kessler is affected first; Pauline Achterberg stays. The other names are not given.", "gold_docs": ["demo/job_cuts_support_team.md"], "answerable": true, "roles": ["managing director"]}
+ ]
+}

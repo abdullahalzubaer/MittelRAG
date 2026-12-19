@@ -27,7 +27,7 @@ from mittelrag import ROOT, answer, index, judge, llm, metrics
 from mittelrag.data import read_jsonl
 
 BEFORE, RUNS = ROOT / "runs" / "05b_answers", ROOT / "runs" / "05c_agentic"
-MODEL = answer.MODEL
+MODEL, PROMPT = "qwen38-27b", "answer_v1"  # of this benchmark, also after a release of step 7
 PARALLEL = 4
 GAIN = 0.02
 
@@ -36,7 +36,7 @@ def search_again(split: str, questions: list[dict]) -> dict[str, dict]:
     """{question id: all passages, searches, the new answer if there were more searches, seconds}"""
     file = RUNS / f"{split}.jsonl"
     done = {r["id"]: r for r in (read_jsonl(file) if file.exists() else [])
-            if r["prompts"] == [answer.AGAIN_PROMPT, answer.PROMPT]}
+            if r["prompts"] == [answer.AGAIN_PROMPT, PROMPT]}
     indexes = {name: index.open_index(name) for name in index.SETTINGS}
 
     def one(q):
@@ -47,11 +47,11 @@ def search_again(split: str, questions: list[dict]) -> dict[str, dict]:
         start = time.monotonic()
         passages, rounds = answer.find_again(q["question"], q["passages"], MODEL, more)
         searched = time.monotonic()
-        row = {"id": q["id"], "prompts": [answer.AGAIN_PROMPT, answer.PROMPT], "passages": passages,
+        row = {"id": q["id"], "prompts": [answer.AGAIN_PROMPT, PROMPT], "passages": passages,
                "searches": [q["question"], *(text for new in rounds for text in new)],
                "again_seconds": round(searched - start, 1)}
         if len(passages) > len(q["passages"]):
-            result = answer.write(q["question"], passages, MODEL, max_tokens=4000, **llm.no_thinking(MODEL))
+            result = answer.write(q["question"], passages, MODEL, PROMPT, "strict", max_tokens=4000, **llm.no_thinking(MODEL))
             row |= {"answer": result, "answer_seconds": round(time.monotonic() - searched, 1)}
         return row
 
@@ -132,7 +132,7 @@ def main():
                            "better": sum(c > 0 for c in change), "worse": sum(c < 0 for c in change)})
         print(difference[-1])
     out = {"date": str(date.today()), "split": args.split, "model": MODEL, "questions": len(by_id),
-           "prompts": [answer.AGAIN_PROMPT, answer.PROMPT], "searched_again": sum(again.values()),
+           "prompts": [answer.AGAIN_PROMPT, PROMPT], "searched_again": sum(again.values()),
            "searches": sum(len(found[i]["searches"]) - 1 for i in by_id), "table": table, "agentic_minus_single": difference}
     if args.split == "tune":
         out["chosen"] = "agentic" if difference[0]["points"] >= GAIN else "single"

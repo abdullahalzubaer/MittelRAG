@@ -67,7 +67,7 @@ def test_page_and_results():
 def test_agentic_search_stops_and_keeps_the_role(monkeypatch):
     rounds = []
 
-    def find(idx, question, role, k=10, path=None, translation=""):
+    def find(idx, question, role, k=10, path=None, **more):
         rounds.append((question, role))
         return [PASSAGE | {"text": f"text {len(rounds)}"}]
     monkeypatch.setattr(answer, "find", find)
@@ -81,7 +81,7 @@ def test_agentic_search_stops_and_keeps_the_role(monkeypatch):
 
 
 def test_agentic_search_has_a_limit(monkeypatch):
-    monkeypatch.setattr(answer, "find", lambda idx, question, role, k=10, path=None, translation="": [PASSAGE | {"text": question}])
+    monkeypatch.setattr(answer, "find", lambda idx, question, role, k=10, path=None, **more: [PASSAGE | {"text": question}])
     count = iter(range(100))  # a model that is never satisfied
     monkeypatch.setattr(llm, "chat", lambda *args, **options: {"text": f'{{"searches": ["{next(count)}", "{next(count)}"]}}',
                                                               "finish": "stop", "output_tokens": 5})
@@ -91,7 +91,7 @@ def test_agentic_search_has_a_limit(monkeypatch):
 
 def test_the_page_can_choose_one_search(fake, monkeypatch):
     ways = []
-    monkeypatch.setattr(answer, "ask", lambda *args, agentic, path: ways.append(agentic) or {"text": "", "passages": []})
+    monkeypatch.setattr(answer, "ask", lambda *args, agentic, path, second: ways.append(agentic) or {"text": "", "passages": []})
     for choice in ({}, {"agentic": False}):
         client.post("/ask", json={"question": "When?", "role": "hr"} | choice)
     assert ways == [True, False]  # agentic is the standard
@@ -137,3 +137,11 @@ def test_the_database_searches_exactly():
     idx = index.Index(Client(), "enterprise", index.SETTINGS["enterprise"])
     index.nearest(idx, [0.0], 5, "hr")
     assert idx.client.exact  # the approximate search skipped documents as soon as a role was chosen (step 6)
+
+
+def test_about_counts_the_documents(monkeypatch):
+    monkeypatch.setattr(service, "collection", lambda: None)
+    monkeypatch.setattr(index, "documents", lambda idx: {"slack/a.md": "1", "slack/b.md": "2", "demo/c.md": "3"})
+    result = client.get("/about").json()
+    assert [(s["name"], s["documents"]) for s in result["sources"]] == [("Slack", 2), ("Demo documents", 1)]
+    assert {q["role"] for q in result["questions"]} <= {"all", "employee", "hr", "management", "managing director"}

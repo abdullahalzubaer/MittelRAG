@@ -1,0 +1,21 @@
+# The versions of the assistant: which model writes the answer, with which instructions, and how the app reads the reply.
+# live: the version that the web service uses. Changed only by scripts/07_release_gate.py --release, after the gate let
+# the version through and a person agreed.
+# reading: "notes"  = only the part after "Answer:" counts, the rest as "keep";
+#          "strict" = a reply with the code word NOT_FOUND anywhere counts as "I don't know";
+#          "keep"   = an answer with sources is kept, and only the code word is removed.
+# second: after an "I don't know", the model reads the same passages once more with these instructions.
+live: v1
+
+versions:
+  v1:      {model: qwen38-27b, prompt: answer_v1, reading: strict, about: "version of step 5"}
+  v1.1:    {model: qwen38-27b, prompt: answer_v1, reading: keep, about: "app no longer deletes an answer that ends with NOT_FOUND"}
+  v2:      {model: qwen38-27b, prompt: answer_v2, reading: keep, about: "less careful instructions"}
+  v2a:     {model: qwen38-27b, prompt: answer_v2a, reading: keep, about: "cause of v2: v1.1 with only the sentence on other words and languages"}
+  v2b:     {model: qwen38-27b, prompt: answer_v2b, reading: keep, about: "cause of v2: v2 without the sentence on similar topics"}
+  v3:      {model: qwen38-27b, prompt: answer_v3, reading: notes, about: "remedy: the model first writes short notes on what the passages say, then the answer"}
+  v3.1:    {model: qwen38-27b, prompt: answer_v3a, reading: notes, about: "remedy: v3 with full answers, and a contradiction is no reason to stay silent"}
+  v4:      {model: qwen38-27b, prompt: answer_v1, reading: keep, second: {prompt: answer_v3, reading: notes},
+            about: "remedy: v1.1, and after an \"I don't know\" a second try that first writes notes"}
+  gpt-oss: {model: gpt-oss-120b, prompt: answer_v1, reading: keep, about: "another model"}
+  broken:  {model: qwen38-27b, prompt: answer_broken_v1, reading: keep, about: "broken on purpose: no rule to use only the passages"}

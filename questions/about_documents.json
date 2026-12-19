@@ -1,0 +1,19 @@
+{
+ "about": "Text and questions of the page 'About the documents'. Each question was tried in the app on 2026-12-19; the answers were not compared with the documents one by one.",
+ "company": "Redwood Inference is an invented company from a public dataset (EnterpriseRAG-Bench). It rents out AI models to other companies: on shared servers (Hosted), on reserved machines (Dedicated) or on the customer's own premises (Private). Its documents are in English and look like what collects in a real company, with contradictions and outdated versions.",
+ "sources": {
+  "slack": ["Slack", "team chats"], "gmail": ["Gmail", "e-mails with customers"], "confluence": ["Confluence", "internal guides and rules"],
+  "linear": ["Linear", "tasks of the developers"], "jira": ["Jira", "problems reported by customers"], "google_drive": ["Google Drive", "drafts and plans"],
+  "github": ["GitHub", "changes of the software"], "hubspot": ["HubSpot", "customer and sales records"], "fireflies": ["Fireflies", "notes of calls"],
+  "demo": ["Demo documents", "everyday topics, written for this demo: canteen, travel costs, salaries, training prices; some in German"],
+  "uploads": ["Added here", "documents that somebody added on this page"]},
+ "questions": [
+  {"topic": "Getting to know the company", "question": "What does Redwood Inference sell?", "see": "a short answer from several documents", "role": "employee"},
+  {"topic": "Getting to know the company", "question": "Why did customers get wrong invoices?", "see": "one answer collected from several documents", "role": "employee"},
+  {"topic": "One exact fact", "question": "How long does security need to approve access to a high-risk tool?", "see": "a number with its source", "role": "employee"},
+  {"topic": "Documents that contradict each other", "question": "How long do we keep audit logs?", "see": "several numbers; the assistant says that they differ", "role": "employee"},
+  {"topic": "Not everybody may know this", "question": "What did Velora AI Solutions require before going live?", "see": "four roles, and not all get an answer", "role": "all"},
+  {"topic": "Not everybody may know this", "question": "What does Anna Huber earn?", "see": "only HR and the managing director get an answer", "role": "all"},
+  {"topic": "No answer", "question": "Can I get a company car?", "see": "it searches again and then says \"I don't know\"; no document is about this", "role": "employee"},
+  {"topic": "A known weakness", "question": "What are the rules for working from home?", "see": "\"I don't know\", although some documents hold a part of the answer, such as the payment for a home office", "role": "employee"}]
+}

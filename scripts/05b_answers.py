@@ -18,6 +18,7 @@ from mittelrag.data import DATA, read_jsonl
 MODELS = ["gpt-oss-120b", "deepseek-ai/DeepSeek-V4-Flash-0731", "Qwen/Qwen3.6-35B-A3B-FP8",
           "ibm-granite/granite-4.1-3b", "qwen38-27b", "gemma4-31b-it"]
 RUNS = ROOT / "runs" / "05b_answers"
+PROMPT = "answer_v1"  # of this benchmark, also after a release of step 7
 PARALLEL = 4  # requests per model at the same time
 
 
@@ -48,12 +49,12 @@ def main():
     RUNS.mkdir(parents=True, exist_ok=True)
     questions, file = passages(args.split), RUNS / f"{args.split}.jsonl"
     print(f"passages for {len(questions)} questions", flush=True)
-    done = {(r["model"], r["id"]) for r in (read_jsonl(file) if file.exists() else []) if r["prompt"] == answer.PROMPT}
+    done = {(r["model"], r["id"]) for r in (read_jsonl(file) if file.exists() else []) if r["prompt"] == PROMPT}
 
     def one(model, q):
         start = time.monotonic()
-        result = answer.write(q["question"], q["passages"], model, max_tokens=4000, **llm.no_thinking(model))
-        return {"id": q["id"], "dataset": q["dataset"], "prompt": answer.PROMPT, **result,
+        result = answer.write(q["question"], q["passages"], model, PROMPT, "strict", max_tokens=4000, **llm.no_thinking(model))
+        return {"id": q["id"], "dataset": q["dataset"], "prompt": PROMPT, **result,
                 "seconds": round(time.monotonic() - start, 1)}
 
     start, pools = time.monotonic(), {m: ThreadPoolExecutor(PARALLEL) for m in MODELS}

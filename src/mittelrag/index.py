@@ -28,6 +28,8 @@ EXACT = True  # see nearest(); only a benchmark switches it off
 # (docs/step2_connector.md, D8). Only the question gets it, not the passages.
 QUERY = "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:{}"
 
+VECTORS: dict[tuple[str, str], list[float]] = {}  # (model, question): vectors that a benchmark got in advance, many at once
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -229,4 +231,6 @@ def nearest(index: Index, vector: list[float], k: int, role: str | None = None, 
 def embedding_search(index: Index, question: str, k: int = 10, role: str | None = None,
                      path: str | None = None) -> list[dict]:
     """Dense retrieval: the k passages whose embeddings are closest to the question."""
-    return nearest(index, llm.embed(index.settings.embedding_model, [QUERY.format(question)])[0], k, role, path)
+    model = index.settings.embedding_model
+    vector = VECTORS.get((model, question)) or llm.embed(model, [QUERY.format(question)])[0]
+    return nearest(index, vector, k, role, path)

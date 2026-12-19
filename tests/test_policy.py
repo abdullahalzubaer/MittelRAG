@@ -48,9 +48,10 @@ def test_rule_saves_the_model_call(model_says):
 
 
 @pytest.mark.parametrize("reply", ["I think it is public.", {"labels": ["secret"]}, {"labels": []}, {"label": "public"}, ""])
-def test_unreadable_reply_is_confidential(model_says, reply):
+def test_after_an_error_only_the_managing_director_can_read_it(model_says, reply):
     model_says(reply)
-    assert policy.by_model("text", "any")["labels"] == ["confidential"]
+    labels = policy.by_model("text", "any")["labels"]
+    assert [role for role in policy.ROLES if policy.may_read(role, labels)] == ["managing director"]
 
 
 def test_same_question_is_asked_once(model_says, monkeypatch):
@@ -85,6 +86,8 @@ def test_second_look_cannot_take_back_a_rule(model_says):
 def test_failed_second_look_keeps_all_alarms(model_says):
     model_says(lambda q: "?" if "Alarms of the first check" in q else {"labels": ["confidential", "personal"]})
     assert tag_one(["Mark is dismissed."])["needs"] == ["confidential", "personal"]
+    model_says(lambda q: "?" if "Alarms of the first check" in q else {"labels": ["internal"]})
+    assert tag_one(["Nothing special."])["needs"] == ["confidential", "personal"]  # the first look can have missed something
 
 
 def test_alarm_taken_back_does_not_make_a_document_public(model_says):

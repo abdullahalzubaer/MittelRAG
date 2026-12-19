@@ -26,11 +26,12 @@ from datetime import date
 
 import numpy as np
 
-from mittelrag import ROOT, answer, judge, metrics
+from mittelrag import ROOT, judge, metrics
 from mittelrag.data import read_jsonl
 
 RUNS = ROOT / "runs" / "05b_answers"
 JUDGES, POINTS, outcome = judge.PAIR, judge.POINTS, judge.outcome
+PROMPT = "answer_v1"
 EQUAL = 0.02
 CHOSEN = "qwen38-27b"  # on the validation questions
 
@@ -47,7 +48,7 @@ def main():
     parser.add_argument("--split", choices=["tune", "test"], required=True)
     args = parser.parse_args()
     questions = {q["id"]: q for q in read_jsonl(RUNS / f"passages_{args.split}.jsonl")}
-    answers = [a for a in read_jsonl(RUNS / f"{args.split}.jsonl") if a["prompt"] == answer.PROMPT]
+    answers = [a for a in read_jsonl(RUNS / f"{args.split}.jsonl") if a["prompt"] == PROMPT]
     models = sorted({a["model"] for a in answers})
     assert len(answers) == len(models) * len(questions), "an answer is missing or double"
     done = judge.mark_answers(RUNS / f"marks_{args.split}.jsonl", questions, answers)
@@ -97,7 +98,7 @@ def main():
     for r in table:
         print(json.dumps(r))
     print(*minus, sep="\n")
-    result = {"date": str(date.today()), "split": args.split, "questions": len(questions), "answer_prompt": answer.PROMPT,
+    result = {"date": str(date.today()), "split": args.split, "questions": len(questions), "answer_prompt": PROMPT,
               "judge_prompts": judge.CHECKS, "judges": JUDGES, "measure": "points per question: right +1, wrong -1, else 0",
               "chosen": CHOSEN, "table": table, "chosen_minus_other": minus,
               "best_by_one_judge": {name: max(alone[name], key=alone[name].get) for name in JUDGES},

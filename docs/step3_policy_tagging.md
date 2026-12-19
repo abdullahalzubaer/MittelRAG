@@ -88,7 +88,7 @@ documents. The small granite-4.1-3b made 2 leaks in an earlier test with 30 shor
 little more (on the practice half 1 leak and 2 secrets), but the second look found all of these.
 
 **D5. A second look at the whole document.** A passage alone can be misleading: "the code is 4711" is harmless in an
-example and secret in a guide for the alarm system. If the second look fails, all alarms stay.
+example and secret in a guide for the alarm system. If the second look fails, D8 applies.
 
 **D6. A document can be confidential and personal.** Our first prompts allowed only one label. A text about a named
 person's dismissal then became "personal", and all of HR could have read the secret plan. That was a leak caused by the
@@ -97,8 +97,10 @@ form of the question, not by the model.
 **D7. The database filters during the search.** A forbidden passage never leaves the database, so the language model
 cannot repeat it, whatever the user writes.
 
-**D8. No label means hidden**, from every role. The same holds for a changed document until it is labelled again, and a
-failed request counts as confidential. An error can hide a document, but it cannot open one.
+**D8. No label means hidden**, from every role. The same holds for a changed document until it is labelled again. If the
+model does not answer, the document counts as confidential and personal, so only the managing director can read it until the
+request works. An error can hide a document, but it cannot open one. Until 2026-12-19 a failed request counted as confidential
+only, so management could have read a personal document.
 
 ## Weaknesses
 

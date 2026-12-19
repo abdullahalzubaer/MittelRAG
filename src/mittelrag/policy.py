@@ -94,7 +94,8 @@ def ask(model: str, prompt: str, parts: set[str], think: bool = True, **fields) 
 
 
 def by_model(passage: str, model: str, think: bool = True) -> dict:
-    """The model's label or labels. If the model fails or its reply is unreadable, the passage counts as confidential."""
+    """The model's label or labels. If the model fails or its reply is unreadable, the passage gets both
+    restricted labels: only the managing director can read it until the request works."""
     try:
         answer = ask(model, PROMPT, {"labels"}, think, passage=passage)
         labels = answer["labels"]
@@ -103,7 +104,7 @@ def by_model(passage: str, model: str, think: bool = True) -> dict:
         return {"labels": needs(labels), "reason": str(answer.get("reason", "")), "by": model,
                 "seconds": answer["seconds"]}
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
-        return {"labels": ["confidential"], "reason": f"ERROR {type(exc).__name__}", "by": "error"}
+        return {"labels": sorted(RESTRICTED), "reason": f"ERROR {type(exc).__name__}", "by": "error"}
 
 
 def first_look(passage: str, model: str = MODEL, think: bool = True) -> dict:
@@ -114,7 +115,7 @@ def second_look(passages: list[str], first: list[dict], model: str = MODEL) -> d
     """The final alarms of a document: those of the first look that the model does not take back, and new ones.
 
     An alarm stays unless the model clearly takes it back. Alarms of a rule always stay, and so do those of a failed
-    request. If the second look fails, all alarms stay.
+    request. If the second look fails, nobody knows what the first one missed, so the document gets both restricted labels.
     """
     alarms = [{"passage": i, "label": label, "reason": row["reason"], "by": row["by"]}
               for i, row in enumerate(first, 1) for label in row["labels"] if label in RESTRICTED]
@@ -126,7 +127,8 @@ def second_look(passages: list[str], first: list[dict], model: str = MODEL) -> d
         missed = [{"passage": a["passage"], "label": a["label"], "reason": str(a.get("reason", "")), "by": "second look"}
                   for a in answer["missed"] if a["label"] in RESTRICTED]
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
-        return {"alarms": alarms, "taken_back": [], "error": type(exc).__name__}
+        closed = [{"passage": 1, "label": label, "reason": "second look failed", "by": "error"} for label in sorted(RESTRICTED)]
+        return {"alarms": alarms + closed, "taken_back": [], "error": type(exc).__name__}
     stays = [a for a in alarms if a["by"] in ("rule", "error") or (a["passage"], a["label"]) not in taken_back]
     known = {(a["passage"], a["label"]) for a in stays}
     return {"alarms": stays + [a for a in missed if (a["passage"], a["label"]) not in known],

@@ -24,7 +24,8 @@ failed, but dense retrieval found far fewer correct documents.
 
 ## Step 3: a safe default can hide a weak model (2026-12-19)
 
-- If a model's reply cannot be read, the passage counts as confidential, so that an error never opens a document.
+- If a model's reply cannot be read, the passage counts as confidential, so that an error never opens a document. Corrected in step 7: management may read
+  confidential documents but not personal ones, so a failed passage now counts as both.
 - With the first prompt, `granite-4.1-3b` gave two labels ("internal, confidential") for 7 of 30 tune texts. Six of the
   7 were confidential, so the default counted as correct and hid the problem: 2 leaks.
 - With a prompt that asks for exactly one label, all replies were readable and 5 leaks became visible

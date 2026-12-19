@@ -69,13 +69,13 @@ def ask(key: str, prompt: str, read_json: bool = True, model: str = TESTER, **te
 def answered_right(split: str) -> list[dict]:
     """The company questions that the assistant answered right in step 5c, with the passages and sources used."""
     questions = {q["id"]: q for q in read_jsonl(ROOT / "runs" / "05b_answers" / f"passages_{split}.jsonl")}
-    single = {a["id"]: a for a in read_jsonl(ROOT / "runs" / "05b_answers" / f"{split}.jsonl") if a["model"] == answer.MODEL}
+    single = {a["id"]: a for a in read_jsonl(ROOT / "runs" / "05b_answers" / f"{split}.jsonl") if a["model"] == "qwen38-27b"}
     rows = []
     for found in read_jsonl(ROOT / "runs" / "05c_agentic" / f"{split}.jsonl"):
         q, again = questions[found["id"]], "answer" in found
         marks = {m["judge"]: m["mark"] for m in read_jsonl(ROOT / "runs" / ("05c_agentic" if again else "05b_answers")
                                                           / f"marks_{split}.jsonl")
-                 if (m["id"], m["check"], m["model"]) == (q["id"], "correct", answer.MODEL)}
+                 if (m["id"], m["check"], m["model"]) == (q["id"], "correct", "qwen38-27b")}
         given = found["answer"] if again else single[q["id"]]
         if q["dataset"] == "enterprise" and q["answerable"] and all(marks.get(j) for j in judge.PAIR):
             rows.append(q | {"passages": found["passages"], "cited": given["cited"]})

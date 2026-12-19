@@ -63,8 +63,9 @@ def correct(name: str, question: str, known: str, text: str) -> dict:
     return mark(name, CORRECT_PROMPT, "correct", question=question, known=known, answer=text)
 
 
-def mark_answers(file: Path, questions: dict[str, dict], answers: list[dict], parallel: int = 8) -> dict:
-    """{(judge, check, model, question id): reply}, both checks by both judges. Only answers to questions that have a known
+def mark_answers(file: Path, questions: dict[str, dict], answers: list[dict], parallel: int = 8,
+                 checks: tuple[str, ...] = tuple(CHECKS)) -> dict:
+    """{(judge, check, model, question id): reply}, the checks by both judges. Only answers to questions that have a known
     answer need a judge. Every reply is saved at once in file, so a stopped run continues where it was."""
     done = {(r["judge"], r["check"], r["model"], r["id"]): r for r in (read_jsonl(file) if file.exists() else [])
             if r["prompt"] == CHECKS[r["check"]]}
@@ -78,7 +79,7 @@ def mark_answers(file: Path, questions: dict[str, dict], answers: list[dict], pa
 
     start, pools = time.monotonic(), {name: ThreadPoolExecutor(parallel) for name in PAIR}  # requests per judge at once
     jobs = {pools[name].submit(one, name, check, a): (name, check, a["model"], a["id"])
-            for name in PAIR for check in CHECKS for a in todo if (name, check, a["model"], a["id"]) not in done}
+            for name in PAIR for check in checks for a in todo if (name, check, a["model"], a["id"]) not in done}
     failed = []
     with open(file, "a") as f:
         for n, job in enumerate(as_completed(jobs), 1):
@@ -91,7 +92,7 @@ def mark_answers(file: Path, questions: dict[str, dict], answers: list[dict], pa
                 f.write(json.dumps(done[key], ensure_ascii=False) + "\n")
                 f.flush()
             if n % 100 == 0:
-                left = {name: sum((name, c, a["model"], a["id"]) not in done for c in CHECKS for a in todo) for name in PAIR}
+                left = {name: sum((name, c, a["model"], a["id"]) not in done for c in checks for a in todo) for name in PAIR}
                 print(f"{n}/{len(jobs)}, {round(time.monotonic() - start)} s, still open: {left}", flush=True)
     if failed:
         raise SystemExit("\n".join([f"{len(failed)} failed, run again", *map(str, failed[:10])]))

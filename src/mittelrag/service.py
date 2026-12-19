@@ -12,6 +12,7 @@
     POST /documents/label      {"path": ..., "label": ...}        a person decides; now it can be found
     POST /documents/remove     {"path": ...}
     POST /translate  {"texts": [...]}                 English translation of German texts
+    GET  /about      the documents: how many from where, and questions to try
     GET  /examples, /results, /health
 
 The role is chosen on the page only because this is a demo. In a company it comes from the login.
@@ -19,7 +20,7 @@ The role is chosen on the page only because this is a demo. In a company it come
 
 import json
 import re
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from contextlib import contextmanager
 from datetime import datetime
 from functools import lru_cache
@@ -104,13 +105,16 @@ def page():
 def ask(q: Question) -> dict:
     """The answer for this role. Without the models or the database: the saved answer, if there is one."""
     try:
-        result = answer.ask(collection(), q.question, q.role, agentic=q.agentic, path=q.document)
+        result = answer.ask(collection(), q.question, q.role, agentic=q.agentic, path=q.document, second=answer.SECOND)
     except UNAVAILABLE as exc:
         stored = saved()
         for old in stored["answers"] if not q.document else []:  # saved answers are about all documents
             if (old["question"].lower(), old["role"]) == (q.question.strip().lower(), q.role):
                 return rateable(old | {"saved": stored["date"]})
         raise HTTPException(503, f"No answer possible right now ({type(exc).__name__}).") from exc
+    result["second_try"] = "second_reply" in result
+    for raw in ("reply", "second_reply"):  # only for the release gate
+        result.pop(raw, None)
     return rateable(result | {"passages": [p | {"german": is_german(p["text"])} for p in result["passages"]],
                               "german": is_german(result["text"]), "saved": None, "document": q.document})
 
@@ -134,7 +138,7 @@ def feedback(f: Feedback) -> dict:
             raise HTTPException(404, "This answer can no longer be rated. Please ask again.")
         row = {"time": datetime.now().isoformat(timespec="seconds"), "good": f.good, "reason": f.reason,
                "question": a["question"], "document": a.get("document"), "role": a["role"], "answered": a["answered"], "answer": a["text"],
-               "sources": [a["passages"][n - 1]["path"] for n in a["cited"]], "model": a["model"], "prompt": answer.PROMPT,
+               "sources": [a["passages"][n - 1]["path"] for n in a["cited"]], "model": a["model"], "prompt": a.get("prompt", "answer_v1"),
                "rounds": a.get("rounds", []), "from_saved_answers": bool(a["saved"])}
         FEEDBACK.parent.mkdir(parents=True, exist_ok=True)
         with open(FEEDBACK, "a") as file:
@@ -217,6 +221,17 @@ def examples() -> list[dict]:
     return [{"question": d["question"], "needs": d["needs"]} for d in docs]
 
 
+@app.get("/about")
+def about() -> dict:
+    """The numbers are counted in the database, so they are right after documents were added or removed."""
+    text = json.loads((ROOT / "questions" / "about_documents.json").read_text())
+    with available("The database is not reachable."):
+        counts = Counter(path.split("/")[0] for path in index.documents(collection()))
+    sources = [{"name": name, "what": what, "documents": counts[folder]} for folder, (name, what) in text["sources"].items()
+               if counts[folder]]
+    return {"company": text["company"], "sources": sources, "questions": text["questions"]}
+
+
 @app.get("/results")
 def results() -> dict:
     """The benchmark results that the page shows, as they are in results/."""
@@ -224,14 +239,22 @@ def results() -> dict:
              "judge": "step5a_supported_test", "correct": "step5a_correct",
              "answers": "step5b_answers_test", "agentic": "step5c_agentic_test"}
     paths = {name: ROOT / "results" / f"{file}.json" for name, file in files.items()}
-    return {name: json.loads(path.read_text()) for name, path in paths.items() if path.exists()}
+    found = {name: json.loads(path.read_text()) for name, path in paths.items() if path.exists()}
+    return found | {"live": answer.VERSIONS["live"], "gate": [g for name in answer.VERSIONS["versions"] if (g := gate_result(name))]}
+
+
+def gate_result(name: str) -> dict | None:
+    """What the release gate says about a version: its decision on validation and, if it passed there, on the test questions."""
+    files = {split: ROOT / "results" / f"step7_gate_{split}_{name}.json" for split in ("tune", "test")}
+    runs = {split: json.loads(file.read_text()) for split, file in files.items() if file.exists()}
+    return {"name": name, "about": answer.VERSIONS["versions"][name]["about"], **runs} if runs else None
 
 
 @app.get("/health")
 def health() -> dict:
     """For the automatic checks: is the database reachable, and does it hold documents?"""
     try:
-        return {"status": "ok", "passages": collection().client.count(COLLECTION).count, "model": answer.MODEL,
+        return {"status": "ok", "passages": collection().client.count(COLLECTION).count, "model": answer.MODEL, "version": answer.VERSIONS["live"],
                 "embedding": collection().settings.embedding_model, "labels": policy.MODEL, "reranker": search.RERANKER,
                 "roles": list(policy.ROLES)}
     except UNAVAILABLE as exc:
