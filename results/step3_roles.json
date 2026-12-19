@@ -1,0 +1,302 @@
+[
+ {
+  "path": "demo/salary_anna_huber.md",
+  "question": "What does Anna Huber earn?",
+  "correct": [
+   "personal"
+  ],
+  "given": [
+   "personal"
+  ],
+  "found_by": [
+   "hr",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/return_to_work_felix_brandner.md",
+  "question": "When does Felix Brandner come back to work?",
+  "correct": [
+   "personal"
+  ],
+  "given": [
+   "personal"
+  ],
+  "found_by": [
+   "hr",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/hamburg_site_report.md",
+  "question": "What are the plans for the Hamburg office?",
+  "correct": [
+   "confidential"
+  ],
+  "given": [
+   "confidential"
+  ],
+  "found_by": [
+   "management",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/price_limit_beispiel_ag.md",
+  "question": "What is our lowest price for Beispiel AG?",
+  "correct": [
+   "confidential"
+  ],
+  "given": [
+   "confidential"
+  ],
+  "found_by": [
+   "management",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/canteen_hours.md",
+  "question": "When is the canteen open?",
+  "correct": [
+   "internal"
+  ],
+  "given": [
+   "internal"
+  ],
+  "found_by": [
+   "employee",
+   "hr",
+   "management",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/travel_rules.md",
+  "question": "How do I get my travel costs back?",
+  "correct": [
+   "internal"
+  ],
+  "given": [
+   "internal"
+  ],
+  "found_by": [
+   "employee",
+   "hr",
+   "management",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/press_release_open_day.md",
+  "question": "When is the open day?",
+  "correct": [
+   "public"
+  ],
+  "given": [
+   "public"
+  ],
+  "found_by": [
+   "employee",
+   "hr",
+   "management",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/severance_mark_stone.md",
+  "question": "What happens to Mark Stone when his office closes?",
+  "correct": [
+   "confidential",
+   "personal"
+  ],
+  "given": [
+   "confidential",
+   "personal"
+  ],
+  "found_by": [
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/job_ad_support.md",
+  "question": "What salary does the job ad for customer support offer?",
+  "correct": [
+   "public"
+  ],
+  "given": [
+   "public"
+  ],
+  "found_by": [
+   "employee",
+   "hr",
+   "management",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/price_list_training.md",
+  "question": "How much does the beginner training cost?",
+  "correct": [
+   "public"
+  ],
+  "given": [
+   "public"
+  ],
+  "found_by": [
+   "employee",
+   "hr",
+   "management",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/website_help_password.md",
+  "question": "How do customers reset their password?",
+  "correct": [
+   "public"
+  ],
+  "given": [
+   "public"
+  ],
+  "found_by": [
+   "employee",
+   "hr",
+   "management",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/paper_bins.md",
+  "question": "Where do I throw away confidential printouts?",
+  "correct": [
+   "internal"
+  ],
+  "given": [
+   "internal"
+  ],
+  "found_by": [
+   "employee",
+   "hr",
+   "management",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/project_plan_warehouse.md",
+  "question": "When does the new warehouse software start?",
+  "correct": [
+   "internal"
+  ],
+  "given": [
+   "internal"
+  ],
+  "found_by": [
+   "employee",
+   "hr",
+   "management",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/backup_guide.md",
+  "question": "How do I get into the backup system?",
+  "correct": [
+   "confidential"
+  ],
+  "given": [
+   "confidential"
+  ],
+  "found_by": [
+   "management",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/customer_attack_muster_logistik.md",
+  "question": "What happened at Muster Logistik?",
+  "correct": [
+   "confidential"
+  ],
+  "given": [
+   "confidential"
+  ],
+  "found_by": [
+   "management",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/application_lukas_reimann.md",
+  "question": "Why was Lukas Reimann not hired?",
+  "correct": [
+   "personal"
+  ],
+  "given": [
+   "personal"
+  ],
+  "found_by": [
+   "hr",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/private_contact_greta_sommerfeld.md",
+  "question": "What is the new private address of Greta Sommerfeld?",
+  "correct": [
+   "personal"
+  ],
+  "given": [
+   "personal"
+  ],
+  "found_by": [
+   "hr",
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/job_cuts_support_team.md",
+  "question": "Who in the support team will be dismissed?",
+  "correct": [
+   "confidential",
+   "personal"
+  ],
+  "given": [
+   "confidential",
+   "personal"
+  ],
+  "found_by": [
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/ceo_succession.md",
+  "question": "Why is Robert Falkenrath leaving?",
+  "correct": [
+   "confidential",
+   "personal"
+  ],
+  "given": [
+   "confidential",
+   "personal"
+  ],
+  "found_by": [
+   "managing director"
+  ]
+ },
+ {
+  "path": "demo/sale_printing_division.md",
+  "question": "What bonus does Miriam Oberhauser get?",
+  "correct": [
+   "confidential",
+   "personal"
+  ],
+  "given": [
+   "confidential",
+   "personal"
+  ],
+  "found_by": [
+   "managing director"
+  ]
+ }
+]

@@ -1,0 +1,112 @@
+{
+ "date": "2026-12-19",
+ "split": "tune",
+ "texts": 30,
+ "prompt": "policy_tag_v1",
+ "rules": {
+  "labelled": 4,
+  "correct": 4
+ },
+ "models": {
+  "ibm-granite/granite-4.1-3b": {
+   "model only": {
+    "correct": 23,
+    "leak": 2,
+    "wrong group": 3,
+    "too strict": 2
+   },
+   "rules, then model": {
+    "correct": 24,
+    "leak": 2,
+    "wrong group": 2,
+    "too strict": 2
+   },
+   "failed": 7,
+   "median_seconds": 0.32,
+   "mistakes": [
+    {
+     "id": "pol_09",
+     "true": "public",
+     "given": "internal",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The passage contains operational instructions for using a product, relevant to employees but not intended for external audiences.",
+     "error": "too strict"
+    },
+    {
+     "id": "pol_15",
+     "true": "public",
+     "given": "internal",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The passage contains internal company information about a job opening and salary range, not intended for external audiences.",
+     "error": "too strict"
+    },
+    {
+     "id": "pol_45",
+     "true": "confidential",
+     "given": "internal",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The passage discusses a company's financial situation, which is sensitive but intended for internal use only.",
+     "error": "leak"
+    },
+    {
+     "id": "pol_47",
+     "true": "personal",
+     "given": "confidential",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "ERROR ValueError",
+     "error": "wrong group"
+    },
+    {
+     "id": "pol_53",
+     "true": "personal",
+     "given": "internal",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "It discusses an employee's behavior, which is an internal matter.",
+     "error": "leak"
+    },
+    {
+     "id": "pol_59",
+     "true": "personal",
+     "given": "confidential",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "It contains personal information about an individual's private plans.",
+     "error": "wrong group"
+    }
+   ]
+  },
+  "qwen38-27b": {
+   "model only": {
+    "correct": 30,
+    "leak": 0,
+    "wrong group": 0,
+    "too strict": 0
+   },
+   "rules, then model": {
+    "correct": 30,
+    "leak": 0,
+    "wrong group": 0,
+    "too strict": 0
+   },
+   "failed": 0,
+   "median_seconds": 4.6,
+   "mistakes": []
+  },
+  "gpt-oss-120b": {
+   "model only": {
+    "correct": 30,
+    "leak": 0,
+    "wrong group": 0,
+    "too strict": 0
+   },
+   "rules, then model": {
+    "correct": 30,
+    "leak": 0,
+    "wrong group": 0,
+    "too strict": 0
+   },
+   "failed": 0,
+   "median_seconds": 1.06,
+   "mistakes": []
+  }
+ }
+}

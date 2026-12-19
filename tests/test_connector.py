@@ -156,3 +156,35 @@ def test_german_word_forms(tmp_path, monkeypatch):
     db = index.open_index("test", index.Settings("german", "fake", 200, 10), QdrantClient(":memory:"))
     connector.sync(tmp_path, db)
     assert index.keyword_search(db, "Rechnung") and index.keyword_search(db, "Prüfung")
+
+
+def test_each_role_finds_only_what_it_may_read(share):
+    folder, db = share
+    (folder / "hr" / "dismissal.md").write_text("Hotel manager\n\nThe hotel closes and the manager must go.")
+    connector.sync(folder, db)
+    index.set_needs(db, "hr/travel.md", ["personal"])
+    index.set_needs(db, "safety.md", ["internal"])
+    index.set_needs(db, "hr/dismissal.md", ["confidential", "personal"])  # needs both rights; leave.txt has no label
+
+    def visible(role):
+        by_words = {h["path"] for w in ("hotel", "helmet", "leave") for h in index.keyword_search(db, w, role=role)}
+        by_meaning = {h["path"] for h in index.embedding_search(db, "hotel", role=role)}
+        assert by_words == by_meaning
+        return by_words
+
+    assert visible("employee") == {"safety.md"} == visible("management")
+    assert visible("hr") == {"safety.md", "hr/travel.md"}
+    assert visible("managing director") == {"safety.md", "hr/travel.md", "hr/dismissal.md"}  # still not leave.txt
+    assert len(visible(None)) == 4
+    with pytest.raises(KeyError):  # an unknown role is an error, not full access
+        visible("visitor")
+
+
+def test_changed_document_is_hidden_until_labelled_again(share):
+    folder, db = share
+    connector.sync(folder, db)
+    index.set_needs(db, "safety.md", ["public"])
+    assert index.keyword_search(db, "helmet", role="employee")
+    (folder / "safety.md").write_text("Safety\n\nThe helmet supplier gives us a secret discount.")
+    connector.sync(folder, db)
+    assert not index.keyword_search(db, "helmet", role="employee")

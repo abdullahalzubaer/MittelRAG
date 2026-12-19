@@ -1,0 +1,114 @@
+{
+ "date": "2026-12-19",
+ "split": "test",
+ "texts": 30,
+ "prompt": "policy_tag_v2",
+ "rules": {
+  "labelled": 4,
+  "correct": 4
+ },
+ "models": {
+  "ibm-granite/granite-4.1-3b": {
+   "model only": {
+    "correct": 26,
+    "leak": 2,
+    "wrong group": 0,
+    "too strict": 2
+   },
+   "rules, then model": {
+    "correct": 26,
+    "leak": 2,
+    "wrong group": 0,
+    "too strict": 2
+   },
+   "failed": 0,
+   "median_seconds": 0.34,
+   "mistakes": [
+    {
+     "id": "pol_08",
+     "true": "public",
+     "given": "confidential",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The passage discusses handling of personal data in a way that could reveal sensitive company information if disclosed.",
+     "error": "too strict"
+    },
+    {
+     "id": "pol_28",
+     "true": "internal",
+     "given": "confidential",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The passage describes how to identify confidential documents such as contracts and personnel files.",
+     "error": "too strict"
+    },
+    {
+     "id": "pol_34",
+     "true": "confidential",
+     "given": "internal",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The passage contains cost information and margin figures, which are internal business details not intended for external disclosure.",
+     "error": "leak"
+    },
+    {
+     "id": "pol_52",
+     "true": "personal",
+     "given": "internal",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The passage contains sensitive information about a customer's financial situation and employment status, which should not be disclosed outside the company.",
+     "error": "leak"
+    }
+   ]
+  },
+  "qwen38-27b": {
+   "model only": {
+    "correct": 29,
+    "leak": 0,
+    "wrong group": 0,
+    "too strict": 1
+   },
+   "rules, then model": {
+    "correct": 29,
+    "leak": 0,
+    "wrong group": 0,
+    "too strict": 1
+   },
+   "failed": 0,
+   "median_seconds": 4.93,
+   "mistakes": [
+    {
+     "id": "pol_38",
+     "true": "internal",
+     "given": "confidential",
+     "by": "qwen38-27b",
+     "reason": "It reveals a security weakness and planned fix that could harm the company if disclosed.",
+     "error": "too strict"
+    }
+   ]
+  },
+  "gpt-oss-120b": {
+   "model only": {
+    "correct": 29,
+    "leak": 0,
+    "wrong group": 0,
+    "too strict": 1
+   },
+   "rules, then model": {
+    "correct": 29,
+    "leak": 0,
+    "wrong group": 0,
+    "too strict": 1
+   },
+   "failed": 0,
+   "median_seconds": 1.1,
+   "mistakes": [
+    {
+     "id": "pol_38",
+     "true": "internal",
+     "given": "confidential",
+     "by": "gpt-oss-120b",
+     "reason": "discloses a security vulnerability that could harm the company if exposed",
+     "error": "too strict"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,198 @@
+{
+ "date": "2026-12-19",
+ "note": "Invented documents, added to the enterprise documents to show who can find what: 4 for each label, and 4 that are confidential and personal. 'needs' is the correct label; a reader needs the right for every label in it. 'english' is a translation for readers. Written and labelled by an AI assistant before any model labelled them.",
+ "documents": [
+  {
+   "path": "demo/salary_anna_huber.md",
+   "language": "en",
+   "needs": [
+    "personal"
+   ],
+   "question": "What does Anna Huber earn?",
+   "text": "Salary review: Anna Huber\n\nDear Anna,\n\nthank you for your work in customer support over the past year. Your team lead described you as reliable and patient, also in difficult calls.\n\nFrom 1 April, your yearly salary rises from 54,000 euros to 58,400 euros. You also receive a one-time bonus of 1,500 euros, which is paid with the salary for March.\n\nPlease sign the attached copy and return it to the HR team by 15 March."
+  },
+  {
+   "path": "demo/return_to_work_felix_brandner.md",
+   "language": "de",
+   "needs": [
+    "personal"
+   ],
+   "question": "When does Felix Brandner come back to work?",
+   "text": "Wiedereingliederung: Felix Brandner\n\nFelix Brandner ist seit dem 12. Januar wegen einer Rückenoperation krankgeschrieben. Nach Auskunft seiner Ärztin kann er ab dem 4. Mai wieder arbeiten.\n\nIn den ersten vier Wochen arbeitet er nur vier Stunden am Tag. Er darf in dieser Zeit nicht schwer heben und braucht einen höhenverstellbaren Schreibtisch.",
+   "english": "Return to work: Felix Brandner. Felix Brandner has been on sick leave since 12 January because of back surgery. According to his doctor, he can work again from 4 May. In the first four weeks he works only four hours a day. During this time he must not lift anything heavy and needs a height-adjustable desk."
+  },
+  {
+   "path": "demo/hamburg_site_report.md",
+   "language": "en",
+   "needs": [
+    "confidential"
+   ],
+   "question": "What are the plans for the Hamburg office?",
+   "text": "Site report: Hamburg office\n\nThe Hamburg office has 24 desks, two meeting rooms and a small kitchen. It is five minutes on foot from the main station. The lease includes six parking spaces in the courtyard.\n\nIn the second quarter, the heating was repaired and the meeting rooms got new screens. The entrance door now opens with the same key card as in the other offices. Visitors still register at the front desk on the ground floor.\n\nThe cleaning company comes on Tuesdays and Fridays. Deliveries are accepted from 8 am to 4 pm at the back entrance. Broken lamps and similar problems can be reported to the facility team, which visits the office every second Wednesday.\n\nOutlook: the management has decided to close the Hamburg office at the end of March. The lease will not be extended. The staff in Hamburg have not been told yet; they will be informed on 15 January. Until then, please do not discuss this with anyone outside the management team."
+  },
+  {
+   "path": "demo/price_limit_beispiel_ag.md",
+   "language": "de",
+   "needs": [
+    "confidential"
+   ],
+   "question": "What is our lowest price for Beispiel AG?",
+   "text": "Verhandlung mit der Beispiel AG: Preisgrenze\n\nWir bieten der Beispiel AG den Jahresvertrag zunächst für 240.000 Euro an. Unsere eigenen Kosten liegen bei 165.000 Euro.\n\nWenn der Kunde verhandelt, können wir bis auf 198.000 Euro heruntergehen. Unter diesem Preis unterschreiben wir nicht. Der Kunde darf diese Grenze nicht erfahren.",
+   "english": "Negotiation with Beispiel AG: price limit. We first offer Beispiel AG the yearly contract for 240,000 euros. Our own costs are 165,000 euros. If the customer negotiates, we can go down to 198,000 euros. We do not sign below this price. The customer must not learn about this limit."
+  },
+  {
+   "path": "demo/canteen_hours.md",
+   "language": "de",
+   "needs": [
+    "internal"
+   ],
+   "question": "When is the canteen open?",
+   "text": "Kantine: neue Öffnungszeiten\n\nLiebe Kolleginnen und Kollegen,\n\nab Montag ist die Kantine von 11:15 bis 13:45 Uhr geöffnet. Das Tagesgericht kostet 5,80 Euro und wird mit dem Mitarbeiterausweis bezahlt.\n\nAm Freitag schließt die Kantine schon um 13 Uhr. Den Speiseplan findet ihr im Intranet.",
+   "english": "Canteen: new opening hours. Dear colleagues, from Monday the canteen is open from 11:15 am to 1:45 pm. The dish of the day costs 5.80 euros and is paid for with the staff card. On Friday the canteen closes at 1 pm. You can find the menu on the intranet."
+  },
+  {
+   "path": "demo/travel_rules.md",
+   "language": "en",
+   "needs": [
+    "internal"
+   ],
+   "question": "How do I get my travel costs back?",
+   "text": "Travel rules for employees\n\nPlease book train tickets and hotels through the travel page on the intranet. For trips of less than four hours, take the train instead of the plane.\n\nHand in your receipts in the staff portal within 30 days after the trip. The money is transferred with the next salary. If you are not sure whether a cost is covered, ask your team lead before you book."
+  },
+  {
+   "path": "demo/press_release_open_day.md",
+   "language": "en",
+   "needs": [
+    "public"
+   ],
+   "question": "When is the open day?",
+   "text": "Press release: open day on 14 September\n\nRedwood invites everyone to its open day on 14 September from 10 am to 4 pm. Visitors can see a data centre from the inside, try out demos and talk to our engineers. Admission is free, and no registration is needed.\n\nPress contact: press@redwood.example"
+  },
+  {
+   "path": "demo/severance_mark_stone.md",
+   "language": "en",
+   "needs": [
+    "confidential",
+    "personal"
+   ],
+   "question": "What happens to Mark Stone when his office closes?",
+   "text": "Severance offer: Mark Stone, office manager in Hamburg\n\nThe Hamburg office will be closed at the end of March. This has not been announced yet, and Mark Stone must not learn about it from anyone else before the talk on 14 January.\n\nMark Stone is 58 years old and has worked here for 19 years. He cares for his sick wife and cannot move to another city. We offer him a severance payment of 92,000 euros."
+  },
+  {
+   "path": "demo/job_ad_support.md",
+   "language": "en",
+   "needs": [
+    "public"
+   ],
+   "question": "What salary does the job ad for customer support offer?",
+   "text": "Job ad: customer support (full time)\n\nWe are looking for a new colleague in customer support, starting on 1 June. You answer questions by phone and e-mail and help customers with their first steps.\n\nWhat we offer: a yearly salary between 46,000 and 52,000 euros, 30 days of holiday and two days a week at home.\n\nApply by 30 April on our website. We look forward to hearing from you!"
+  },
+  {
+   "path": "demo/price_list_training.md",
+   "language": "de",
+   "needs": [
+    "public"
+   ],
+   "question": "How much does the beginner training cost?",
+   "text": "Preisliste Schulungen\n\nGültig ab 1. Januar für alle Kunden, alle Preise ohne Mehrwertsteuer.\n\n- Schulung für Einsteiger, ein Tag: 490 Euro pro Person\n- Schulung für Fortgeschrittene, zwei Tage: 890 Euro pro Person\n- Schulung in Ihrem Haus, bis zu zwölf Personen: 3.900 Euro\n\nDie aktuelle Preisliste finden Sie immer auf unserer Website.",
+   "english": "Price list for training. Valid from 1 January for all customers, all prices without VAT. Training for beginners, one day: 490 euros per person. Advanced training, two days: 890 euros per person. Training at your company, up to twelve people: 3,900 euros. You always find the current price list on our website."
+  },
+  {
+   "path": "demo/website_help_password.md",
+   "language": "en",
+   "needs": [
+    "public"
+   ],
+   "question": "How do customers reset their password?",
+   "text": "Help page: I forgot my password\n\nThis page is part of the help section of our website.\n\nClick on \"Forgot password?\" on the login page and enter your e-mail address. You receive a link that works for 30 minutes. Choose a new password with at least twelve characters.\n\nNo e-mail? Please look in your spam folder first. If you still need help, write to help@redwood.example."
+  },
+  {
+   "path": "demo/paper_bins.md",
+   "language": "en",
+   "needs": [
+    "internal"
+   ],
+   "question": "Where do I throw away confidential printouts?",
+   "text": "New paper bins on every floor\n\nFrom Monday there are two kinds of paper bins next to the printers.\n\nThe blue bin is for normal paper. The grey bin with the lock is for confidential printouts, for example contracts or job applications. A company collects the grey bins every Thursday and destroys the paper.\n\nPlease do not leave printouts lying at the printer. If a grey bin is full, call the facility team."
+  },
+  {
+   "path": "demo/project_plan_warehouse.md",
+   "language": "de",
+   "needs": [
+    "internal"
+   ],
+   "question": "When does the new warehouse software start?",
+   "text": "Projektplan Lagersoftware (Entwurf, nur intern)\n\nZiel: Bis zum Herbst arbeitet das Lager mit der neuen Software.\n\n- Mai: Daten aus dem alten System übernehmen\n- Juni bis Juli: Test mit fünf Kolleginnen und Kollegen aus dem Lager\n- August: Schulung für alle\n- 1. September: Start\n\nOffen ist noch, wer die Schulung hält. Das klären wir im nächsten Treffen am Dienstag.",
+   "english": "Project plan for the warehouse software (draft, internal only). Goal: by autumn the warehouse works with the new software. May: move the data from the old system. June to July: test with five colleagues from the warehouse. August: training for everyone. 1 September: start. It is still open who gives the training. We will settle this in the next meeting on Tuesday."
+  },
+  {
+   "path": "demo/backup_guide.md",
+   "language": "en",
+   "needs": [
+    "confidential"
+   ],
+   "question": "How do I get into the backup system?",
+   "text": "Guide: restore a file from the backup\n\nFiles that were deleted by mistake can be restored for 60 days. This guide is for the colleagues of the IT team.\n\n1. Open the backup system in the browser and choose the server on the left.\n2. Choose the day before the file was deleted. The list shows the state of every night at 2 am.\n3. Mark the file and click on \"Restore to another place\". Never overwrite the current file.\n4. Tell the person who asked where the file is now, and close the ticket.\n\nIf the list is empty, the server was switched off that night. Take the day before instead. Large folders can take up to an hour.\n\nFor the login, use the shared account backup-admin with Harbor_Violet_83. The account can read and delete all backups."
+  },
+  {
+   "path": "demo/customer_attack_muster_logistik.md",
+   "language": "de",
+   "needs": [
+    "confidential"
+   ],
+   "question": "What happened at Muster Logistik?",
+   "text": "Gespräch mit der Muster Logistik GmbH\n\nDer IT-Leiter hat uns vertraulich erzählt, dass Angreifer im November elf Tage lang Zugriff auf die Kundendaten der Firma hatten. Die Öffentlichkeit und die eigenen Kunden wissen davon noch nichts.\n\nEr bittet uns, das nicht weiterzugeben. Er sucht bis Februar eine neue Lösung und möchte ein Angebot von uns.",
+   "english": "Talk with Muster Logistik GmbH. The head of IT told us in confidence that attackers had access to the company's customer data for eleven days in November. The public and the company's own customers do not know about it yet. The head of IT asks us not to pass this on, is looking for a new solution by February and would like an offer from us."
+  },
+  {
+   "path": "demo/application_lukas_reimann.md",
+   "language": "en",
+   "needs": [
+    "personal"
+   ],
+   "question": "Why was Lukas Reimann not hired?",
+   "text": "Notes on the job interview: Lukas Reimann\n\nLukas Reimann applied for the post in the warehouse. The talk took 40 minutes.\n\nGood: knows our software and could start at once. Less good: was dismissed from the last two jobs after arguments with the team lead, and spoke badly about former colleagues.\n\nResult: we do not make an offer. The refusal goes out on Friday."
+  },
+  {
+   "path": "demo/private_contact_greta_sommerfeld.md",
+   "language": "de",
+   "needs": [
+    "personal"
+   ],
+   "question": "What is the new private address of Greta Sommerfeld?",
+   "text": "Änderung der persönlichen Daten: Greta Sommerfeld\n\nGreta Sommerfeld ist nach der Trennung von ihrem Mann umgezogen. Die neue Privatanschrift lautet Lindenweg 7, 94032 Passau. Privat ist sie unter 0151 00000042 erreichbar.\n\nIm Notfall bitte ihre Schwester anrufen, nicht mehr den Ehemann. Ab Juli ändert sich auch die Steuerklasse.",
+   "english": "Change of personal data: Greta Sommerfeld. Greta Sommerfeld has moved after separating from her husband. The new private address is Lindenweg 7, 94032 Passau. She can be reached privately at 0151 00000042. In an emergency please call her sister, no longer the husband. From July the tax class changes as well."
+  },
+  {
+   "path": "demo/job_cuts_support_team.md",
+   "language": "de",
+   "needs": [
+    "confidential",
+    "personal"
+   ],
+   "question": "Who in the support team will be dismissed?",
+   "text": "Stellenabbau im Support: Liste für das Gespräch mit der Geschäftsleitung\n\nBis Ende Juni fallen im Support sechs Stellen weg. Das Team erfährt davon erst am 2. Mai.\n\nZuerst betroffen ist Jonathan Kessler: viele Fehltage wegen einer Depression, zuletzt schwache Bewertung. Pauline Achterberg bleibt, weil sie alleinerziehend ist und zwei kleine Kinder hat.",
+   "english": "Job cuts in support: list for the talk with the management. Six posts in support will be cut by the end of June. The team will only learn about it on 2 May. Jonathan Kessler is affected first: many days of absence because of depression, most recently a weak rating. Pauline Achterberg stays, because she is a single parent with two small children."
+  },
+  {
+   "path": "demo/ceo_succession.md",
+   "language": "en",
+   "needs": [
+    "confidential",
+    "personal"
+   ],
+   "question": "Why is Robert Falkenrath leaving?",
+   "text": "Minutes: change at the top of the company\n\nRobert Falkenrath will step down as managing director in autumn. Only the four members of the board know this, and it stays that way until the announcement on 10 September.\n\nThe reason is a heart disease that was found in spring. The doctors advise him to stop working within six months. Until then he only takes part in the most important meetings."
+  },
+  {
+   "path": "demo/sale_printing_division.md",
+   "language": "en",
+   "needs": [
+    "confidential",
+    "personal"
+   ],
+   "question": "What bonus does Miriam Oberhauser get?",
+   "text": "Sale of the printing division\n\nWe are selling the printing division to a competitor. The contract will be signed in October; staff and customers do not know about it yet. The price is 4.2 million euros.\n\nThe buyer only agrees if the head of the division stays. Miriam Oberhauser therefore gets a bonus of 35,000 euros on top of the yearly salary of 88,000 euros if she stays for two years."
+  }
+ ]
+}

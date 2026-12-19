@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-19",
+  "model": "qwen38-27b",
+  "prompts": [
+    "policy_tag_v3",
+    "policy_document_v1"
+  ],
+  "documents": 120,
+  "passages": 969,
+  "labels": {
+    "personal": 4,
+    "confidential": 23,
+    "internal": 84,
+    "public": 4,
+    "confidential + personal": 5
+  },
+  "alarms_taken_back": 9,
+  "failed": 1,
+  "seconds": 1048
+}

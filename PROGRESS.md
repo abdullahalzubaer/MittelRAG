@@ -8,7 +8,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 |---|---|---|
 | 1 | Data and models | done |
 | 2 | Connector | done |
-| 3 | Policy tagging | open |
+| 3 | Policy tagging | done; labelling of all documents is running |
 | 4 | RAG: single search and agentic search | open |
 | 5 | Evaluation and LLM judge (Q1, Q2) | open |
 | 6 | Agentic testing | open |
@@ -30,7 +30,8 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 - *Why:* company documents change every day. The assistant must not answer from an old or deleted document.
 
 **3. Policy tagging**
-- *What:* marks each passage as public, internal, confidential or personal; a user only finds what they may see.
+- *What:* a language model marks each document as public, internal, confidential or personal, or both of the last two.
+  Four roles (employee, HR, management, managing director) only find what they may read.
 - *Why:* one assistant for the whole company must not show salaries or customer data to everyone.
 
 **4. RAG: single search and agentic search**
@@ -67,10 +68,16 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 ## Decisions waiting on you
 
-- Step 3: how to decide which documents are confidential, and who may see them.
 - Step 4: compare the two embedding models (Qwen3-Embedding-4B is used until then).
 
 ## Log (latest; older entries in `docs/log.md`)
+
+### 2026-12-19
+
+- **Step 3 built** — `scripts/03_policy_tagging.py`: fixed rules, then `qwen38-27b` on every passage, then a second look
+  at the whole document. Final half: 21 of 25 documents correct, 0 leaks, 4 too strict, 25 of 25 hidden secrets found.
+  Problems found and solved: allowing only one label caused a leak (D6); some answers never ended and blocked the run
+  (now cut off); documents that are confidential and personal could be read by nobody, hence the managing director.
 
 ### 2026-12-16
 

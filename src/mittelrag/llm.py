@@ -36,8 +36,8 @@ def post(model: str, path: str, body: dict) -> dict:
         try:
             r = httpx.post(m["base_url"] + path, json={"model": model, **body}, timeout=TIMEOUT_S,
                            headers={"Authorization": f"Bearer {key}"})
-        except httpx.TransportError:
-            if attempt == MAX_TRIES:
+        except httpx.TransportError as exc:
+            if attempt == MAX_TRIES or isinstance(exc, httpx.ReadTimeout):  # it would take as long again
                 raise
         else:
             if r.status_code not in RETRY_STATUS or attempt == MAX_TRIES:

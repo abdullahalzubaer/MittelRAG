@@ -17,7 +17,7 @@ from bm25s.stopwords import STOPWORDS_EN, STOPWORDS_GERMAN
 from qdrant_client import QdrantClient
 from qdrant_client import models as m
 
-from mittelrag import llm
+from mittelrag import llm, policy
 
 URL = "http://localhost:6333"
 FILLER = {"english": set(STOPWORDS_EN), "german": set(STOPWORDS_GERMAN)}
@@ -142,23 +142,45 @@ def add(index: Index, docs: list[tuple[dict, list[list[float]]]], now: str):
         index.client.upsert(index.name, points[i:i + POINTS_PER_REQUEST], wait=True)
 
 
+def set_needs(index: Index, path: str, needed: list[str]):
+    """Store which rights a reader needs. A changed document loses this note with its old passages, so it is hidden
+    from every role until it is labelled again."""
+    index.client.set_payload(index.name, {"needs": needed}, wait=True, points=m.Filter(
+        must=[m.FieldCondition(key="path", match=m.MatchValue(value=path))]))
+
+
 # --- search ----------------------------------------------------------------------------------------------------------
+
+def readable(role: str | None) -> m.Filter | None:
+    """The filter for a role: the document is labelled and needs no right that the role does not have.
+
+    The database applies it during the search, so a forbidden passage never leaves it. None = no role, everything is
+    searched: only for the evaluation, never for a user.
+    """
+    if role is None:
+        return None
+    allowed = policy.ROLES[role]
+    return m.Filter(must=[m.FieldCondition(key="needs", match=m.MatchAny(any=sorted(allowed)))],
+                    must_not=[m.FieldCondition(key="needs", match=m.MatchAny(any=sorted(set(policy.LABELS) - allowed)))])
+
 
 def passages(points) -> list[dict]:
     return [{"path": p.payload["path"], "position": p.payload["position"], "title": p.payload["title"],
-             "text": p.payload["text"], "score": round(p.score, 4)} for p in points]
+             "text": p.payload["text"], "needs": p.payload.get("needs", []), "score": round(p.score, 4)} for p in points]
 
 
-def keyword_search(index: Index, question: str, k: int = 10) -> list[dict]:
+def keyword_search(index: Index, question: str, k: int = 10, role: str | None = None) -> list[dict]:
     """The k best passages by shared words (BM25). Every word of the question has weight 1."""
     numbers = sorted({word_number(w) for w in stems(question, index.settings.language)})
     if not numbers:
         return []
     query = m.SparseVector(indices=numbers, values=[1.0] * len(numbers))
-    return passages(index.client.query_points(index.name, query, using="words", limit=k).points)
+    return passages(index.client.query_points(index.name, query, using="words", limit=k,
+                                                query_filter=readable(role)).points)
 
 
-def embedding_search(index: Index, question: str, k: int = 10) -> list[dict]:
+def embedding_search(index: Index, question: str, k: int = 10, role: str | None = None) -> list[dict]:
     """The k best passages by meaning."""
     query = llm.embed(index.settings.embedding_model, [QUERY.format(question)])[0]
-    return passages(index.client.query_points(index.name, query, using="meaning", limit=k).points)
+    return passages(index.client.query_points(index.name, query, using="meaning", limit=k,
+                                                query_filter=readable(role)).points)

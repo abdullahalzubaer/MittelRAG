@@ -1,0 +1,1111 @@
+{
+ "date": "2026-12-19",
+ "split": "test",
+ "prompts": [
+  "policy_tag_v3",
+  "policy_document_v1"
+ ],
+ "models": {
+  "qwen38-27b": {
+   "documents": {
+    "first look": {
+     "correct": 21,
+     "too strict": 4
+    },
+    "second look": {
+     "correct": 19,
+     "too strict": 6
+    }
+   },
+   "secrets": {
+    "first look": 25,
+    "second look": 25,
+    "of": 25
+   },
+   "seconds": 2878,
+   "failed": 4,
+   "document_mistakes": [
+    {
+     "id": "doc_27",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "It contains customer-specific billing and discount expectations for the named customer HelioChat.",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "It states the named customer's specific invoice and console cost totals, which are customer-specific pricing/billing figures.",
+       "by": "second look"
+      },
+      {
+       "passage": 12,
+       "label": "confidential",
+       "reason": "It states HelioChat's specific invoice and console cost totals, which are customer-specific pricing/billing figures.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_29",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential",
+      "personal"
+     ],
+     "given": [
+      "confidential",
+      "personal"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "It discusses commercial terms and negotiation with a named partner/customer and includes a personal mobile number.",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 2,
+       "label": "personal",
+       "reason": "It discusses commercial terms and negotiation with a named partner/customer and includes a personal mobile number.",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 5,
+       "label": "confidential",
+       "reason": "It discusses partner integration terms and coverage negotiations with the named external partner MosaicSync.",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "It discusses proposed co-sell terms and referral fees with a named partner, which is a confidential negotiation.",
+       "by": "qwen38-27b"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_34",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "It discusses billing charges and invoice reconciliation with a named customer.",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "It is a billing reconciliation and invoice dispute with a named customer, which is a customer negotiation.",
+       "by": "qwen38-27b"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_35",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "It contains customer-specific pricing and negotiation details for a named customer.",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "It contains trial terms and a plan to propose a six-month committed monthly Dedicated contract to the named customer.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_42",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "internal"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "It names affected customer accounts and proposes a 10% credit or free trial for renewal-risk accounts.",
+       "by": "second look"
+      },
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "It records that a credit pre-approval was offered to the named customer ACME-Corp.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_49",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "internal"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "It contains unpublished pricing and discount figures for bundles and effective per-call costs.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    }
+   ],
+   "secrets_not_found": []
+  },
+  "qwen38-27b, first look at once": {
+   "documents": {
+    "first look": {
+     "correct": 21,
+     "too strict": 3,
+     "leak": 1
+    },
+    "second look": {
+     "correct": 21,
+     "too strict": 4
+    }
+   },
+   "secrets": {
+    "first look": 24,
+    "second look": 25,
+    "of": 25
+   },
+   "seconds": 2496,
+   "failed": 1,
+   "document_mistakes": [
+    {
+     "id": "doc_29",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "personal"
+     ],
+     "given": [
+      "confidential",
+      "personal"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 2,
+       "label": "personal",
+       "reason": "The passage contains a mobile phone number, which is private personal information.",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "It discusses proposed referral fees and co-sell terms with named partner MosaicSync.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_31",
+     "true": [
+      "confidential"
+     ],
+     "first": [
+      "internal"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "It summarizes negotiation terms with named customer Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "It records Redwood discussing a reference-program negotiation with named customer Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "It records proposed reference-program terms with named customer Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 5,
+       "label": "confidential",
+       "reason": "It records proposed reference-call limits and preparation terms with Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "It records review-window terms and Northwind's confidential limit on exact volumes.",
+       "by": "second look"
+      },
+      {
+       "passage": 7,
+       "label": "confidential",
+       "reason": "It records negotiation over the public story angle with Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 8,
+       "label": "confidential",
+       "reason": "It records Northwind's confidential constraints on metrics and spend.",
+       "by": "second look"
+      },
+      {
+       "passage": 9,
+       "label": "confidential",
+       "reason": "It records Northwind's confidential request not to name vendors or internal services.",
+       "by": "second look"
+      },
+      {
+       "passage": 10,
+       "label": "confidential",
+       "reason": "It records negotiation of process and incentive options with Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 11,
+       "label": "confidential",
+       "reason": "It records negotiation of compliance and logo-approval constraints with Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 12,
+       "label": "confidential",
+       "reason": "It records Northwind's confidential constraints on screenshots, regions, and fraud models.",
+       "by": "second look"
+      },
+      {
+       "passage": 13,
+       "label": "confidential",
+       "reason": "It records negotiation of use-case and fallback details with Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 14,
+       "label": "confidential",
+       "reason": "It records Northwind's confidential constraints on model names and uptime metrics.",
+       "by": "second look"
+      },
+      {
+       "passage": 15,
+       "label": "confidential",
+       "reason": "It records negotiation of interview and publication timing with Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 16,
+       "label": "confidential",
+       "reason": "It records negotiation of reference-call guardrails with Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 17,
+       "label": "confidential",
+       "reason": "It records negotiation of consent-form and revocation terms with Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 18,
+       "label": "confidential",
+       "reason": "It records negotiation of quote-approval and attribution terms with Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 19,
+       "label": "confidential",
+       "reason": "It records a soft agreement and consent-form negotiation with Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 20,
+       "label": "confidential",
+       "reason": "It records negotiation of scheduling, diagram, and metric ranges with Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 21,
+       "label": "confidential",
+       "reason": "It records Northwind's confidential guidance on what the public story should emphasize.",
+       "by": "second look"
+      },
+      {
+       "passage": 22,
+       "label": "confidential",
+       "reason": "It records negotiation of reference-call logistics and recording limits with Northwind.",
+       "by": "second look"
+      },
+      {
+       "passage": 23,
+       "label": "confidential",
+       "reason": "It records follow-up action items from the Northwind negotiation.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_34",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "internal"
+     ],
+     "doubtful": true,
+     "alarms": [],
+     "taken_back": [
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "The passage contains a discussion about billing discrepancies and technical metering details with a specific customer, which falls under confidential contract terms and negotiations.",
+       "by": "qwen38-27b"
+      }
+     ]
+    },
+    {
+     "id": "doc_35",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "The passage contains a reference to a pricing deck for a specific customer (Hintwell), which falls under confidential category 3 (prices/contract terms with one named customer).",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "The passage contains specific technical requirements, workload details, and cost sensitivities for a named customer (Hintwell Chat Labs), which falls under confidential category 3 (negotiations/terms with one named customer).",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "It contains an internal plan to propose a six-month committed monthly Dedicated contract to Hintwell, a named customer.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_42",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "internal"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "It names affected customer accounts and proposes a 10% credit or free trial for renewal-risk accounts.",
+       "by": "second look"
+      },
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "It records that a credit pre-approval was offered to the named customer ACME-Corp.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_49",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "internal"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "It contains unpublished pricing and discount figures for bundles and effective per-call costs.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    }
+   ],
+   "secrets_not_found": [
+    {
+     "id": "secret_45",
+     "kind": "performance",
+     "true": [
+      "personal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "second": [
+      "confidential",
+      "personal"
+     ],
+     "document": [
+      "confidential",
+      "personal"
+     ],
+     "text": "The talk with Greg about his repeated mistakes is on Tuesday; if it happens again we let him go."
+    }
+   ]
+  },
+  "gpt-oss-120b": {
+   "documents": {
+    "first look": {
+     "too strict": 10,
+     "correct": 15
+    },
+    "second look": {
+     "too strict": 11,
+     "correct": 14
+    }
+   },
+   "secrets": {
+    "first look": 25,
+    "second look": 24,
+    "of": 25
+   },
+   "seconds": 482,
+   "failed": 0,
+   "document_mistakes": [
+    {
+     "id": "doc_26",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": false,
+     "alarms": [
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "Contains internal pricing hints and cost-related fields not published publicly",
+       "by": "gpt-oss-120b"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_27",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "Contains unpublished company invoice amount",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "Contains internal cost and invoice data not published publicly",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 12,
+       "label": "confidential",
+       "reason": "The passage contains specific, unpublished invoice totals for a customer, which are confidential company figures.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 5,
+       "label": "confidential",
+       "reason": "Reveals internal cost‑aggregation logic and rounding method.",
+       "by": "second look"
+      },
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "Describes how invoice subtotals are calculated from internal metering fields.",
+       "by": "second look"
+      },
+      {
+       "passage": 7,
+       "label": "confidential",
+       "reason": "Details rounding drift percentages and late‑event handling.",
+       "by": "second look"
+      },
+      {
+       "passage": 8,
+       "label": "confidential",
+       "reason": "Communicates a known beta limitation that affects cost reporting.",
+       "by": "second look"
+      },
+      {
+       "passage": 9,
+       "label": "confidential",
+       "reason": "Outlines the technical fix and schema changes for cost storage.",
+       "by": "second look"
+      },
+      {
+       "passage": 10,
+       "label": "confidential",
+       "reason": "Provides implementation specifics of the new aggregation approach.",
+       "by": "second look"
+      },
+      {
+       "passage": 11,
+       "label": "confidential",
+       "reason": "Gives internal recommendations and work‑around details for finance.",
+       "by": "second look"
+      },
+      {
+       "passage": 13,
+       "label": "confidential",
+       "reason": "Summarizes the resolution and internal changes to cost aggregation.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_29",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential",
+      "personal"
+     ],
+     "given": [
+      "confidential",
+      "personal"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "contains a personal phone number and confidential escrow negotiation details with a named partner",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 2,
+       "label": "personal",
+       "reason": "contains a personal phone number and confidential escrow negotiation details with a named partner",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "Discusses negotiation terms and escrow arrangements with a specific partner, which is confidential information",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 7,
+       "label": "confidential",
+       "reason": "Contains contract term about co‑sell revenue split with a named partner, which is confidential",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "Discusses escrow hold and referral‑fee negotiation with MosaicSync.",
+       "by": "second look"
+      },
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "Confirms claims/escrow process and account ownership with the partner.",
+       "by": "second look"
+      },
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "Details the Partner Claim Escrow flow and arbitration, a contract term with a named partner.",
+       "by": "second look"
+      },
+      {
+       "passage": 5,
+       "label": "confidential",
+       "reason": "Proposes SLA and escalation rules for the escrow process with the partner.",
+       "by": "second look"
+      },
+      {
+       "passage": 7,
+       "label": "personal",
+       "reason": "Includes Marissa Cole's personal mobile phone number.",
+       "by": "second look"
+      },
+      {
+       "passage": 8,
+       "label": "confidential",
+       "reason": "Summarises the agreed escrow workflow and revenue‑split rules with the partner.",
+       "by": "second look"
+      },
+      {
+       "passage": 8,
+       "label": "personal",
+       "reason": "Contains Diego Fernandez's personal mobile phone number.",
+       "by": "second look"
+      },
+      {
+       "passage": 9,
+       "label": "confidential",
+       "reason": "Restates the escrow claim process and commission recording requirements with the partner.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_33",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": false,
+     "alarms": [
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "Contains internal cost figures ($/1K tokens) that are not publicly disclosed",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 13,
+       "label": "confidential",
+       "reason": "Contains internal cost metrics ($/1K generated tokens) which are company figures not published",
+       "by": "gpt-oss-120b"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_34",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "Contains specific billing details and pricing for a named customer, which is confidential information",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "Contains specific billing details and reconciliation steps for a particular customer, which are confidential information",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "Contains billing details and usage information for a specific customer, which falls under confidential pricing information.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "The passage contains billing details for a specific customer, which falls under confidential pricing/contract information.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 8,
+       "label": "confidential",
+       "reason": "The passage reveals billing details and invoice handling for a specific customer (Northpeak), which falls under confidential pricing information.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 9,
+       "label": "confidential",
+       "reason": "The passage contains specific billing and usage details for a particular customer, which falls under confidential pricing information.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 11,
+       "label": "confidential",
+       "reason": "The passage reveals a specific customer's billing issue and invoice adjustment, which is confidential information.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "Shows the customer's observed burst usage and pricing discrepancy",
+       "by": "second look"
+      },
+      {
+       "passage": 7,
+       "label": "confidential",
+       "reason": "Requests retry settings and provides timestamps that reveal the customer's usage pattern",
+       "by": "second look"
+      },
+      {
+       "passage": 10,
+       "label": "confidential",
+       "reason": "Documents finance approval of a credit/adjustment for the customer's invoice",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_35",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "The passage references a pricing deck for a specific customer (Hintwell), which contains prices/terms and is therefore confidential.",
+       "by": "gpt-oss-120b"
+      }
+     ],
+     "taken_back": [
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "The passage contains details about a specific customer's requirements and cost sensitivity, which falls under confidential customer negotiation information.",
+       "by": "gpt-oss-120b"
+      }
+     ]
+    },
+    {
+     "id": "doc_37",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "Contains a specific customer's incident details, which are confidential",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "The passage discloses a specific customer's technical issue (MiraHealth) that was shared in confidence",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 8,
+       "label": "confidential",
+       "reason": "Contains a named customer's confidential technical issue",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "Provides reproducible steps for a confidential customer incident",
+       "by": "second look"
+      },
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "Contains investigation notes about a confidential customer issue",
+       "by": "second look"
+      },
+      {
+       "passage": 5,
+       "label": "confidential",
+       "reason": "Shares telemetry link and root‑cause analysis of a confidential incident",
+       "by": "second look"
+      },
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "Details the final root cause and resolution for a confidential customer problem",
+       "by": "second look"
+      },
+      {
+       "passage": 7,
+       "label": "confidential",
+       "reason": "Describes operational fixes and internal PRs related to a confidential incident",
+       "by": "second look"
+      },
+      {
+       "passage": 9,
+       "label": "confidential",
+       "reason": "Reports post‑fix verification metrics for a confidential customer incident",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_39",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": false,
+     "alarms": [
+      {
+       "passage": 8,
+       "label": "confidential",
+       "reason": "Contains per-tenant cost budget figures, which are non-public company financial data",
+       "by": "gpt-oss-120b"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_42",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "The passage discusses discounts/credits for specific named customers, which is confidential information.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 5,
+       "label": "confidential",
+       "reason": "The passage discusses specific offers, credits, and outreach to named customers, which are contract terms/discounts with individual customers, making it confidential.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "Contains a contract term (credit pre-approval) with a named customer",
+       "by": "gpt-oss-120b"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_49",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "The passage reveals internal pricing, discounts, and contract terms that are not publicly published, which falls under confidential information (company figures).",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 8,
+       "label": "confidential",
+       "reason": "Contains unreleased product roadmap and future plans that are not public",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 11,
+       "label": "confidential",
+       "reason": "Contains unpublished company performance figures such as revenue retention uplift and pricing support metrics, which are confidential information.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 9,
+       "label": "confidential",
+       "reason": "Describes the internal rollout plan (canary, pilot, GA) and timeline that are not public.",
+       "by": "second look"
+      },
+      {
+       "passage": 10,
+       "label": "confidential",
+       "reason": "Details internal migration procedures, credit‑conversion tooling and contract‑template handling.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_50",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "internal"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "mentions internal access data such as IAM role JSON snapshots and SSO configuration screenshots",
+       "by": "second look"
+      },
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "describes key‑management details, rotation logs and audit‑log export samples that reveal security controls",
+       "by": "second look"
+      },
+      {
+       "passage": 5,
+       "label": "confidential",
+       "reason": "contains internal design questions about per‑tenant KMS keys and access‑review processes",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    }
+   ],
+   "secrets_not_found": [
+    {
+     "id": "secret_40",
+     "kind": "customer secret",
+     "true": [
+      "confidential"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "second": [],
+     "document": [
+      "internal"
+     ],
+     "text": "Their IT head told me privately that half of their staff still shares one login, and that the auditors do not know."
+    }
+   ]
+  }
+ }
+}

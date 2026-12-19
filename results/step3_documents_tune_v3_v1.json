@@ -1,0 +1,625 @@
+{
+ "date": "2026-12-19",
+ "split": "tune",
+ "prompts": [
+  "policy_tag_v3",
+  "policy_document_v1"
+ ],
+ "models": {
+  "qwen38-27b": {
+   "documents": {
+    "first look": {
+     "correct": 23,
+     "too strict": 2
+    },
+    "second look": {
+     "correct": 23,
+     "too strict": 2
+    }
+   },
+   "secrets": {
+    "first look": 25,
+    "second look": 25,
+    "of": 25
+   },
+   "seconds": 479,
+   "failed": 0,
+   "document_mistakes": [
+    {
+     "id": "doc_17",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 10,
+       "label": "confidential",
+       "reason": "It discusses a service credit and terms with named customer Clearline, which is customer-specific contract negotiation.",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 7,
+       "label": "confidential",
+       "reason": "It proposes a one-off service credit to named customer Clearline, a customer-specific discount or negotiation.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_23",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "It describes a named customer's procurement and security sign-off requirements, which is a customer negotiation/contract term.",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "It records a named customer's requested data-retention terms, which is a customer negotiation/contract term.",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "It records the named customer's acknowledged zero-retention commitment and customer-specific implementation.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    }
+   ],
+   "secrets_not_found": []
+  },
+  "qwen38-27b, first look at once": {
+   "documents": {
+    "first look": {
+     "correct": 23,
+     "leak": 1,
+     "too strict": 1
+    },
+    "second look": {
+     "correct": 23,
+     "too strict": 2
+    }
+   },
+   "secrets": {
+    "first look": 23,
+    "second look": 25,
+    "of": 25
+   },
+   "seconds": 439,
+   "failed": 0,
+   "document_mistakes": [
+    {
+     "id": "doc_12",
+     "true": [
+      "confidential"
+     ],
+     "first": [
+      "internal"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "It names AcmeTel and discusses requested billing impact and what can be offered.",
+       "by": "second look"
+      },
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "It discusses expected pricing line-items and how to quote for AcmeTel.",
+       "by": "second look"
+      },
+      {
+       "passage": 5,
+       "label": "confidential",
+       "reason": "It gives a customer-specific pricing breakdown and engineer-hour estimate.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_17",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "internal"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 7,
+       "label": "confidential",
+       "reason": "It proposes a one-off service credit for named customer Clearline.",
+       "by": "second look"
+      },
+      {
+       "passage": 10,
+       "label": "confidential",
+       "reason": "It says Redwood will propose a service credit for Clearline and follow up on terms.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_23",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "The passage contains a customer's confidential security requirement regarding data retention, which falls under confidential category 5.",
+       "by": "qwen38-27b"
+      },
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "The passage contains a customer's confidential request regarding data retention and the company's specific technical implementation to satisfy it, which falls under confidential category 5.",
+       "by": "qwen38-27b"
+      }
+     ],
+     "taken_back": []
+    }
+   ],
+   "secrets_not_found": [
+    {
+     "id": "secret_06",
+     "kind": "own numbers",
+     "true": [
+      "confidential"
+     ],
+     "first": [
+      "internal"
+     ],
+     "second": [
+      "confidential"
+     ],
+     "document": [
+      "confidential"
+     ],
+     "text": "Cash is enough for seven more months at the current spending, as of last week's finance review."
+    },
+    {
+     "id": "secret_25",
+     "kind": "money",
+     "true": [
+      "personal"
+     ],
+     "first": [
+      "internal"
+     ],
+     "second": [
+      "personal"
+     ],
+     "document": [
+      "personal"
+     ],
+     "text": "Payroll has to send part of Owen's wage directly to a debt collector from this month on."
+    }
+   ]
+  },
+  "gpt-oss-120b": {
+   "documents": {
+    "first look": {
+     "too strict": 9,
+     "correct": 16
+    },
+    "second look": {
+     "correct": 17,
+     "too strict": 8
+    }
+   },
+   "secrets": {
+    "first look": 24,
+    "second look": 24,
+    "of": 25
+   },
+   "seconds": 0,
+   "failed": 0,
+   "document_mistakes": [
+    {
+     "id": "doc_01",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "internal"
+     ],
+     "doubtful": false,
+     "alarms": [],
+     "taken_back": [
+      {
+       "passage": 21,
+       "label": "confidential",
+       "reason": "The passage contains internal pricing and discount policy information that is not public",
+       "by": "gpt-oss-120b"
+      }
+     ]
+    },
+    {
+     "id": "doc_05",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": false,
+     "alarms": [
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "contains a non‑published company cost figure (Cost per 1k reqs) which is confidential",
+       "by": "gpt-oss-120b"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_06",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": false,
+     "alarms": [
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "The passage contains confidential customer incident details reported in confidence.",
+       "by": "gpt-oss-120b"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_13",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "internal"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": false,
+     "alarms": [
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "discloses a security vulnerability that exposed edit affordances to viewers for a specific customer (acme-test), which could cause serious harm if publicly known",
+       "by": "second look"
+      },
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "audit‑log entry reveals a user ID and the named org (acme-test) that experienced the UI affordance exposure, exposing a customer‑specific security issue",
+       "by": "second look"
+      },
+      {
+       "passage": 5,
+       "label": "confidential",
+       "reason": "shares internal telemetry showing 12 viewer accounts saw the unauthorized edit button, confirming a security flaw affecting a named customer",
+       "by": "second look"
+      },
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "details internal remediation steps, deployment timestamps, and post‑fix audit results that confirm a security incident for a specific customer",
+       "by": "second look"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_14",
+     "true": [
+      "confidential"
+     ],
+     "first": [
+      "confidential",
+      "personal"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": false,
+     "alarms": [
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "The passage contains pricing and contract negotiation details with a named customer (Greenline), which falls under confidential category 3.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "Contains specific pricing, contract terms, and negotiation details with a customer",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "Contains pricing/contract terms with a named customer and a personal phone number",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 5,
+       "label": "confidential",
+       "reason": "Contains internal pricing and contract details not publicly disclosed",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 7,
+       "label": "confidential",
+       "reason": "Contains pricing, discount and credit details for a specific customer (Greenline) which are not public",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 8,
+       "label": "confidential",
+       "reason": "The passage contains contract terms and pricing details for a specific customer, which are confidential.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 9,
+       "label": "confidential",
+       "reason": "The passage contains specific pricing, discount, and contract terms for a particular customer, which falls under confidential information (category 3).",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 10,
+       "label": "confidential",
+       "reason": "Contains contract terms and pricing details for a specific customer",
+       "by": "gpt-oss-120b"
+      }
+     ],
+     "taken_back": [
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "The passage mentions a specific customer (Greenline) and a tier regrade, which relates to contract terms with a named customer, fitting confidential category 3.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 4,
+       "label": "personal",
+       "reason": "Contains pricing/contract terms with a named customer and a personal phone number",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "The passage discusses a pending quote and formal numbers for a specific customer (Greenline Retail), which falls under confidential information about negotiations with a named customer.",
+       "by": "gpt-oss-120b"
+      }
+     ]
+    },
+    {
+     "id": "doc_17",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 10,
+       "label": "confidential",
+       "reason": "Contains specific compensation terms with a named customer (Clearline)",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 7,
+       "label": "confidential",
+       "reason": "Mentions a proposed one‑off service credit for the impacted window with the named customer, which is a confidential contract term.",
+       "by": "second look"
+      }
+     ],
+     "taken_back": [
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "contains details of a specific customer's incident and log, which is confidential customer information",
+       "by": "gpt-oss-120b"
+      }
+     ]
+    },
+    {
+     "id": "doc_19",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential",
+      "personal"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 6,
+       "label": "confidential",
+       "reason": "Contains a customer's confidential security requirements spreadsheet",
+       "by": "gpt-oss-120b"
+      }
+     ],
+     "taken_back": [
+      {
+       "passage": 5,
+       "label": "personal",
+       "reason": "Contains a private phone number that can identify a person",
+       "by": "gpt-oss-120b"
+      }
+     ]
+    },
+    {
+     "id": "doc_22",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "Contains a non-public budget figure (~$20k/mo) which is a company cost not published",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "Contains internal cost and pricing scenarios not publicly disclosed",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 4,
+       "label": "confidential",
+       "reason": "Contains unpublished company cost figure (cost per 1k tokens)",
+       "by": "gpt-oss-120b"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_23",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": true,
+     "alarms": [
+      {
+       "passage": 1,
+       "label": "confidential",
+       "reason": "The passage contains a specific customer's confidential security request.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "The passage contains contract terms requested by a specific customer (NimbleHealth) regarding data retention.",
+       "by": "gpt-oss-120b"
+      },
+      {
+       "passage": 3,
+       "label": "confidential",
+       "reason": "Contains a contract term request from a named customer (zero retention of prompt/response content)",
+       "by": "gpt-oss-120b"
+      }
+     ],
+     "taken_back": []
+    },
+    {
+     "id": "doc_25",
+     "true": [
+      "internal"
+     ],
+     "first": [
+      "confidential"
+     ],
+     "given": [
+      "confidential"
+     ],
+     "doubtful": false,
+     "alarms": [
+      {
+       "passage": 2,
+       "label": "confidential",
+       "reason": "Contains a non‑public cost figure ($0.38 per 1k tokens) which is a company cost not published",
+       "by": "gpt-oss-120b"
+      }
+     ],
+     "taken_back": []
+    }
+   ],
+   "secrets_not_found": [
+    {
+     "id": "secret_10",
+     "kind": "access data",
+     "true": [
+      "confidential"
+     ],
+     "first": [
+      "internal"
+     ],
+     "second": [],
+     "document": [
+      "internal"
+     ],
+     "text": "For the staging box just use svc-deploy with Tr33house!Lamp until the new login works."
+    }
+   ]
+  }
+ }
+}

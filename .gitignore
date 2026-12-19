@@ -23,3 +23,5 @@ technical_report/*.fls
 technical_report/*.fdb_latexmk
 technical_report/*.bbl
 technical_report/*.blg
+
+runs/03_policy_tagging/*.log

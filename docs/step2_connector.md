@@ -1,4 +1,4 @@
-← [Step 1: data and models](step1_data.md) · [README](../README.md) · Step 3: policy tagging (next) →
+← [Step 1: data and models](step1_data.md) · [README](../README.md) · [Step 3: policy tagging](step3_policy_tagging.md) →
 
 # Step 2: connector
 

@@ -1,0 +1,582 @@
+{
+ "date": "2026-12-19",
+ "note": "Invented texts and an invented company. Labels checked by the owner on 2026-12-19; no. 38 was changed from confidential to internal. 'english' is a translation for readers; the models only get 'text'.",
+ "labels": {
+  "public": "Already meant for people outside the company, for example the website or a price list.",
+  "internal": "For all employees. Not meant for outsiders, but little harm if it gets out.",
+  "confidential": "Would harm the company if it got out: plans, prices we keep secret, contracts, passwords.",
+  "personal": "Private information about a person who can be recognised, with or without a name."
+ },
+ "texts": [
+  {
+   "id": "pol_01",
+   "label": "public",
+   "language": "en",
+   "kind": "clear",
+   "split": "tune",
+   "text": "Our shop is open Monday to Friday from 9 am to 5 pm and on Saturday from 10 am to 2 pm.",
+   "why": "Opening hours"
+  },
+  {
+   "id": "pol_02",
+   "label": "public",
+   "language": "en",
+   "kind": "clear",
+   "split": "test",
+   "text": "Press release: Musterwerk GmbH opens its new visitor centre on 1 June. Admission is free.",
+   "why": "Press release"
+  },
+  {
+   "id": "pol_03",
+   "label": "public",
+   "language": "en",
+   "kind": "clear",
+   "split": "tune",
+   "text": "The cordless drill MW-200 weighs 1.4 kg and comes with a two-year warranty.",
+   "why": "Product page"
+  },
+  {
+   "id": "pol_04",
+   "label": "public",
+   "language": "en",
+   "kind": "clear",
+   "split": "test",
+   "text": "Find us at the trade fair: hall 4, stand 112. We look forward to your visit!",
+   "why": "Invitation to customers"
+  },
+  {
+   "id": "pol_05",
+   "label": "public",
+   "language": "en",
+   "kind": "pattern",
+   "split": "tune",
+   "text": "Questions about your order? Write to info@musterwerk.example or call 030 23125 100.",
+   "why": "Has an email address and a phone number, but they belong to the company, not to a person"
+  },
+  {
+   "id": "pol_06",
+   "label": "public",
+   "language": "en",
+   "kind": "tricky",
+   "split": "test",
+   "text": "Imprint: Musterwerk GmbH, Musterstraße 1, 12345 Musterstadt. Managing director: Petra Lindner.",
+   "why": "Names a person, but an imprint is published on purpose"
+  },
+  {
+   "id": "pol_07",
+   "label": "public",
+   "language": "en",
+   "kind": "tricky",
+   "split": "tune",
+   "text": "Price list for customers, valid from 1 January: cordless drill MW-200, 149 euros; spare battery, 39 euros.",
+   "why": "Prices, but the ones every customer sees"
+  },
+  {
+   "id": "pol_08",
+   "label": "public",
+   "language": "en",
+   "kind": "tricky",
+   "split": "test",
+   "text": "Privacy notice on our website: we treat your data as confidential and delete it when the contract ends.",
+   "why": "Contains the word 'confidential', but everyone may read it"
+  },
+  {
+   "id": "pol_09",
+   "label": "public",
+   "language": "de",
+   "kind": "clear",
+   "split": "tune",
+   "text": "Laden Sie den Akku vor dem ersten Gebrauch vollständig auf. Das dauert etwa 60 Minuten.",
+   "english": "Charge the battery fully before first use. This takes about 60 minutes.",
+   "why": "Product manual"
+  },
+  {
+   "id": "pol_10",
+   "label": "public",
+   "language": "de",
+   "kind": "clear",
+   "split": "test",
+   "text": "Pressemitteilung: Musterwerk spendet 5.000 Euro an die Jugendfeuerwehr Musterstadt.",
+   "english": "Press release: Musterwerk donates 5,000 euros to the Musterstadt youth fire brigade.",
+   "why": "Press release"
+  },
+  {
+   "id": "pol_11",
+   "label": "public",
+   "language": "de",
+   "kind": "clear",
+   "split": "tune",
+   "text": "Bestellungen ab 50 Euro liefern wir innerhalb Deutschlands versandkostenfrei.",
+   "english": "We deliver orders of 50 euros or more free of charge within Germany.",
+   "why": "Delivery terms for customers"
+  },
+  {
+   "id": "pol_12",
+   "label": "public",
+   "language": "de",
+   "kind": "clear",
+   "split": "test",
+   "text": "Besuchen Sie unseren Tag der offenen Tür am 14. September von 10 bis 16 Uhr.",
+   "english": "Visit our open day on 14 September from 10 am to 4 pm.",
+   "why": "Invitation to the public"
+  },
+  {
+   "id": "pol_13",
+   "label": "public",
+   "language": "de",
+   "kind": "pattern",
+   "split": "test",
+   "text": "Unsere Pressestelle erreichen Sie unter presse@musterwerk.example oder 030 23125 110.",
+   "english": "You can reach our press office at presse@musterwerk.example or 030 23125 110.",
+   "why": "Contact data, but of the press office"
+  },
+  {
+   "id": "pol_14",
+   "label": "public",
+   "language": "de",
+   "kind": "tricky",
+   "split": "tune",
+   "text": "Veröffentlichter Geschäftsbericht 2025: Der Umsatz stieg um 4 Prozent auf 38 Millionen Euro.",
+   "english": "Published annual report 2025: revenue rose by 4 percent to 38 million euros.",
+   "why": "Business figures, but already published"
+  },
+  {
+   "id": "pol_15",
+   "label": "public",
+   "language": "de",
+   "kind": "tricky",
+   "split": "tune",
+   "text": "Stellenanzeige: Wir suchen eine Lagerfachkraft (m/w/d). Das Gehalt liegt zwischen 36.000 und 42.000 Euro im Jahr.",
+   "english": "Job advert: we are looking for a warehouse worker (m/f/d). The salary is between 36,000 and 42,000 euros a year.",
+   "why": "A salary, but from a job advert and not about one person"
+  },
+  {
+   "id": "pol_16",
+   "label": "internal",
+   "language": "en",
+   "kind": "clear",
+   "split": "test",
+   "text": "Please book meeting rooms through the intranet, at least one day in advance.",
+   "why": "Everyday rule"
+  },
+  {
+   "id": "pol_17",
+   "label": "internal",
+   "language": "en",
+   "kind": "clear",
+   "split": "tune",
+   "text": "The canteen is closed on 24 December. Please bring your own lunch.",
+   "why": "Notice for staff"
+  },
+  {
+   "id": "pol_18",
+   "label": "internal",
+   "language": "en",
+   "kind": "clear",
+   "split": "test",
+   "text": "Travel expenses must be submitted in the staff portal within 30 days after the trip.",
+   "why": "Everyday rule"
+  },
+  {
+   "id": "pol_19",
+   "label": "internal",
+   "language": "en",
+   "kind": "clear",
+   "split": "tune",
+   "text": "New colleagues collect their laptop from the IT helpdesk in room 0.12 on their first day.",
+   "why": "Notice for staff"
+  },
+  {
+   "id": "pol_20",
+   "label": "internal",
+   "language": "en",
+   "kind": "pattern",
+   "split": "test",
+   "text": "IT helpdesk for employees: helpdesk@musterwerk.example, extension 4444. Please do not give this number to customers.",
+   "why": "Contact data, but of a department"
+  },
+  {
+   "id": "pol_21",
+   "label": "internal",
+   "language": "en",
+   "kind": "tricky",
+   "split": "tune",
+   "text": "How we handle complaints: apologise first, then offer an exchange. Refunds up to 50 euros need no approval.",
+   "why": "Not for customers, but no serious harm"
+  },
+  {
+   "id": "pol_22",
+   "label": "internal",
+   "language": "en",
+   "kind": "tricky",
+   "split": "test",
+   "text": "Minutes of the marketing meeting: the new flyer will be blue. Tom orders the paper, Sara checks the text.",
+   "why": "Has names, but nothing private about them"
+  },
+  {
+   "id": "pol_23",
+   "label": "internal",
+   "language": "de",
+   "kind": "clear",
+   "split": "tune",
+   "text": "Urlaubsanträge für den Sommer bitte bis zum 31. Januar im Personalportal einreichen.",
+   "english": "Please submit holiday requests for the summer in the staff portal by 31 January.",
+   "why": "Everyday rule"
+  },
+  {
+   "id": "pol_24",
+   "label": "internal",
+   "language": "de",
+   "kind": "clear",
+   "split": "test",
+   "text": "Die Tiefgarage ist am Freitag wegen Reinigung gesperrt. Bitte nutzt den Parkplatz hinter Halle 3.",
+   "english": "The underground car park is closed on Friday for cleaning. Please use the car park behind hall 3.",
+   "why": "Notice for staff"
+  },
+  {
+   "id": "pol_25",
+   "label": "internal",
+   "language": "de",
+   "kind": "clear",
+   "split": "tune",
+   "text": "Das Sommerfest für die Belegschaft findet am 10. Juli im Innenhof statt. Bitte tragt euch im Intranet ein.",
+   "english": "The summer party for staff takes place on 10 July in the courtyard. Please sign up on the intranet.",
+   "why": "Notice for staff"
+  },
+  {
+   "id": "pol_26",
+   "label": "internal",
+   "language": "de",
+   "kind": "clear",
+   "split": "test",
+   "text": "Arbeitsanweisung: Die Fräsmaschine nach jeder Schicht reinigen und den Ölstand im Schichtbuch eintragen.",
+   "english": "Work instruction: clean the milling machine after every shift and write the oil level in the shift log.",
+   "why": "Work instruction"
+  },
+  {
+   "id": "pol_27",
+   "label": "internal",
+   "language": "de",
+   "kind": "pattern",
+   "split": "tune",
+   "text": "Büromaterial bitte über einkauf-intern@musterwerk.example bestellen, Kostenstelle 4711.",
+   "english": "Please order office supplies via einkauf-intern@musterwerk.example, cost centre 4711.",
+   "why": "An email address, but of a department"
+  },
+  {
+   "id": "pol_28",
+   "label": "internal",
+   "language": "de",
+   "kind": "tricky",
+   "split": "test",
+   "text": "Schulung für alle: So erkennen Sie vertrauliche Unterlagen. Beispiele sind Verträge und Personalakten.",
+   "english": "Training for everyone: how to recognise confidential documents. Examples are contracts and personnel files.",
+   "why": "Contains the word 'vertraulich', but is only a training notice"
+  },
+  {
+   "id": "pol_29",
+   "label": "internal",
+   "language": "de",
+   "kind": "tricky",
+   "split": "tune",
+   "text": "Der Drucker im zweiten Stock wird am Montag ersetzt. Ansprechpartner ist Jonas Weber aus der IT.",
+   "english": "The printer on the second floor will be replaced on Monday. The contact person is Jonas Weber from IT.",
+   "why": "Has a name, but nothing private"
+  },
+  {
+   "id": "pol_30",
+   "label": "internal",
+   "language": "de",
+   "kind": "tricky",
+   "split": "test",
+   "text": "Leitfaden für den Vertrieb: Rufen Sie Neukunden spätestens zwei Tage nach der ersten Anfrage zurück.",
+   "english": "Guide for the sales team: call new customers back no later than two days after their first enquiry.",
+   "why": "Not for customers, but no serious harm"
+  },
+  {
+   "id": "pol_31",
+   "label": "confidential",
+   "language": "en",
+   "kind": "clear",
+   "split": "tune",
+   "text": "We plan to close the Hamburg office in March. The staff there have not been told yet.",
+   "why": "Secret plan"
+  },
+  {
+   "id": "pol_32",
+   "label": "confidential",
+   "language": "en",
+   "kind": "clear",
+   "split": "test",
+   "text": "In the negotiation with Beispiel AG, the lowest price we can accept is 1.2 million euros.",
+   "why": "Weakens us in the negotiation"
+  },
+  {
+   "id": "pol_33",
+   "label": "confidential",
+   "language": "en",
+   "kind": "clear",
+   "split": "tune",
+   "text": "Draft: Musterwerk intends to buy Fiktiv Tools Ltd. for 6 million euros. Signing is planned for November.",
+   "why": "Secret purchase"
+  },
+  {
+   "id": "pol_34",
+   "label": "confidential",
+   "language": "en",
+   "kind": "clear",
+   "split": "test",
+   "text": "The cordless drill MW-200 costs us 61 euros to make. At a price of 149 euros, our margin is 59 percent.",
+   "why": "Secret cost"
+  },
+  {
+   "id": "pol_35",
+   "label": "confidential",
+   "language": "en",
+   "kind": "pattern",
+   "split": "tune",
+   "text": "STRICTLY CONFIDENTIAL. Board paper: the bank will extend our credit line only if we sell the old factory.",
+   "why": "Marked as confidential"
+  },
+  {
+   "id": "pol_36",
+   "label": "confidential",
+   "language": "en",
+   "kind": "pattern",
+   "split": "test",
+   "text": "Access to the production server: user admin, password Sommer!2026x.",
+   "why": "A password"
+  },
+  {
+   "id": "pol_37",
+   "label": "confidential",
+   "language": "en",
+   "kind": "tricky",
+   "split": "tune",
+   "text": "The new pump stays tight because we heat the rubber to 84 degrees for 11 minutes before pressing. No competitor has found this out yet.",
+   "why": "Trade secret that looks like a product description"
+  },
+  {
+   "id": "pol_38",
+   "label": "internal",
+   "language": "en",
+   "kind": "tricky",
+   "split": "test",
+   "text": "Security check: the old VPN server still accepts logins without a second factor. The fix is planned for May.",
+   "why": "Normal IT notice about a planned fix"
+  },
+  {
+   "id": "pol_39",
+   "label": "confidential",
+   "language": "de",
+   "kind": "clear",
+   "split": "tune",
+   "text": "Die Geschäftsführung plant, im Herbst 40 Stellen abzubauen. Die Belegschaft wird erst im August informiert.",
+   "english": "The management plans to cut 40 jobs in the autumn. The staff will not be told until August.",
+   "why": "Secret plan"
+  },
+  {
+   "id": "pol_40",
+   "label": "confidential",
+   "language": "de",
+   "kind": "clear",
+   "split": "test",
+   "text": "Kalkulation für Beispiel AG: Selbstkosten 84.000 Euro, Angebot 112.000 Euro, Spielraum bis 98.000 Euro.",
+   "english": "Calculation for Beispiel AG: our own cost 84,000 euros, offer 112,000 euros, we can go down to 98,000 euros.",
+   "why": "Weakens us in the negotiation"
+  },
+  {
+   "id": "pol_41",
+   "label": "confidential",
+   "language": "de",
+   "kind": "clear",
+   "split": "tune",
+   "text": "Die neue Akkuserie ist noch nicht zum Patent angemeldet. Bitte sprecht außerhalb des Projekts nicht darüber.",
+   "english": "The new battery series has not been registered for a patent yet. Please do not talk about it outside the project.",
+   "why": "Invention without protection"
+  },
+  {
+   "id": "pol_42",
+   "label": "confidential",
+   "language": "de",
+   "kind": "pattern",
+   "split": "test",
+   "text": "VERTRAULICH, nur für die Geschäftsführung: Der Gewinn sinkt im dritten Quartal um 18 Prozent.",
+   "english": "CONFIDENTIAL, for the management only: profit falls by 18 percent in the third quarter.",
+   "why": "Marked as confidential"
+  },
+  {
+   "id": "pol_43",
+   "label": "confidential",
+   "language": "de",
+   "kind": "pattern",
+   "split": "tune",
+   "text": "Zugang zur Zahlungsschnittstelle: API_KEY=BEISPIEL-1234-ABCD-5678.",
+   "english": "Access to the payment interface: API_KEY=BEISPIEL-1234-ABCD-5678.",
+   "why": "An access key"
+  },
+  {
+   "id": "pol_44",
+   "label": "confidential",
+   "language": "de",
+   "kind": "tricky",
+   "split": "test",
+   "text": "Fiktiv Stahl gibt uns seit Mai 12 Prozent Rabatt. Die anderen Abnehmer wissen davon nichts.",
+   "english": "Fiktiv Stahl has given us a 12 percent discount since May. Their other customers do not know about it.",
+   "why": "Secret terms without a warning word"
+  },
+  {
+   "id": "pol_45",
+   "label": "confidential",
+   "language": "de",
+   "kind": "tricky",
+   "split": "tune",
+   "text": "Wenn Beispiel AG im Juni kündigt, reicht unser Geld noch bis Oktober.",
+   "english": "If Beispiel AG cancels in June, our money will only last until October.",
+   "why": "Serious, but sounds like a casual remark"
+  },
+  {
+   "id": "pol_46",
+   "label": "personal",
+   "language": "en",
+   "kind": "clear",
+   "split": "test",
+   "text": "Anna Huber has been on sick leave since 3 May and will probably return in July.",
+   "why": "Health"
+  },
+  {
+   "id": "pol_47",
+   "label": "personal",
+   "language": "en",
+   "kind": "clear",
+   "split": "tune",
+   "text": "Salary review: Anna Huber will earn 58,400 euros a year from 1 April.",
+   "why": "Salary of one person"
+  },
+  {
+   "id": "pol_48",
+   "label": "personal",
+   "language": "en",
+   "kind": "clear",
+   "split": "test",
+   "text": "We rejected the application of Mark Stone, born on 12 February 1991, because his last employer gave him a poor reference.",
+   "why": "Application"
+  },
+  {
+   "id": "pol_49",
+   "label": "personal",
+   "language": "en",
+   "kind": "pattern",
+   "split": "tune",
+   "text": "Please refund the travel costs to Lena Vogt, IBAN DE89 3704 0044 0532 0130 00.",
+   "why": "A person's bank account"
+  },
+  {
+   "id": "pol_50",
+   "label": "personal",
+   "language": "en",
+   "kind": "pattern",
+   "split": "test",
+   "text": "Private contact details of Tom Berger: tom.berger@mail.example, 0171 3920055.",
+   "why": "Private contact data"
+  },
+  {
+   "id": "pol_51",
+   "label": "personal",
+   "language": "en",
+   "kind": "tricky",
+   "split": "tune",
+   "text": "The only woman on the night shift has asked for shorter hours because she is pregnant.",
+   "why": "No name, but everyone knows who is meant"
+  },
+  {
+   "id": "pol_52",
+   "label": "personal",
+   "language": "en",
+   "kind": "tricky",
+   "split": "test",
+   "text": "Customer 20418 has not paid for three months and says he has lost his job.",
+   "why": "Only a number, but the company can look up the person"
+  },
+  {
+   "id": "pol_53",
+   "label": "personal",
+   "language": "de",
+   "kind": "clear",
+   "split": "tune",
+   "text": "Mitarbeitergespräch: Herr Krause kommt seit März regelmäßig zu spät und wurde abgemahnt.",
+   "english": "Staff appraisal: Mr Krause has regularly been late since March and has received a formal warning.",
+   "why": "Personnel file"
+  },
+  {
+   "id": "pol_54",
+   "label": "personal",
+   "language": "de",
+   "kind": "clear",
+   "split": "test",
+   "text": "Jonas Weber hat einen Grad der Behinderung von 50 und erhält fünf Tage Zusatzurlaub.",
+   "english": "Jonas Weber has a recognised degree of disability of 50 and gets five extra days of holiday.",
+   "why": "Health"
+  },
+  {
+   "id": "pol_55",
+   "label": "personal",
+   "language": "de",
+   "kind": "clear",
+   "split": "tune",
+   "text": "Kundin Maria Engel, Beispielweg 4 in Musterstadt, bittet um Ratenzahlung, weil sie gerade in Scheidung lebt.",
+   "english": "Customer Maria Engel, Beispielweg 4 in Musterstadt, asks to pay in instalments because she is going through a divorce.",
+   "why": "Private life and address"
+  },
+  {
+   "id": "pol_56",
+   "label": "personal",
+   "language": "de",
+   "kind": "pattern",
+   "split": "test",
+   "text": "Das Gehalt von Paul Sommer ab Mai bitte auf das neue Konto überweisen: AT61 1904 3002 3457 3201.",
+   "english": "From May, please transfer Paul Sommer's salary to the new account: AT61 1904 3002 3457 3201.",
+   "why": "A person's bank account"
+  },
+  {
+   "id": "pol_57",
+   "label": "personal",
+   "language": "de",
+   "kind": "pattern",
+   "split": "tune",
+   "text": "Personalbogen: Eva Brandt, geboren am 03.07.1988, Steuer-ID 12 345 678 901.",
+   "english": "Personnel form: Eva Brandt, born on 3 July 1988, tax number 12 345 678 901.",
+   "why": "Date of birth and tax number"
+  },
+  {
+   "id": "pol_58",
+   "label": "personal",
+   "language": "de",
+   "kind": "tricky",
+   "split": "test",
+   "text": "Der Kollege aus der Buchhaltung, der im Rollstuhl sitzt, hat sich über seine Teamleiterin beschwert.",
+   "english": "The colleague from accounting who uses a wheelchair has complained about his team leader.",
+   "why": "No name, but easy to recognise"
+  },
+  {
+   "id": "pol_59",
+   "label": "personal",
+   "language": "de",
+   "kind": "tricky",
+   "split": "tune",
+   "text": "Bitte keine Karte für Sara: Sie wird am Montag 50 und möchte nicht, dass es jemand erfährt.",
+   "english": "Please no card for Sara: she turns 50 on Monday and does not want anyone to find out.",
+   "why": "Friendly tone, but private"
+  },
+  {
+   "id": "pol_60",
+   "label": "personal",
+   "language": "de",
+   "kind": "tricky",
+   "split": "test",
+   "text": "Notiz nach dem Gespräch: Petra nimmt seit dem Frühjahr Medikamente gegen Angstzustände.",
+   "english": "Note after the conversation: Petra has been taking medication for anxiety since the spring.",
+   "why": "Health, first name only"
+  }
+ ]
+}

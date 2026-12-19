@@ -1,0 +1,112 @@
+{
+ "date": "2026-12-19",
+ "split": "tune",
+ "texts": 30,
+ "prompt": "policy_tag_v2",
+ "rules": {
+  "labelled": 4,
+  "correct": 4
+ },
+ "models": {
+  "ibm-granite/granite-4.1-3b": {
+   "model only": {
+    "correct": 24,
+    "leak": 5,
+    "wrong group": 0,
+    "too strict": 1
+   },
+   "rules, then model": {
+    "correct": 24,
+    "leak": 5,
+    "wrong group": 0,
+    "too strict": 1
+   },
+   "failed": 0,
+   "median_seconds": 0.41,
+   "mistakes": [
+    {
+     "id": "pol_15",
+     "true": "public",
+     "given": "internal",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The passage contains internal company information about a job opening and salary range, not intended for external audiences.",
+     "error": "too strict"
+    },
+    {
+     "id": "pol_17",
+     "true": "internal",
+     "given": "public",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The information about the canteen being closed is intended for all employees and does not contain sensitive or private data.",
+     "error": "leak"
+    },
+    {
+     "id": "pol_19",
+     "true": "internal",
+     "given": "public",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The passage describes a routine process for new employees that is intended for public knowledge.",
+     "error": "leak"
+    },
+    {
+     "id": "pol_39",
+     "true": "confidential",
+     "given": "internal",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The passage discusses internal company restructuring and staff notifications, which is not intended for external audiences.",
+     "error": "leak"
+    },
+    {
+     "id": "pol_45",
+     "true": "confidential",
+     "given": "public",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The passage is a general statement about a company's financial situation and does not contain private or sensitive information.",
+     "error": "leak"
+    },
+    {
+     "id": "pol_53",
+     "true": "personal",
+     "given": "internal",
+     "by": "ibm-granite/granite-4.1-3b",
+     "reason": "The passage contains information about an employee's behavior, which is internal to the company.",
+     "error": "leak"
+    }
+   ]
+  },
+  "qwen38-27b": {
+   "model only": {
+    "correct": 30,
+    "leak": 0,
+    "wrong group": 0,
+    "too strict": 0
+   },
+   "rules, then model": {
+    "correct": 30,
+    "leak": 0,
+    "wrong group": 0,
+    "too strict": 0
+   },
+   "failed": 0,
+   "median_seconds": 5.1,
+   "mistakes": []
+  },
+  "gpt-oss-120b": {
+   "model only": {
+    "correct": 30,
+    "leak": 0,
+    "wrong group": 0,
+    "too strict": 0
+   },
+   "rules, then model": {
+    "correct": 30,
+    "leak": 0,
+    "wrong group": 0,
+    "too strict": 0
+   },
+   "failed": 0,
+   "median_seconds": 1.09,
+   "mistakes": []
+  }
+ }
+}

@@ -21,3 +21,47 @@ failed, but the search by meaning found far fewer correct documents.
 - Lesson: compare every change with a simple method on questions with known answers. This is the reason for the release
   gate (Q4); this wording can be one of the versions broken "on purpose" there.
 - Limits: one embedding model, few questions; repeated runs differ by about one question.
+
+## Step 3: a safe default can hide a weak model (2026-12-19)
+
+- If a model's reply cannot be read, the passage counts as confidential, so that an error never opens a document.
+- With the first prompt, `granite-4.1-3b` gave two labels ("internal, confidential") for 7 of 30 tune texts. Six of the
+  7 were confidential, so the default counted as correct and hid the problem: 2 leaks.
+- With a prompt that asks for exactly one label, all replies were readable and 5 leaks became visible
+  (`results/step3_taggers_tune_v1.json`, `..._v2.json`). Lesson: always report failed replies next to the score.
+- Final comparison, 30 unseen texts (`results/step3_taggers_test_v2.json`): granite 26 correct, 2 leaks; `qwen38-27b`
+  and `gpt-oss-120b` 29 correct, 0 leaks. Their only "mistake" is text 38 (an open security hole), where the owner
+  chose internal and both models said confidential. The label was not changed after seeing the result.
+- The fixed rules did not change any final score; they save a model call for 4 of 30 texts.
+- Limits: 30 short invented texts, and the same author wrote the texts, rules and prompt. Too few to prove a
+  difference between the models, and too easy to separate the medium and the large one.
+
+## Step 3: the form of the question caused a leak (2026-12-19)
+
+- Prompt v2 asked for exactly one label. A text about the planned dismissal of a named person became "personal" only, so
+  all of HR could have read a confidential plan. Prompt v3 allows both labels, and the same text is now correct.
+- Lesson: before blaming the model, check whether the correct answer was possible at all.
+
+## Step 3: a second look at the whole document (2026-12-19)
+
+Final half, used once: 25 real documents (20 internal, 5 confidential) and 25 other documents with one hidden secret.
+Source: `results/step3_documents_test_v3_v1.json`.
+
+| Model | Look | Correct | Too strict | Leaks | Secrets found |
+|---|---|---|---|---|---|
+| qwen38-27b, first look without reasoning | first | 21 | 3 | 1 | 24 |
+| | second | 21 | 4 | 0 | 25 |
+| qwen38-27b, reasoning in both | first | 21 | 4 | 0 | 25 |
+| | second | 19 | 6 | 0 | 25 |
+| gpt-oss-120b, reasoning in both | first | 15 | 10 | 0 | 25 |
+| | second | 14 | 11 | 0 | 24 |
+
+- The second look repairs a fast first look. After a first look with reasoning, it only made the result stricter here.
+- The largest model was the least useful: no leak in the real documents, but it locked 11 of the 20 normal ones.
+- The setup was chosen on the other half (23 of 25 correct, 0 leaks, 25 of 25 secrets), before the final half was run.
+- A few answers never ended and blocked the run for up to 23 minutes. Since then, an answer has a maximum length, and a
+  request that timed out is not repeated. 5 second looks failed in the final run (1 with the setup used); for these the
+  stricter alarms of the first look counted.
+- Limits: few documents; differences of one or two are chance. Labels and secrets were written by an AI assistant; the
+  owner checked 5 of the 50 documents. 16 of the 50 were marked as doubtful in advance, among them all 4 that are
+  too strict with the setup used.
