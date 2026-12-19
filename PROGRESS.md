@@ -8,11 +8,11 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 |---|---|---|
 | 1 | Data and models | done |
 | 2 | Connector | done |
-| 3 | Policy tagging | done; labelling of all documents is running |
-| 4 | RAG and web service: 4a search benchmark (Q1), 4b first web page with a temporary model, 4c agentic search | done; the page uses the model of 5b and agentic search (5c) |
-| 5 | Evaluation: 5a check of the LLM judge (Q3), 5b answer benchmark, choose the model (Q4), 5c single or agentic (Q5) | done: `qwen38-27b` and agentic search are used |
-| 6 | Agentic testing | open |
-| 7 | Model update and release gate (Q6) | open |
+| 3 | Policy tagging (RQ2) | done; labelling of all documents is running |
+| 4 | RAG and web service: 4a search benchmark (RQ1), 4b first web page with a temporary model, 4c agentic search | done; the page uses the model of 5b and agentic search (5c) |
+| 5 | Evaluation: 5a check of the LLM judge, 5b answer benchmark, choose the model (RQ1), 5c single or agentic (RQ1) | done: `qwen38-27b` and agentic search are used |
+| 6 | Agentic testing: difficult questions (RQ3) | done: 166 questions; exact search repairs a search error |
+| 7 | Model update and release gate (RQ3) | open |
 | 8 | Docker, automatic tests, GitLab pipeline | open |
 | 9 | Monitoring | ratings of answers are saved (thumbs up and down); the rest is open |
 | 10 | Technical report | 4 pages, complete for steps 1 to 5; open parts are marked "not done yet" (none may be left in the end) |
@@ -54,10 +54,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 - *What:* a language model writes difficult questions to find weak points, for example German questions about English
   documents.
 - *Why:* ready-made questions do not cover everything that real users ask.
-- *To do, a real case:* found through the first rating on the page. "How much does the beginner training cost?" and "When is
-  lunch served?" are English, the documents that answer them German, and neither BM25 nor dense retrieval has them among its
-  first 50. The best reranker score is then about 0.01, so the system could notice that it found nothing. Possible remedy: search with the
-  translated question as well.
+- *Found:* a real error in our search (the database skipped passages, now repaired), and once more that the model is too careful.
 
 **7. Model update and release gate**
 - *What:* compares a new model or prompt with the current one on the same questions, and blocks it if it is worse. The old
@@ -97,6 +94,12 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 ### 2026-12-19
 
+- **Difficult questions (6)** — a language model wrote 181, Claude Opus 5.5 rejected 15; no person checked them. Test (93, run once): 76
+  right, 3 wrong, 9 times "I don't know". No secret revealed, nothing invented, no hidden instruction followed. In all nine silent
+  cases the correct documents had been found: the model is too careful (step 7).
+- **Search error found and repaired (6)** — the database searched approximately and missed the right document in 18 of 56 demo cases,
+  once a role was chosen. The exact search finds all and takes 7 to 8 ms more. Our first explanation (English question, German
+  document) was wrong; searching with the translated question was tried and is not used. See `docs/step6_difficult.md`.
 - **Judges chosen (5a)** — `gpt-oss-120b` is the main judge, Qwen3.6-35B with reasoning the second one. Test (150 RAGTruth
   answers marked by people, run once): 83 % agreement, similarity with a threshold 70 %. It finds 93 % of the unsupported
   answers but also objects to 27 % of the good ones. Two closed models as a reference (Claude Sonnet and Haiku 5.5) are not
@@ -110,7 +113,9 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 - **Model chosen (5b)** — `qwen38-27b` stays. On validation it is equal to the first one (Qwen3.6-35B), with the fewest wrong
   answers and no invented ones; but it says "I don't know" too often. Discussed first, because each judge alone puts another
   model first; no sign that a judge prefers its own model. The test runs with all six.
-- **Report rewritten** — questions Q1 to Q6 in the order of the report, one section each; the same numbers in `RESEARCH.md`.
+- **Report rewritten, then three questions instead of six** — RQ1 quality (search, model, searching again), RQ2 access, RQ3 updates
+  (difficult questions, release gate). The judge is the measuring tool, so it moved to "How we measure". Reason: with six
+  questions each got half a page and the main point was lost. The same numbers in `RESEARCH.md`.
 - **Tests of 5b and 5c, run once** — `qwen38-27b`: 48 points of 100, measurably better than four models; `gpt-oss-120b` is ahead (53),
   not measurably. It invented no answer but stayed silent 70 times. Agentic search: +2.6 points (interval +0.7 to +5.0), 10 questions
   better, 2 worse. No choice was changed after the test.

@@ -60,7 +60,7 @@ def add(folder: Path, idx: index.Index, name: str, raw: bytes, replace: bool = F
     if old and old["sha256"] == doc["sha256"]:
         return old | {"unchanged": True}
     if old and not replace:
-        raise NameTaken(f'There is already another document with this name: "{old["title"]}".')
+        raise NameTaken(f'There is already another document with the name {name} ("{old["title"]}").')
     embedded = connector.embed(idx, [doc])  # first, because it can fail; until here nothing has changed
     index.add(idx, embedded, connector.now())
     index.set_note(idx, path, {"file_name": name})

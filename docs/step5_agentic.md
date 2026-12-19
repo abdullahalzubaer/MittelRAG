@@ -1,4 +1,4 @@
-← [Step 5b: answers](step5_answers.md) · [README](../README.md) · Step 6: difficult questions (next) →
+← [Step 5b: answers](step5_answers.md) · [README](../README.md) · [Step 6: difficult questions](step6_difficult.md) →
 
 # Step 5c: one search or agentic search?
 

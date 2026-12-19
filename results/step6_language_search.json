@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-19",
+ "split": "tune",
+ "table": [
+  {
+   "kind": "german document",
+   "questions": 10,
+   "question only": 0.8,
+   "with translation": 1.0,
+   "with translation, better score": 1.0
+  },
+  {
+   "kind": "german question",
+   "questions": 10,
+   "question only": 0.78,
+   "with translation": 0.83,
+   "with translation, better score": 0.83
+  },
+  {
+   "kind": "demo, german document",
+   "questions": 8,
+   "question only": 1.0,
+   "with translation": 1.0,
+   "with translation, better score": 1.0
+  },
+  {
+   "kind": "normal, enterprise",
+   "questions": 54,
+   "question only": 0.8709,
+   "with translation": 0.8559,
+   "with translation, better score": 0.8498
+  },
+  {
+   "kind": "normal, wix",
+   "questions": 60,
+   "question only": 0.8417,
+   "with translation": 0.8417,
+   "with translation, better score": 0.8833
+  },
+  {
+   "kind": "normal, german",
+   "questions": 45,
+   "question only": 1.0,
+   "with translation": 0.9778,
+   "with translation, better score": 0.9778
+  }
+ ],
+ "normal_change": {
+  "with translation": [
+   -0.0114,
+   -0.0355,
+   0.0094
+  ],
+  "with translation, better score": [
+   0.0022,
+   -0.0261,
+   0.0305
+  ]
+ }
+}

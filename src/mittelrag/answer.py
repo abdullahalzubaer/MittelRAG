@@ -5,6 +5,7 @@ service uses agentic, chosen in step 5c.
 Both write the answer with the same prompt, so a comparison shows only the effect of the additional searches.
 """
 
+import difflib
 import json
 import re
 import time
@@ -12,7 +13,7 @@ import time
 from mittelrag import ROOT, index, llm, search
 
 MODEL = "qwen38-27b"  # chosen in step 5b
-PROMPT, AGAIN_PROMPT = "answer_v1", "search_again_v1"
+PROMPT, AGAIN_PROMPT, TRANSLATE_PROMPT = "answer_v1", "search_again_v1", "translate_question_v2"
 PASSAGES = 10  # passages that the model gets
 DEPTH = 50  # passages that each search finds before they are merged and sorted again
 NOT_FOUND = "NOT_FOUND"
@@ -20,11 +21,26 @@ ROUNDS = 2  # agentic: how often the model may ask for more searches
 NEW_PASSAGES = 5  # agentic: passages added per search
 
 
-def find(idx: index.Index, question: str, role: str | None, k: int = PASSAGES, path: str | None = None) -> list[dict]:
-    """The k best passages that the role may read; with a path, only from this document."""
-    merged = search.merge(index.keyword_search(idx, question, DEPTH, role, path),
-                          index.embedding_search(idx, question, DEPTH, role, path))
+def find(idx: index.Index, question: str, role: str | None, k: int = PASSAGES, path: str | None = None,
+         translation: str = "") -> list[dict]:
+    """The k best passages that the role may read; with a path, only from this document. With a translation, this text is
+    searched too, so that documents in the other language are found."""
+    texts = [question, translation] if translation else [question]
+    merged = search.merge(*(look(idx, text, DEPTH, role, path) for text in texts
+                            for look in (index.keyword_search, index.embedding_search)))
     return search.rerank(question, merged, DEPTH)[:k]
+
+
+def translated(question: str, model: str = MODEL) -> str:
+    """The question in the other language (German or English), for a second search. Empty if the reply is unreadable."""
+    content = (ROOT / "prompts" / f"{TRANSLATE_PROMPT}.md").read_text().format(question=question)
+    reply = llm.chat(model, [{"role": "user", "content": content}], max_tokens=1000, **llm.no_thinking(model))["text"]
+    try:
+        both = json.loads(re.search(r"\{.*\}", reply, re.DOTALL)[0])
+        return min((both["german"], both["english"]),  # the version that is less like the question
+                   key=lambda text: difflib.SequenceMatcher(None, question.lower(), text.lower()).ratio())
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return ""
 
 
 def numbered(passages: list[dict]) -> str:
@@ -85,14 +101,16 @@ def write(question: str, passages: list[dict], model: str = MODEL, prompt: str =
 
 
 def ask(idx: index.Index, question: str, role: str | None, model: str = MODEL, agentic: bool = False,
-        path: str | None = None) -> dict:
-    """Question in, answer with its passages and the seconds of both parts out. With a path, only about this document."""
+        path: str | None = None, translate: bool = False) -> dict:
+    """Question in, answer with its passages and the seconds of both parts out. With a path, only about this document.
+    With translate, the first search also uses the question in the other language."""
     start = time.monotonic()
-    passages, rounds = find(idx, question, role, path=path), []
+    translation = translated(question, model) if translate else ""
+    passages, rounds = find(idx, question, role, path=path, translation=translation), []
     if agentic and (passages or not path):  # a document that the role may not read stays empty: no need to search again
         passages, rounds = find_again(question, passages, model, lambda text: find(idx, text, role, DEPTH, path))
     searched = time.monotonic()
     result = write(question, passages, model, max_tokens=4000, **llm.no_thinking(model))
     return result | {"question": question, "role": role, "passages": passages, "agentic": agentic,
-                     "rounds": rounds, "last_round": len(rounds) == ROUNDS,
+                     "rounds": rounds, "translation": translation, "last_round": len(rounds) == ROUNDS,
                      "seconds": {"search": round(searched - start, 1), "answer": round(time.monotonic() - searched, 1)}}

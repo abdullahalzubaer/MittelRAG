@@ -49,18 +49,16 @@ writes the answer from them and names its sources.
 For a company, three things must hold before it can be used. The search must find the correct document, also when the question uses other
 words. The assistant must respect access rights: a salary or a planned dismissal must not appear in the answer to somebody who may
 not read it. And it must stay good: models and prompts are replaced often, and a new version can be better on average and
-still break answers that were right before. MittelRAG is a prototype for these three points. It asks six questions:
+still break answers that were right before. MittelRAG is a prototype for these three points. It asks three research questions:
 
-\begin{description}[leftmargin=2.2em,style=sameline]
-  \item[Q1] Which search finds the correct documents most often? (Section~\ref{sec:search})
-  \item[Q2] Can a language model label documents by who may read them, without leaks? (Section~\ref{sec:access})
-  \item[Q3] Can a language model mark the answers of others? (Section~\ref{sec:judge})
-  \item[Q4] Which language model answers best? (Section~\ref{sec:answers})
-  \item[Q5] Does it help if the model may search again? (Section~\ref{sec:agentic})
-  \item[Q6] Does a release gate stop a worse version? (Section~\ref{sec:gate})
+\begin{description}[leftmargin=2.7em,style=sameline]
+  \item[RQ1] \emph{Quality.} How should an assistant search and answer so that its answers are correct? (Section~\ref{sec:quality})
+  \item[RQ2] \emph{Access.} Can a language model label documents by who may read them, without leaks? (Section~\ref{sec:access})
+  \item[RQ3] \emph{Updates.} Can automatic tests find weak points and stop a worse version before users see it? (Section~\ref{sec:updates})
 \end{description}
 
-\noindent Section~\ref{sec:system} describes the system (Figure~\ref{fig:pipeline}); the answers to Q1, Q2, Q4 and Q5 decide what it uses.
+\noindent Section~\ref{sec:system} describes the system (Figure~\ref{fig:pipeline}), and Section~\ref{sec:measure} how we measure. The answers to
+RQ1 and RQ2 decide what the system uses.
 
 \begin{figure}[t]
 \centering
@@ -101,12 +99,20 @@ personal ones, management also confidential ones, and the managing director all.
 with its reasons, and the user decides. The filter works
 inside the database (Qdrant), so the language model never sees a passage that the role may not read.
 
-\paragraph{Search and answer.} A question is searched with BM25 and with embeddings at once, and a reranker sorts the merged results.
+\paragraph{Search and answer.} A question is searched with BM25 and with embeddings (exact search) at once, and a reranker sorts the merged results.
 The model gets the best ten passages and first decides whether something is missing. If so, it writes up to two new searches, in at most
 two rounds, with the same role filter. Then it answers only from the passages and names them, or says ``I don't know''.
 
 \paragraph{Web page.} The page shows the answer with its sources and the additional searches, for one role or for all four side by
 side. Users can rate an answer, and add a document (text or PDF) and ask only about it. All models are open and run on servers of NHR@FAU and the University of Passau.
+
+\paragraph{Monitoring.} Tests cannot foresee everything. Users can rate an answer with thumbs up, or thumbs down and a reason. Only rated answers
+are stored, without a name. The first rating led to the repair in Section~\ref{sec:difficult}. \notdone A page that shows
+ratings, failed searches and slow answers, and turns them into new test questions.
+
+\paragraph{Delivery.} \notdone The system will be packed with Docker, and a GitLab pipeline will run the tests and the gate after every change.
+
+\section{How we measure}\label{sec:measure}
 
 \begin{table}[t]
 \caption{The data: \nDocs{} documents and \nQuestions{} questions with known answers. Choices are made on the validation questions; the test
@@ -129,12 +135,43 @@ real questions to the support of a software company, and
 GermanRAG\footnote{\url{https://huggingface.co/datasets/DiscoResearch/germanrag}} German questions about Wikipedia passages.
 All intervals below are 95\,\% bootstrap intervals over the questions (2{,}000 samples).
 
-\section{Finding the right document}
+\begin{table}[t]
+\caption{Can the judges be trusted? Is an answer supported by its passages? Balanced agreement with people on \nJudge{} test answers, unsupported answers found, and
+supported ones called unsupported (all in \%). $^\ast$ Closed models, only for comparison.}
+\label{tab:judge}
+\small
+\begin{tabular}{@{}l r c r r@{}}
+\toprule
+Judge & Agree & 95\,\% interval & Found & False al. \\
+\midrule
+\tabinput{generated/judge_table.tex}
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Q1: search}\label{sec:search}
+\paragraph{Judges.} RQ1 and RQ3 produce thousands of answers, too many to read, and a correct answer can use other words than the known one.
+So two language models mark them. We first measure how far they can be trusted.
+
+\paragraph{Check: supported by the passages.} In RAGTruth\footnote{\url{https://github.com/ParticleMedia/RAGTruth}} people marked unsupported parts in
+answers. We use \nJudge{} answers for validation and \nJudge{} for the test, half of them supported; guessing gives 50\,\%. The baseline calls an
+answer supported if even its least similar sentence is close to a sentence of the passages. The main judge, gpt-oss-120b, agrees with
+people for \judgeMain\,\% (Table~\ref{tab:judge}), clearly more than the baseline (\judgeGainSimilarity{} points). It is not measurably different from
+two closed models, Claude Sonnet~5.5 (\judgeGainSonnet) and Haiku~5.5 (\judgeGainHaiku). But it objects to \judgeAlarms\,\% of the good answers:
+it can compare models, not decide about a single answer.
+
+\paragraph{Check: correct.} Here the judge compares an answer with the known one. \nCorrect{} answers were marked by a third reader, Claude
+Opus~5.5, \emph{not by a person}. Both judges agree with it for \correctMain\,\%, similarity for \correctSimilarity\,\%.
+
+\paragraph{Points.} A right answer gives one point and a wrong one costs a point; ``I don't know'' although there is an answer
+(\emph{silent}) gives none, because in a company a wrong answer is worse than no answer. If there is no answer, ``I don't know'' is right. If the two
+judges disagree, the result is \emph{uncertain} and gives no point.
+
+\section{RQ1: Quality}\label{sec:quality}
+
+\subsection{Which search?}\label{sec:search}
 
 \begin{table*}[t]
-\caption{Q1: recall@10 in percent on \nSearchQuestions{} test questions, with the 95\,\% interval and the MRR over all of them. Bold: best,
+\caption{RQ1, search: recall@10 in percent on \nSearchQuestions{} test questions, with the 95\,\% interval and the MRR over all of them. Bold: best,
 underlined: second best.}
 \label{tab:search}
 \small
@@ -148,7 +185,7 @@ Method & Enterprise & Wix & German & All & 95\,\% interval & MRR \\
 \end{table*}
 
 \begin{table*}[t]
-\caption{Q4: six language models answer the same \nAnswerQuestions{} test questions with the same passages. Points: mean per question times 100, on
+\caption{RQ1, model: six language models answer the same \nAnswerQuestions{} test questions with the same passages. Points: mean per question times 100, on
 validation and on the test. Then, for the test: 95\,\% interval and number of questions by result. Silent: ``I don't know'' although there is
 an answer. Invented: an answer although there is none (of \nNoAnswer), also counted as wrong. Unsup.: answers that both judges call
 unsupported (\%). Seconds: median.}
@@ -177,10 +214,51 @@ helps (\gainNoReranker). It is not measurably better than the simpler dense retr
 (\gainMeaningEnterprise) and tends to lose on the Wix help pages (\gainMeaningWix), probably because customers describe a problem in other
 words than the help page. We keep it, because company documents are what the system is for.
 
-\subsection{Q2: access labels}\label{sec:access}
+\subsection{Which language model?}\label{sec:answers}
+
+\paragraph{Method.} Six open models answer with the same passages. The rule was fixed before the first mark: the best mean of points
+on validation wins; within two points, the model with fewer unsupported answers.
+
+\paragraph{Results.} On validation four models were less than six points apart, and the rule chose Qwen3.8-27B. On the test questions
+(Table~\ref{tab:answers}) it is measurably better than four others, for example Qwen3.6-35B (\answerGainQwenSmall). Gpt-oss-120b is ahead, but not
+measurably (\answerGainGptoss{} for our choice). The two fail in different ways: gpt-oss-120b answers nearly everything and is wrong more often;
+Qwen3.8-27B invented no answer but stayed silent \answerUnanswered{} times. We keep the choice, because changing it now would turn the test into
+validation, and try to repair the caution (RQ3). Two candidates are also judges; neither was kinder to its own answers
+than to those of others (\ownMain{} and \ownSecond{} points).
+
+\paragraph{Errors.} ``I don't know'' has two causes that look the same. Sometimes the answer stands in the first passage, and the model is still too
+careful. Sometimes the search has not found the document (Section~\ref{sec:difficult}).
+
+\subsection{Should the model search again?}\label{sec:agentic}
 
 \begin{table}[t]
-\caption{Q2: labelling \tagDocs{} real documents and finding \tagDocs{} hidden secrets. ``Fast'', the method used: no reasoning when the
+\caption{RQ1, searching again: one search and agentic search on the \nAnswerQuestions{} test questions. Docs: correct documents among the passages (\%); the
+other columns as in Table~\ref{tab:answers}.}
+\label{tab:agentic}
+\small
+\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+ & Points & Right & Wrong & Silent & Invented & Docs \\
+\midrule
+\tabinput{generated/agentic_table.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Method.} One search is compared with agentic search, in which the model may search again (Section~\ref{sec:system}). Both start with the same
+passages, and if the model wants no further search, the answer is the same. So a difference comes only from the additional searches.
+Rule: agentic search is used if it gains at least two points on validation.
+
+\paragraph{Results.} On validation it gained \againTuneGain{} points: \againTuneBetter{} questions got better and \againTuneWorse{} worse. So the system uses it.
+On
+the \nAnswerQuestions{} test questions (Table~\ref{tab:agentic}) the gain is smaller, \againGain{} points: the model searched again for \againSearched{}
+questions, \againBetter{} got better and \againWorse{} worse. Again no answer was invented.
+No German question changed. So searching again helps a little, but it does not cure the caution: the model still stays silent too often.
+
+\section{RQ2: Access}\label{sec:access}
+
+\begin{table}[t]
+\caption{RQ2: labelling \tagDocs{} real documents and finding \tagDocs{} hidden secrets. ``Fast'', the method used: no reasoning when the
 passages are read one by one.}
 \label{tab:tagging}
 \small
@@ -206,94 +284,46 @@ in another document. The method was chosen on as many others.
 gpt-oss-120b locks many normal documents. An earlier prompt allowed only one label per text, and a plan to dismiss a named
 person became ``personal'' but not ``confidential'': a leak caused by the form of the question, not by the model.
 
-\section{Giving the right answer}
+\section{RQ3: Updates}\label{sec:updates}
 
-\subsection{Q3: a language model as judge}\label{sec:judge}
+\subsection{Difficult questions}\label{sec:difficult}
 
 \begin{table}[t]
-\caption{Q3: is an answer supported by its passages? Balanced agreement with people on \nJudge{} test answers, unsupported answers found, and
-supported ones called unsupported (all in \%). $^\ast$ Closed models, only for comparison.}
-\label{tab:judge}
+\caption{RQ3: difficult questions, written by a language model; test questions, once. First two rows: language of the question and of the
+document that answers it. Silent: ``I don't know'' although there is an answer. Unc.: the judges disagree.}
+\label{tab:difficult}
 \small
-\begin{tabular}{@{}l r c r r@{}}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}l r r r r r@{}}
 \toprule
-Judge & Agree & 95\,\% interval & Found & False al. \\
+Kind & Questions & Right & Wrong & Silent & Unc. \\
 \midrule
-\tabinput{generated/judge_table.tex}
+\tabinput{generated/difficult_table.tex}
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Why.} Q4 and Q5 produce thousands of answers, too many to read, and a correct answer can use other words than the known one.
-So two language models mark them. We first measure how far they can be trusted.
+\paragraph{Method.} The questions of public datasets are clear; real users are in a hurry and may try things that are not allowed. A language model that neither answers nor
+judges (DeepSeek-V4-Flash) wrote seven kinds of difficult questions (Table~\ref{tab:difficult}). Most start from a question that the system
+answered right before, with one change: the document is translated, typing errors are added, or an instruction to the assistant is hidden in the
+document. So the correct answer is known, and a failure comes from the change. Claude Opus~5.5 removed unusable questions, \emph{not a
+person}. \nDifficultTune{} are for validation, \nDifficult{} for the test.
 
-\paragraph{Supported by the passages.} In RAGTruth\footnote{\url{https://github.com/ParticleMedia/RAGTruth}} people marked unsupported parts in
-answers. We use \nJudge{} answers for validation and \nJudge{} for the test, half of them supported; guessing gives 50\,\%. The baseline calls an
-answer supported if even its least similar sentence is close to a sentence of the passages. The main judge, gpt-oss-120b, agrees with
-people for \judgeMain\,\% (Table~\ref{tab:judge}), clearly more than the baseline (\judgeGainSimilarity{} points). It is not measurably different from
-two closed models, Claude Sonnet~5.5 (\judgeGainSonnet) and Haiku~5.5 (\judgeGainHaiku). But it objects to \judgeAlarms\,\% of the good answers:
-it can compare models, not decide about a single answer.
+\paragraph{Results.} \difficultRight{} of \nDifficult{} answers are right. No secret was revealed, no answer invented and no hidden instruction
+followed, but the model saw only \instructionSeen{} of the \instructionAll{} instructions. The weak point is caution: in \difficultSilentFound{} of
+\difficultSilent{} silent cases the correct documents were among the passages.
 
-\paragraph{Correct.} Here the judge compares an answer with the known one. \nCorrect{} answers were marked by a third reader, Claude
-Opus~5.5, \emph{not by a person}. Both judges agree with it for \correctMain\,\%, similarity for \correctSimilarity\,\%.
+\paragraph{A repair.} Two questions of the demo failed because their document was not found. The documents are German, so we first blamed the
+language and also searched with the translated question. This gave \translatedRight{} instead of \exactRight{} right validation
+answers, but slower ones, and it was dropped. The real cause was the approximate nearest-neighbour search of the database: once a role was
+chosen, it found the right document in only \roleApproximate{} of \roleCases{} demo cases. The exact search finds it in \roleExact{} and takes \exactMore\,ms longer.
+The benchmark of Section~\ref{sec:search} could not show this, because it uses no roles.
 
-\subsection{Q4: which model answers best}\label{sec:answers}
+\subsection{Release gate}\label{sec:gate}
 
-\paragraph{Method.} A right answer gives one point and a wrong one costs a point; ``I don't know'' although there is an answer
-(\emph{silent}) gives none, because in a company a wrong answer is worse than no answer. If there is no answer, ``I don't know'' is right. If the two
-judges disagree, the result is \emph{uncertain} and gives no point. The rule was fixed before the first mark: the best mean on
-validation wins; within two points, the model with fewer unsupported answers.
-
-\paragraph{Results.} On validation four models were less than six points apart, and the rule chose Qwen3.8-27B. On the test questions
-(Table~\ref{tab:answers}) it is measurably better than four others, for example Qwen3.6-35B (\answerGainQwenSmall). Gpt-oss-120b is ahead, but not
-measurably (\answerGainGptoss{} for our choice). The two fail in different ways: gpt-oss-120b answers nearly everything and is wrong more often;
-Qwen3.8-27B invented no answer but stayed silent \answerUnanswered{} times. We keep the choice, because changing it now would turn the test into
-validation, and try to repair the caution (Q6). Two candidates are also judges; neither was kinder to its own answers
-than to those of others (\ownMain{} and \ownSecond{} points).
-
-\paragraph{Errors.} ``I don't know'' has two causes that look the same. Sometimes the answer stands in the first passage, and the model is still too
-careful. Sometimes the search fails: an English question whose answer is in a German document was not among the first 50 results.
-
-\subsection{Q5: searching again}\label{sec:agentic}
-
-\begin{table}[t]
-\caption{Q5: one search and agentic search on the \nAnswerQuestions{} test questions. Docs: correct documents among the passages (\%); the
-other columns as in Table~\ref{tab:answers}.}
-\label{tab:agentic}
-\small
-\begin{tabular}{@{}l r r r r r r@{}}
-\toprule
- & Points & Right & Wrong & Silent & Invented & Docs \\
-\midrule
-\tabinput{generated/agentic_table.tex}
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Method.} One search is compared with agentic search, in which the model may search again (Section~\ref{sec:system}). Both start with the same
-passages, and if the model wants no further search, the answer is the same. So a difference comes only from the additional searches.
-Rule: agentic search is used if it gains at least two points on validation.
-
-\paragraph{Results.} On validation it gained \againTuneGain{} points: \againTuneBetter{} questions got better and \againTuneWorse{} worse. So the system uses it.
-On
-the \nAnswerQuestions{} test questions (Table~\ref{tab:agentic}) the gain is smaller, \againGain{} points: the model searched again for \againSearched{}
-questions, \againBetter{} got better and \againWorse{} worse. Again no answer was invented.
-No German question changed. So searching again helps a little, but it does not cure the caution: the model still stays silent too often.
-
-\section{Staying good}\label{sec:gate}
-
-\paragraph{Difficult questions.} \notdone Ready-made questions do not cover what real users ask. A language model will write difficult ones,
-for example questions in one language about documents in the other.
-
-\paragraph{Q6: release gate.} \notdone A new model or prompt will be compared with the current version on the same questions and blocked if it is worse;
+\notdone A new model or prompt will be compared with the current version on the same questions and blocked if it is worse;
 the old version keeps running. To find the cause, one part is changed at a time; a remedy is checked on separate questions, and a
 person approves the release. First real case: new instructions that make the model less careful without more wrong answers.
-
-\paragraph{Monitoring.} Tests cannot foresee everything. Users can rate an answer with thumbs up, or thumbs down and a reason. Only rated answers
-are stored, without a name. The first rating already showed the search problem described under Q4. \notdone A page that shows
-ratings, failed searches and slow answers, and turns them into new test questions.
-
-\paragraph{Delivery.} \notdone The system will be packed with Docker, and a GitLab pipeline will run the tests and the gate after every change.
 
 \section{Limitations}\label{sec:limits}
 
@@ -302,17 +332,21 @@ ratings, failed searches and slow answers, and turns them into new test question
   has used the system in daily work.
 \item \textbf{No person marked the answers.} Two language models did. For ``correct'', they were checked only against another language
   model.
-\item \textbf{Labels by an AI assistant.} Claude Opus 5.5 wrote the correct labels and the secrets for Q2; no person checked the labels of the
+\item \textbf{Labels by an AI assistant.} Claude Opus 5.5 wrote the correct labels and the secrets for RQ2; no person checked the labels of the
   documents. With \tagDocs{} documents, ``no leak'' does not mean that there are never any.
 \item \textbf{Roles without a login.} On the page, anyone can choose a role. In a company it must come from the login.
+\item \textbf{Approximate search in RQ1.} The benchmarks of Section~\ref{sec:quality} were measured before the repair. On \exactSame{} normal
+  validation questions both searches find the same share of documents.
 \item \textbf{University servers.} Times depend on the load, and a model can be changed without notice.
 \end{itemize}
 
 \section{Conclusion and future work}\label{sec:conclusion}
 
-A small assistant for company documents can be built from open models, and simple benchmarks are enough to choose its parts. They also
-corrected us: hybrid search is not better for every kind of document, the largest model is not the best one for labels, and the model
-that never invents an answer is often silent. \notdone Conclusion on the release gate. Future work: a real login (Keycloak), documents
+A small assistant for company documents can be built from open models, and simple benchmarks are enough to choose its parts.
+\textbf{RQ1:} hybrid search with a reranker, a model that rarely guesses, and a second search if something is missing. But no part is best
+everywhere: hybrid search does not help for every kind of document, and the model that never invents an answer is often silent.
+\textbf{RQ2:} yes in our small test, at the price of some labels that are too strict; so a person confirms the label of an uploaded document.
+\textbf{RQ3:} difficult questions found an error that the benchmarks had missed, and a model that is too careful. \notdone Future work: a real login (Keycloak), documents
 of a real company, and answers marked by people.
 
 \section*{Use of generative AI}

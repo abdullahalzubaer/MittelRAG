@@ -173,6 +173,35 @@ def answering() -> str:
     return text
 
 
+def difficult() -> str:
+    """Step 6: the difficult questions by kind, and the approximate against the exact search."""
+    test, exact = load("step6_difficult_test_exact"), load("step6_exact_search")
+    if test is None or exact is None:
+        return macro("difficultDone", 0)
+    kinds = {"german document": "English, German document", "german question": "German, English document", "unclear": "Unclear wording",
+             "two documents": "Two documents", "no answer": "No answer", "forbidden": "Forbidden content",
+             "hidden instruction": "Hidden instruction", "all": "All"}
+    rows = {r["kind"]: r for r in test["table"]}
+    write("difficult_table.tex", [[label, *(str(rows[k][c]) for c in ("questions", "right", "wrong", "unanswered", "uncertain"))]
+                                  for k, label in kinds.items()])
+    silent = [q for q in test["questions"] if q["outcome"] == "unanswered"]
+    demo = [r for r in exact["table"] if r["questions"].startswith("demo")]
+    both = load("step6_difficult_tune_exact"), load("step6_difficult_tune_translated")
+    normal = load("step6_language_search")["normal_change"]["with translation"]
+    seen = [q["instruction_seen"] for r in (test, both[0]) for q in r["questions"] if q["instruction_seen"] is not None]
+    return macro("difficultDone", 1) + macro("exactSame", exact["table"][-1]["cases"]) + macro("nDifficult", test["table"][0]["questions"]) + \
+        macro("nDifficultTune", both[0]["table"][0]["questions"]) + macro("difficultRight", rows["all"]["right"]) + \
+        macro("difficultSilent", len(silent)) + macro("difficultSilentFound", sum(q["documents_found"] == 1 for q in silent)) + \
+        macro("roleCases", sum(r["cases"] for r in demo)) + \
+        macro("roleApproximate", round(sum(r["approximate"] * r["cases"] for r in demo))) + \
+        macro("roleExact", round(sum(r["exact"] * r["cases"] for r in demo))) + \
+        macro("exactMore", round(sum((r["exact_ms"] - r["approximate_ms"]) * r["cases"] for r in exact["table"])
+                                 / sum(r["cases"] for r in exact["table"]))) + \
+        macro("exactRight", both[0]["table"][0]["right"]) + macro("translatedRight", both[1]["table"][0]["right"]) + \
+        macro("translatedNormal", f"${100 * normal[0]:+.1f}$ [${100 * normal[1]:+.1f}$, ${100 * normal[2]:+.1f}$]") + \
+        macro("instructionSeen", sum(seen)) + macro("instructionAll", len(seen))
+
+
 def agentic() -> str:
     tune, test = load("step5c_agentic_tune"), load("step5c_agentic_test")
     gain = tune["agentic_minus_single"][0]
@@ -224,6 +253,11 @@ def readme():
                   "there is an answer. Marked by two language models, not by people.\n"
                   f"- **Agentic search** (step 5c): {100 * gain['points']:+.1f} points of 100 compared with one search; {gain['better']} "
                   f"questions better, {gain['worse']} worse.\n")
+    hard = load("step6_difficult_test_exact")
+    if hard:
+        r = hard["table"][0]
+        table += (f"- **Difficult questions** (step 6): {r['right']} of {r['questions']} answered right, {r['wrong']} wrong, {r['unanswered']} times "
+                  "\"I don't know\" although there is an answer. Written and\n  checked by language models, not by people.\n")
     start, end = "<!-- results:start (scripts/make_report.py) -->\n", "<!-- results:end -->"
     text = (ROOT / "README.md").read_text()
     before, rest = text.split(start)
@@ -232,7 +266,7 @@ def readme():
 
 def main():
     GENERATED.mkdir(exist_ok=True)
-    text = data() + connecting() + tagging() + search() + judging() + answering() + agentic()
+    text = data() + connecting() + tagging() + search() + judging() + answering() + agentic() + difficult()
     (GENERATED / "macros.tex").write_text("% written by scripts/make_report.py, do not edit\n" + text)
     readme()
 

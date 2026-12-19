@@ -7,14 +7,14 @@ be released.
 
 ## Questions
 
-| # | Question | Measured by |
-|---|---|---|
-| Q1 | Which search finds the correct documents most often: BM25, dense retrieval, both (hybrid), or hybrid with a reranker? | recall@10, MRR@10, time |
-| Q2 | Can a language model label documents by who may read them, without leaks? | leaks and too strict labels on 50 documents, 50 hidden secrets found |
-| Q3 | Can the LLM judge be trusted? | agreement with marks of people (RAGTruth) and with 40 marks by Claude Opus 5.5 (not a person) |
-| Q4 | Which language model answers best, and can a smaller one replace a larger one without a loss in quality? | points (right +1, wrong −1, "I don't know" or uncertain 0), compared question by question |
-| Q5 | Does agentic search (the model may search again) beat a single search? | correct documents found, correct answers, time |
-| Q6 | Does the release gate catch a system that was broken on purpose? | broken versions blocked, good versions let through |
+| # | Question | Steps | Measured by |
+|---|---|---|---|
+| RQ1 Quality | How should an assistant search and answer so that its answers are correct? | 4a search, 5b language model, 5c agentic search | recall@10, MRR@10; points (right +1, wrong −1, "I don't know" or uncertain 0), compared question by question; time |
+| RQ2 Access | Can a language model label documents by who may read them, without leaks? | 3 labels | leaks and too strict labels on 50 documents, 50 hidden secrets found |
+| RQ3 Updates | Can automatic tests find weak points and stop a worse version before users see it? | 6 difficult questions, 7 release gate | weak points found and repaired; worse versions blocked, good versions let through |
+
+The LLM judge (5a) is not a question of its own but the measuring tool for RQ1 and RQ3. It is checked first: agreement with marks of
+people (RAGTruth) and with 40 marks by Claude Opus 5.5 (not a person).
 
 Every choice is made on the validation questions (`tune`) and reported on the test questions (`test`), with 95 % intervals.
 

@@ -4,7 +4,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from mittelrag import answer, llm, service
+from mittelrag import answer, index, llm, service
 
 client = TestClient(service.app)
 PASSAGE = {"path": "a.md", "position": 0, "title": "Kantine", "text": "Die Kantine ist von 11 bis 13 Uhr geöffnet.",
@@ -67,7 +67,7 @@ def test_page_and_results():
 def test_agentic_search_stops_and_keeps_the_role(monkeypatch):
     rounds = []
 
-    def find(idx, question, role, k=10, path=None):
+    def find(idx, question, role, k=10, path=None, translation=""):
         rounds.append((question, role))
         return [PASSAGE | {"text": f"text {len(rounds)}"}]
     monkeypatch.setattr(answer, "find", find)
@@ -81,7 +81,7 @@ def test_agentic_search_stops_and_keeps_the_role(monkeypatch):
 
 
 def test_agentic_search_has_a_limit(monkeypatch):
-    monkeypatch.setattr(answer, "find", lambda idx, question, role, k=10, path=None: [PASSAGE | {"text": question}])
+    monkeypatch.setattr(answer, "find", lambda idx, question, role, k=10, path=None, translation="": [PASSAGE | {"text": question}])
     count = iter(range(100))  # a model that is never satisfied
     monkeypatch.setattr(llm, "chat", lambda *args, **options: {"text": f'{{"searches": ["{next(count)}", "{next(count)}"]}}',
                                                               "finish": "stop", "output_tokens": 5})
@@ -115,3 +115,25 @@ def test_only_rated_answers_are_saved(fake, monkeypatch, tmp_path):
     row = json.loads(text)
     assert (row["question"], row["role"], row["reason"], row["sources"]) == ("When open?", "hr", "incomplete", ["a.md"])
     assert "Private?" not in text and unrated["id"] in service.RECENT
+
+
+def test_the_translated_question_is_searched_with_the_same_rights(monkeypatch):
+    searched = []
+    for way in ("keyword_search", "embedding_search"):
+        monkeypatch.setattr(index, way, lambda idx, text, k, role, path: searched.append((text, role, path)) or [])
+    reply(monkeypatch, '{"german": "Wann offen?", "english": "When open?"}')
+    result = answer.ask(None, "When open?", "hr", path="a.md", translate=True)
+    assert result["translation"] == "Wann offen?"
+    assert searched == [("When open?", "hr", "a.md")] * 2 + [("Wann offen?", "hr", "a.md")] * 2
+    reply(monkeypatch, "no JSON")
+    assert answer.translated("When open?") == ""  # then only the question is searched
+
+
+def test_the_database_searches_exactly():
+    class Client:
+        def query_points(self, *args, search_params, **options):
+            self.exact = search_params.exact
+            return type("Found", (), {"points": []})
+    idx = index.Index(Client(), "enterprise", index.SETTINGS["enterprise"])
+    index.nearest(idx, [0.0], 5, "hr")
+    assert idx.client.exact  # the approximate search skipped documents as soon as a role was chosen (step 6)

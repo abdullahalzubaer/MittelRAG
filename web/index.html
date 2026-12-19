@@ -357,7 +357,7 @@ $("form").addEventListener("submit", async event => {
   const roles = role === "all" ? ROLES : [role], turn = el("div", "turn"), asked = el("div", "asked");
   const answers = el("div", "answers" + (roles.length > 1 ? " four" : ""));
   asked.append(el("div", "", question));
-  if (about) asked.append(el("span", "label", `Only in: ${about.title}`));
+  if (about) asked.append(el("span", "label", `Only in: ${named(about)}`));
   turn.append(asked, answers);
   $("start").hidden = true;
   $("clear").hidden = false;
@@ -500,10 +500,12 @@ function action(text, className, run) {
   return button;
 }
 
+const named = doc => `${doc.name} ("${doc.title}")`;  // the file name, and the title found in the document
+
 function askOnly(doc) {
   only = doc;
   $("only").hidden = !doc;
-  if (doc) $("only").firstElementChild.textContent = `Questions are only about: ${doc.title}`;
+  if (doc) $("only").firstElementChild.textContent = `Questions are only about: ${named(doc)}`;
 }
 $("everything").addEventListener("click", () => askOnly(null));
 
@@ -558,7 +560,7 @@ function uploadCard(doc, editing = !doc.needs.length) {
     }), action("Change label", "second", () => redraw(doc, true)));
   }
   row.append(action("Remove", "second", async () => {
-    if (!window.confirm(`Remove "${doc.title}" from the knowledge base?`)) return;
+    if (!window.confirm(`Remove ${named(doc)} from the knowledge base?`)) return;
     try { await call("/documents/remove", {path: doc.path}); card.remove(); if (only?.path === doc.path) askOnly(null); }
     catch (error) { $("progress").textContent = error.message; }
   }));
@@ -594,7 +596,7 @@ async function upload(file) {
     }
     if (doc.unchanged && (doc.needs.length || doc.suggestion)) {  // the same file again
       await showUploads();
-      return say(`"${doc.title}" is already there, with the same content. Nothing was changed.`);
+      return say(`${named(doc)} is already there, with the same content. Nothing was changed.`);
     }
     if (only?.path === doc.path) askOnly(null);  // a new version has no label yet
     await showUploads();

@@ -23,6 +23,7 @@ URL = "http://localhost:6333"
 FILLER = {"english": set(STOPWORDS_EN), "german": set(STOPWORDS_GERMAN)}
 K1, B = 1.2, 0.75  # BM25's usual values: how much repeated words and the passage length count
 POINTS_PER_REQUEST = 256
+EXACT = True  # see nearest(); only a benchmark switches it off
 # Exactly the text from the model card of Qwen3-Embedding: with our own wording, the search found far fewer documents
 # (docs/step2_connector.md, D8). Only the question gets it, not the passages.
 QUERY = "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:{}"
@@ -213,9 +214,19 @@ def keyword_search(index: Index, question: str, k: int = 10, role: str | None = 
                                                 query_filter=readable(role, path)).points)
 
 
+def nearest(index: Index, vector: list[float], k: int, role: str | None = None, path: str | None = None,
+            exact: bool | None = None) -> list[dict]:
+    """The k passages whose embeddings are closest to a vector.
+
+    The exact search (EXACT) compares the vector with every readable passage. The usual approximate search skips most of them and is made for
+    millions of passages. Here it saved 7 to 8 ms but did not find the German price list among the English documents, although it is
+    the best match (docs/step6_difficult.md).
+    """
+    return passages(index.client.query_points(index.name, vector, using="meaning", limit=k, query_filter=readable(role, path),
+                                              search_params=m.SearchParams(exact=EXACT if exact is None else exact)).points)
+
+
 def embedding_search(index: Index, question: str, k: int = 10, role: str | None = None,
                      path: str | None = None) -> list[dict]:
     """Dense retrieval: the k passages whose embeddings are closest to the question."""
-    query = llm.embed(index.settings.embedding_model, [QUERY.format(question)])[0]
-    return passages(index.client.query_points(index.name, query, using="meaning", limit=k,
-                                                query_filter=readable(role, path)).points)
+    return nearest(index, llm.embed(index.settings.embedding_model, [QUERY.format(question)])[0], k, role, path)

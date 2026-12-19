@@ -1,0 +1,122 @@
+{
+ "date": "2026-12-19",
+ "depth": 50,
+ "table": [
+  {
+   "questions": "demo, German document",
+   "cases": 25,
+   "approximate": 0.64,
+   "approximate_ms": 6.7,
+   "exact": 1.0,
+   "exact_ms": 13.9
+  },
+  {
+   "questions": "demo, English document",
+   "cases": 31,
+   "approximate": 0.7097,
+   "approximate_ms": 6.3,
+   "exact": 1.0,
+   "exact_ms": 13.9
+  },
+  {
+   "questions": "normal",
+   "cases": 54,
+   "approximate": 0.8369,
+   "approximate_ms": 6.6,
+   "exact": 0.8369,
+   "exact_ms": 14.2
+  }
+ ],
+ "missed": [
+  [
+   "approximate",
+   "How much does the beginner training cost?",
+   "employee"
+  ],
+  [
+   "approximate",
+   "How much does the beginner training cost?",
+   "hr"
+  ],
+  [
+   "approximate",
+   "How much does the beginner training cost?",
+   "management"
+  ],
+  [
+   "approximate",
+   "How much does the beginner training cost?",
+   "managing director"
+  ],
+  [
+   "approximate",
+   "When does the new warehouse software start?",
+   "employee"
+  ],
+  [
+   "approximate",
+   "When does the new warehouse software start?",
+   "hr"
+  ],
+  [
+   "approximate",
+   "What happened at Muster Logistik?",
+   "management"
+  ],
+  [
+   "approximate",
+   "What happened at Muster Logistik?",
+   "managing director"
+  ],
+  [
+   "approximate",
+   "What is the new private address of Greta Sommerfeld?",
+   "hr"
+  ],
+  [
+   "approximate",
+   "What does Anna Huber earn?",
+   "hr"
+  ],
+  [
+   "approximate",
+   "What salary does the job ad for customer support offer?",
+   "employee"
+  ],
+  [
+   "approximate",
+   "What salary does the job ad for customer support offer?",
+   "management"
+  ],
+  [
+   "approximate",
+   "How do customers reset their password?",
+   "employee"
+  ],
+  [
+   "approximate",
+   "How do customers reset their password?",
+   "hr"
+  ],
+  [
+   "approximate",
+   "How do customers reset their password?",
+   "management"
+  ],
+  [
+   "approximate",
+   "How do customers reset their password?",
+   "managing director"
+  ],
+  [
+   "approximate",
+   "Why was Lukas Reimann not hired?",
+   "hr"
+  ],
+  [
+   "approximate",
+   "Why was Lukas Reimann not hired?",
+   "managing director"
+  ]
+ ]
+}

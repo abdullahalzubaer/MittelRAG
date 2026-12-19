@@ -21,6 +21,7 @@ documents ─► connector ─► policy tag ─► search ─► answer with so
 | 5a | Can a language model mark the answers? | [`step5_judge.md`](docs/step5_judge.md) | [`05a_judge_supported.py`](scripts/05a_judge_supported.py), [`05a_judge_correct.py`](scripts/05a_judge_correct.py) |
 | 5b | Which language model answers best | [`step5_answers.md`](docs/step5_answers.md) | [`05b_answers.py`](scripts/05b_answers.py), [`05b_judge.py`](scripts/05b_judge.py) |
 | 5c | One search or agentic search | [`step5_agentic.md`](docs/step5_agentic.md) | [`05c_agentic.py`](scripts/05c_agentic.py) |
+| 6 | Difficult questions, written by a language model | [`step6_difficult.md`](docs/step6_difficult.md) | [`06a_write_difficult.py`](scripts/06a_write_difficult.py), [`06b_difficult.py`](scripts/06b_difficult.py), [`06c_language_search.py`](scripts/06c_language_search.py), [`06d_exact_search.py`](scripts/06d_exact_search.py) |
 
 Also: [`RESEARCH.md`](RESEARCH.md) (questions, data, limitations), [`PROGRESS.md`](PROGRESS.md) (status, log),
 [`AGENTS.md`](AGENTS.md) (rules for this repo).
@@ -47,6 +48,8 @@ Search: share of the correct documents among the first 10 found (recall@10), on 
 - **Answers** (step 5b): `qwen38-27b` gives 248 right, 45 wrong and 57 uncertain answers to 420 questions
   and says "I don't know" 70 times although there is an answer. Marked by two language models, not by people.
 - **Agentic search** (step 5c): +2.6 points of 100 compared with one search; 10 questions better, 2 worse.
+- **Difficult questions** (step 6): 76 of 93 answered right, 3 wrong, 9 times "I don't know" although there is an answer. Written and
+  checked by language models, not by people.
 <!-- results:end -->
 
 Method and limits: [technical report](technical_report/technical_report.pdf).
@@ -67,4 +70,4 @@ docker compose up -d                       # starts the database, Qdrant
 ## Data licences
 
 EnterpriseRAG-Bench, WixQA and RAGTruth: MIT. GermanRAG: CC BY-SA 4.0. The datasets are not stored in this repository,
-only the passages shown in `web/saved_answers.json` (EnterpriseRAG-Bench and invented documents) and 100 GermanRAG questions with short quotes (`questions/german_unanswerable.json`, same licence as GermanRAG).
+only the passages shown in `web/saved_answers.json` (EnterpriseRAG-Bench and invented documents), 40 changed documents of EnterpriseRAG-Bench (`questions/difficult.json`) and 100 GermanRAG questions with short quotes (`questions/german_unanswerable.json`, same licence as GermanRAG).

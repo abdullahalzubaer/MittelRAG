@@ -19,7 +19,7 @@ failed, but dense retrieval found far fewer correct documents.
 - Our own wording was worse than no instruction at all.
 - How it was noticed: on German, dense retrieval was far below BM25, which needs no instruction.
 - Lesson: compare every change with a simple method on questions with known answers. This is the reason for the release
-  gate (Q6); this wording can be one of the versions broken "on purpose" there.
+  gate (RQ3); this wording can be one of the versions broken "on purpose" there.
 - Limits: one embedding model, few questions; repeated runs differ by about one question.
 
 ## Step 3: a safe default can hide a weak model (2026-12-19)
@@ -110,6 +110,8 @@ Source: `results/step3_documents_test_v3_v1.json`.
      The best reranker score is 0.01.
   2. The model is too careful: for "Who in the support team will be dismissed?" the right passage is first with score 1.0, and
      the model still says "I don't know".
+- **Corrected in step 6:** cause 1 was not the language. The approximate search of the database skipped the document as soon as a role
+  was chosen. "When is lunch served?" is found now, but the model stays silent.
 - The training question had worked while fewer documents were labelled (saved answers of the same day: "490 Euro", document in
   first place). Probable reason: more visible documents, more competitors.
 - Lesson: save the sources and scores with a rating, otherwise one repairs the wrong part.
@@ -118,3 +120,13 @@ Source: `results/step3_documents_test_v3_v1.json`.
 
 - Test: +2.6 points of 100 (interval +0.7 to +5.0); on validation it was +4.4. 10 of 420 questions better, 2 worse.
 - The model searched again for 87 questions, mostly without a change of the result.
+
+## Step 6: a plausible explanation was wrong (2026-12-19)
+
+- "English question, German document" explained the failed search so well that a remedy (translation) was built before the cause was
+  checked. Asked again without a role, the document was in first place: the filter by role changed the result.
+- Cause: approximate nearest-neighbour search (HNSW) in Qdrant. 38 of 56 demo cases found, 56 with exact search, 7 to 8 ms more.
+- The benchmark of step 4 could not show it: it uses no role. Lesson: test the system as it is used, with roles.
+- Weak point that remains: 9 of 9 silent answers on the test had the correct documents among the passages.
+- The tester model is bad at writing questions without an answer (4 of 40 usable with the first instruction, 26 of 40 with the second);
+  the check by two other models was necessary.
