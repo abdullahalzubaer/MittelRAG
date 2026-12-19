@@ -142,25 +142,58 @@ def add(index: Index, docs: list[tuple[dict, list[list[float]]]], now: str):
         index.client.upsert(index.name, points[i:i + POINTS_PER_REQUEST], wait=True)
 
 
+def set_note(index: Index, path: str, note: dict):
+    """Store a note with a document. A changed document loses it with its old passages."""
+    index.client.set_payload(index.name, note, wait=True, points=m.Filter(must=[of_document(path)]))
+
+
 def set_needs(index: Index, path: str, needed: list[str]):
-    """Store which rights a reader needs. A changed document loses this note with its old passages, so it is hidden
-    from every role until it is labelled again."""
-    index.client.set_payload(index.name, {"needs": needed}, wait=True, points=m.Filter(
-        must=[m.FieldCondition(key="path", match=m.MatchValue(value=path))]))
+    """Store which rights a reader needs. Without this note a document is hidden from every role."""
+    set_note(index, path, {"needs": needed})
+
+
+def of_document(path: str) -> m.FieldCondition:
+    return m.FieldCondition(key="path", match=m.MatchValue(value=path))
+
+
+def describe(index: Index, path: str) -> dict | None:
+    """Title, number of passages, label and suggested label of one document, or None if it is not in the index."""
+    points, _ = index.client.scroll(index.name, m.Filter(must=[of_document(path)]), limit=1000,
+                                    with_payload=["title", "file_name", "sha256", "needs", "suggestion"])
+    if not points:
+        return None
+    note = points[0].payload
+    return {"path": path, "name": note.get("file_name") or path.split("/")[-1], "title": note["title"], "sha256": note["sha256"], "passages": len(points),
+            "needs": note.get("needs", []),
+            "suggestion": note.get("suggestion")}
+
+
+def without_label(index: Index) -> list[str]:
+    """Paths of the documents that nobody can find yet, because they have no label."""
+    paths, offset = set(), None
+    while True:
+        points, offset = index.client.scroll(
+            index.name, m.Filter(must=[m.IsEmptyCondition(is_empty=m.PayloadField(key="needs"))]),
+            limit=5000, offset=offset, with_payload=["path"])
+        paths |= {p.payload["path"] for p in points}
+        if offset is None:
+            return sorted(paths)
 
 
 # --- search ----------------------------------------------------------------------------------------------------------
 
-def readable(role: str | None) -> m.Filter | None:
-    """The filter for a role: the document is labelled and needs no right that the role does not have.
+def readable(role: str | None, path: str | None = None) -> m.Filter | None:
+    """The filter for a role: the document is labelled and needs no right that the role does not have. With a path, only
+    this document is searched, with the same rights.
 
     The database applies it during the search, so a forbidden passage never leaves it. None = no role, everything is
     searched: only for the evaluation, never for a user.
     """
+    only = [of_document(path)] if path else []
     if role is None:
-        return None
+        return m.Filter(must=only) if only else None
     allowed = policy.ROLES[role]
-    return m.Filter(must=[m.FieldCondition(key="needs", match=m.MatchAny(any=sorted(allowed)))],
+    return m.Filter(must=[*only, m.FieldCondition(key="needs", match=m.MatchAny(any=sorted(allowed)))],
                     must_not=[m.FieldCondition(key="needs", match=m.MatchAny(any=sorted(set(policy.LABELS) - allowed)))])
 
 
@@ -169,18 +202,20 @@ def passages(points) -> list[dict]:
              "text": p.payload["text"], "needs": p.payload.get("needs", []), "score": round(p.score, 4)} for p in points]
 
 
-def keyword_search(index: Index, question: str, k: int = 10, role: str | None = None) -> list[dict]:
+def keyword_search(index: Index, question: str, k: int = 10, role: str | None = None,
+                   path: str | None = None) -> list[dict]:
     """The k best passages by shared words (BM25). Every word of the question has weight 1."""
     numbers = sorted({word_number(w) for w in stems(question, index.settings.language)})
     if not numbers:
         return []
     query = m.SparseVector(indices=numbers, values=[1.0] * len(numbers))
     return passages(index.client.query_points(index.name, query, using="words", limit=k,
-                                                query_filter=readable(role)).points)
+                                                query_filter=readable(role, path)).points)
 
 
-def embedding_search(index: Index, question: str, k: int = 10, role: str | None = None) -> list[dict]:
+def embedding_search(index: Index, question: str, k: int = 10, role: str | None = None,
+                     path: str | None = None) -> list[dict]:
     """Dense retrieval: the k passages whose embeddings are closest to the question."""
     query = llm.embed(index.settings.embedding_model, [QUERY.format(question)])[0]
     return passages(index.client.query_points(index.name, query, using="meaning", limit=k,
-                                                query_filter=readable(role)).points)
+                                                query_filter=readable(role, path)).points)

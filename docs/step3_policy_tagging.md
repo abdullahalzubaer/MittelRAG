@@ -33,6 +33,22 @@ stored in Qdrant; the search itself leaves out what the role may not read   [D7]
 
 What exactly belongs to each label: [`step3_labels.md`](step3_labels.md), written before anything was labelled.
 
+## Documents added in the browser
+
+On the page "Add a document", the model only **suggests** a label, with its reasons. A person confirms or changes it, and only
+then can the document be found (`src/mittelrag/uploads.py`). Files in the shared folder are still labelled without a person,
+because nobody can confirm thousands of them. The suggestion is stored next to the decision, so one can count later how often
+a person changed it.
+
+"Ask about this document" searches only this file, with the same access rights. Files: `.md`, `.txt` and `.pdf` with text, at most
+100 passages. Two invented files to try: [`examples/`](../examples).
+
+- **Same file again:** nothing changes, the label stays.
+- **Another document with the same name:** the page asks first. The new version is hidden until its label is confirmed, because
+  its content can be more secret.
+- **Names:** the page shows the name that the person gave. On the disk, the file has a simple name with a short code, so a name
+  like `../../other/file.md` cannot overwrite anything else.
+
 ## The checks
 
 **Two kinds of mistakes.** A *leak*: somebody can read what they should not. *Too strict*: somebody cannot find what
@@ -101,6 +117,13 @@ documents need it afterwards. A small classification model for the clear cases c
 
 **W5. The model can be deceived.** The prompts say that a document is only data, but a text written on purpose to
 get a harmless label was not tested.
+
+**W6. Added documents are visible to everyone on the page "Add a document"**, also before they have a label, because the demo
+has no login. In a company, only the person who added one would see it there.
+
+**W7. The model's reasons are kept after a document is removed.** Its answers are stored on this computer
+(`runs/03_policy_tagging/answers.jsonl`, not in the repository), so that a stopped run can continue and the same text is not read
+twice. They hold no document text, but a reason can mention a detail of it. In a company, removing a document must delete them too.
 
 ## Short version
 

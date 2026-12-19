@@ -6,8 +6,9 @@
     .venv/bin/python scripts/02_connector.py german --force  # also if more than half of the files are gone
 
 The folder data/share/<dataset>/ stands in for a company's shared drive. The first run fills it with the documents of
-step 1, one file each. After that, change files there and run again: only the differences are processed.
-Exit code 1 if a file could not be read.
+step 1, one file each. After that, change files there and run again: only the differences are processed. New and changed
+enterprise files are also labelled, because only labelled documents can be found in the app.
+Exit code 1 if a file could not be read or labelled.
 """
 
 import argparse
@@ -17,9 +18,11 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 
 from mittelrag import ROOT
-from mittelrag.connector import sync
+from mittelrag.connector import label, sync
 from mittelrag.data import DATA, read_jsonl
 from mittelrag.index import SETTINGS, open_index
+
+LABELLED = {"enterprise"}  # the only dataset with roles
 
 
 def fill_share(name: str):
@@ -46,12 +49,22 @@ def main():
     failed = False
     for name in args.datasets or SETTINGS:
         fill_share(name)
-        report = sync(DATA / "share" / name, open_index(name), args.force)
+        idx = open_index(name)
+        report = sync(DATA / "share" / name, idx, args.force)
         counts = {k: len(v) if isinstance(v, list) else v for k, v in report.items()}
         print(name, counts, flush=True)
         for path in report["failed"]:
             print("  could not be read:", path)
         failed |= bool(report["failed"])
+        if name in LABELLED:
+            labels = label(DATA / "share" / name, idx)
+            for path, needs in labels["labelled"].items():
+                print(f"  label {' + '.join(needs)}: {path}")
+            for path in labels["failed"]:
+                print("  could not be labelled, stays hidden:", path)
+            if labels["left"]:
+                print(f"  {len(labels['left'])} documents have no label and are hidden: run scripts/03_policy_tagging.py")
+            failed |= bool(labels["failed"])
         if counts["new"] or counts["changed"] or counts["deleted"]:
             now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
             folder = ROOT / "runs" / "02_connector" / f"{now}_{name}"

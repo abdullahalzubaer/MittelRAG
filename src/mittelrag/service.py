@@ -2,8 +2,15 @@
 
     .venv/bin/uvicorn mittelrag.service:app          # then open http://localhost:8000
 
-    POST /ask        {"question": ..., "role": ...}   answer, sources, additional searches, seconds; "agentic": false for one search
+    POST /ask        {"question": ..., "role": ...}   answer, sources, additional searches, seconds; "agentic": false for one
+                     search, "document": path to ask only about this document
     POST /feedback   {"id": ..., "good": ...}         rates an answer; only rated answers are written to a file
+    GET  /documents            the documents added in the browser
+    POST /documents            {"name": ..., "content": base64}   adds one, hidden until a person confirms its label;
+                               409 if another document has this name, then "replace": true replaces it
+    POST /documents/suggest    {"path": ...}                      the model suggests a label, with its reasons
+    POST /documents/label      {"path": ..., "label": ...}        a person decides; now it can be found
+    POST /documents/remove     {"path": ...}
     POST /translate  {"texts": [...]}                 English translation of German texts
     GET  /examples, /results, /health
 
@@ -13,6 +20,7 @@ The role is chosen on the page only because this is a demo. In a company it come
 import json
 import re
 from collections import OrderedDict
+from contextlib import contextmanager
 from datetime import datetime
 from functools import lru_cache
 from threading import Lock
@@ -22,12 +30,15 @@ from uuid import uuid4
 import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import Base64Bytes, BaseModel, Field
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
-from mittelrag import ROOT, answer, index, llm, policy, search
+from mittelrag import ROOT, answer, index, llm, policy, search, uploads
+from mittelrag.data import DATA
 
 COLLECTION = "enterprise"
+FOLDER = DATA / "share" / COLLECTION
+MAX_FILE = 5_000_000  # bytes
 SAVED = ROOT / "web" / "saved_answers.json"  # written by scripts/04b_save_answers.py, shown if the models are down
 UNAVAILABLE = (httpx.HTTPError, ResponseHandlingException, UnexpectedResponse, KeyError, RuntimeError)
 FEEDBACK = ROOT / "runs" / "09_monitoring" / "feedback.jsonl"  # stays on this computer (git-ignored)
@@ -41,12 +52,27 @@ class Question(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
     role: Literal["employee", "hr", "management", "managing director"]
     agentic: bool = True  # chosen in step 5c
+    document: str | None = Field(None, max_length=300)  # ask only about this document
 
 
 class Feedback(BaseModel):
     id: str
     good: bool
     reason: Literal["wrong", "incomplete", "should have known it", "other"] | None = None
+
+
+class NewDocument(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    content: Base64Bytes = Field(max_length=MAX_FILE)
+    replace: bool = False  # another document with the same name
+
+
+class Document(BaseModel):
+    path: str = Field(pattern=r"^uploads/[a-z0-9_]+\.(md|txt|pdf)$")  # never another file
+
+
+class Label(Document):
+    label: Literal["public", "internal", "confidential", "personal", "confidential + personal"]
 
 
 class Texts(BaseModel):
@@ -78,15 +104,15 @@ def page():
 def ask(q: Question) -> dict:
     """The answer for this role. Without the models or the database: the saved answer, if there is one."""
     try:
-        result = answer.ask(collection(), q.question, q.role, agentic=q.agentic)
+        result = answer.ask(collection(), q.question, q.role, agentic=q.agentic, path=q.document)
     except UNAVAILABLE as exc:
         stored = saved()
-        for old in stored["answers"]:
+        for old in stored["answers"] if not q.document else []:  # saved answers are about all documents
             if (old["question"].lower(), old["role"]) == (q.question.strip().lower(), q.role):
                 return rateable(old | {"saved": stored["date"]})
         raise HTTPException(503, f"No answer possible right now ({type(exc).__name__}).") from exc
     return rateable(result | {"passages": [p | {"german": is_german(p["text"])} for p in result["passages"]],
-                              "german": is_german(result["text"]), "saved": None})
+                              "german": is_german(result["text"]), "saved": None, "document": q.document})
 
 
 def rateable(result: dict) -> dict:
@@ -107,7 +133,7 @@ def feedback(f: Feedback) -> dict:
         if a is None:
             raise HTTPException(404, "This answer can no longer be rated. Please ask again.")
         row = {"time": datetime.now().isoformat(timespec="seconds"), "good": f.good, "reason": f.reason,
-               "question": a["question"], "role": a["role"], "answered": a["answered"], "answer": a["text"],
+               "question": a["question"], "document": a.get("document"), "role": a["role"], "answered": a["answered"], "answer": a["text"],
                "sources": [a["passages"][n - 1]["path"] for n in a["cited"]], "model": a["model"], "prompt": answer.PROMPT,
                "rounds": a.get("rounds", []), "from_saved_answers": bool(a["saved"])}
         FEEDBACK.parent.mkdir(parents=True, exist_ok=True)
@@ -130,6 +156,59 @@ def translate(t: Texts) -> list[str]:
         return [translated(text[:4000]) for text in t.texts]
     except UNAVAILABLE as exc:
         raise HTTPException(503, "No translation possible right now.") from exc
+
+
+@app.get("/documents")
+def documents() -> list[dict]:
+    """In a company, only the person who added a document would see it here before it has a label."""
+    with available("The database is not reachable."):
+        return uploads.all_uploads(FOLDER, collection())
+
+
+@app.post("/documents")
+def add_document(new: NewDocument) -> dict:
+    with available("The document could not be added: the embedding model or the database is not reachable."):
+        return uploads.add(FOLDER, collection(), new.name, new.content, new.replace)
+
+
+@app.post("/documents/suggest")
+def suggest_label(d: Document) -> dict:
+    known(d.path)
+    with available("The model could not suggest a label. Please choose one yourself."):
+        return uploads.suggest(FOLDER, collection(), d.path)
+
+
+@app.post("/documents/label")
+def label_document(d: Label) -> dict:
+    known(d.path)
+    with available("The label could not be stored."):
+        return uploads.confirm(collection(), d.path, d.label)
+
+
+@app.post("/documents/remove")
+def remove_document(d: Document) -> dict:
+    with available("The document could not be removed."):
+        uploads.remove(FOLDER, collection(), d.path)
+    return {"status": "removed"}
+
+
+def known(path: str):
+    with available("The database is not reachable."):
+        if index.describe(collection(), path) is None:
+            raise HTTPException(404, "This document does not exist any more.")
+
+
+@contextmanager
+def available(message: str):
+    """Errors of the models, the database or the file as a message for the user."""
+    try:
+        yield
+    except uploads.NameTaken as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except uploads.Refused as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except (*UNAVAILABLE, OSError) as exc:
+        raise HTTPException(503, message) from exc
 
 
 @app.get("/examples")

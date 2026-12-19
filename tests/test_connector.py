@@ -188,3 +188,30 @@ def test_changed_document_is_hidden_until_labelled_again(share):
     (folder / "safety.md").write_text("Safety\n\nThe helmet supplier gives us a secret discount.")
     connector.sync(folder, db)
     assert not index.keyword_search(db, "helmet", role="employee")
+
+
+def test_new_and_changed_files_get_a_label(share, monkeypatch):
+    folder, db = share
+    asked = []
+
+    def tag(docs, model, pool, think_first):
+        asked.append(len(docs))
+        broken = [any("helmet" in text for text in passages) for passages in docs]
+        return [{"first": [{"by": "error" if b else model}], "needs": ["internal"]} for b in broken]
+
+    monkeypatch.setattr(connector.policy, "tag_documents", tag)
+    connector.sync(folder, db)
+    assert not index.keyword_search(db, "hotel", role="employee")  # hidden until it has a label
+    report = connector.label(folder, db)
+    assert set(report["labelled"]) == {"hr/travel.md", "leave.txt"} and report["failed"] == ["safety.md"]
+    assert index.keyword_search(db, "hotel", role="employee")
+    assert not index.keyword_search(db, "helmet", role="employee")  # the model failed: still hidden, tried again
+
+    (folder / "hr" / "travel.md").write_text("# Travel\n\nA hotel night costs at most 140 euro.")
+    connector.sync(folder, db)
+    assert not index.keyword_search(db, "hotel", role="employee")
+    connector.label(folder, db)
+    assert index.keyword_search(db, "140", role="employee") and asked == [3, 2]
+
+    monkeypatch.setattr(connector, "MAX_LABELS", 0)
+    assert connector.label(folder, db)["left"] == ["safety.md"]

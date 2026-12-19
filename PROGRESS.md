@@ -117,6 +117,11 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 - **Agentic search chosen (5c)** — on validation +4.4 points of 100 (interval +1.1 to +8.3) compared with one search; 6 of 180
   questions better, none worse. Now the standard on the page, which shows the additional searches. Checked with all four
   roles: no passage that a role may not read.
+- **Add a document in the browser** — text, Markdown or PDF. The model suggests a label with its reasons, a person decides; until
+  then the document is hidden from everyone. Then one can ask only about this document. Reason: 4 of 25 labels in our
+  test were too strict, and a wrong label should not take effect unseen. Two invented files to try: `examples/`.
+- **Connector labels new files itself** — new and changed files in the shared folder get their label in the same run, without a
+  person. To do: one real run after the labelling of all documents has ended.
 - **Rating of answers (step 9)** — thumbs up, or thumbs down with a reason. Only rated answers are written to a file, with
   question, answer, role, sources and model, without a name; it stays on this computer. Not saved: questions that nobody
   rated. Reason: we need the text to make a test question of it, but must not record what people ask.

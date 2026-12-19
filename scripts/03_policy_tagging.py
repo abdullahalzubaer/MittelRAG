@@ -18,7 +18,7 @@ from datetime import date
 from pathlib import Path
 
 from mittelrag import ROOT, index, policy
-from mittelrag.connector import read, sync
+from mittelrag.connector import UPLOADS, read, sync
 from mittelrag.data import DATA, read_jsonl
 
 FOLDER = DATA / "share" / "enterprise"
@@ -47,7 +47,8 @@ def main():
     report = sync(FOLDER, idx)
     print({k: len(v) if isinstance(v, list) else v for k, v in report.items()}, flush=True)
 
-    others = sorted(set(index.documents(idx)) - set(demo))
+    # not the files added in the browser: a person decides about their label
+    others = sorted(path for path in set(index.documents(idx)) - set(demo) if not path.startswith(UPLOADS))
     random.Random("42-policy").shuffle(others)  # a larger sample contains the smaller one
     if sample >= len(others):  # all of them: those that answer a test question first, so that roles can be tried soon
         correct = {doc for q in read_jsonl(DATA / "enterprise" / "questions.jsonl") for doc in q["gold_docs"]}

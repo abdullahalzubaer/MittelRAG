@@ -1,18 +1,24 @@
 """The connector: makes the index equal to a folder by handling only new, changed and deleted files."""
 
 import hashlib
+import io
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-from mittelrag import index, llm
+import pypdf
 
-FILE_TYPES = {".md", ".txt"}
+from mittelrag import index, llm, policy
+
+FILE_TYPES = {".md", ".txt", ".pdf"}
+UPLOADS = "uploads/"  # files added in the browser: a person confirms their label, so they are not labelled here
 BATCH = 128      # passages per embedding request
 PARALLEL = 2     # requests at the same time; the university endpoints allow only a few
 MAX_DELETED = 0.5
+LABEL_PARALLEL = 8
+MAX_LABELS = 100  # documents labelled in one update; more take hours and have their own script (step 3)
 
 
 class TooManyDeleted(Exception):
@@ -41,10 +47,24 @@ def split(text: str, size: int) -> list[str]:
     return passages
 
 
+def text_of(raw: bytes, file_type: str) -> str:
+    """The text of a file. A scanned PDF has none. ValueError if it cannot be read."""
+    if file_type != ".pdf":
+        return raw.decode("utf-8-sig").strip()
+    try:
+        pages = [page.extract_text() for page in pypdf.PdfReader(io.BytesIO(raw)).pages]
+    except Exception as exc:  # a broken PDF can fail in many ways
+        raise ValueError(f"PDF not readable ({type(exc).__name__})") from exc
+    return "\n\n".join(pages).replace("\0", "").strip()
+
+
 def read(folder: Path, path: str, size: int) -> dict:
     """A file as document: title (first line), passages and checksum."""
-    raw = (folder / path).read_bytes()
-    text = raw.decode("utf-8-sig").strip()
+    return document(path, (folder / path).read_bytes(), size)
+
+
+def document(path: str, raw: bytes, size: int) -> dict:
+    text = text_of(raw, Path(path).suffix.lower())
     title = text.split("\n")[0].lstrip("# ").strip()[:200]
     return {"path": path, "sha256": hashlib.sha256(raw).hexdigest(), "title": title, "passages": split(text, size)}
 
@@ -85,6 +105,18 @@ def batches(docs):
         yield group
 
 
+def embed(idx: index.Index, docs: list[dict]) -> list[tuple[dict, list[list[float]]]]:
+    """Documents with one embedding per passage."""
+    texts = [index.with_title(d["title"], p) for d in docs for p in d["passages"]]
+    vectors = iter([v for i in range(0, len(texts), BATCH)
+                    for v in llm.embed(idx.settings.embedding_model, texts[i:i + BATCH])])
+    return [(d, [next(vectors) for _ in d["passages"]]) for d in docs]
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
 def sync(folder: Path, idx: index.Index, force: bool = False) -> dict:
     """One update. Returns the paths per kind of change, and the number of passages and seconds.
 
@@ -105,7 +137,7 @@ def sync(folder: Path, idx: index.Index, force: bool = False) -> dict:
         for path in report["new"] + report["changed"]:
             try:
                 doc = read(folder, path, idx.settings.passage_chars)
-            except (OSError, UnicodeDecodeError):
+            except (OSError, ValueError):
                 report["failed"].append(path)  # stays as it was in the index; tried again in the next run
                 continue
             if doc["passages"]:
@@ -114,21 +146,43 @@ def sync(folder: Path, idx: index.Index, force: bool = False) -> dict:
                 index.remove(idx, [path])
                 report["skipped"].append(path)
 
-    def embed(group):
-        texts = [index.with_title(d["title"], p) for d in group for p in d["passages"]]
-        vectors = iter([v for i in range(0, len(texts), BATCH)
-                        for v in llm.embed(idx.settings.embedding_model, texts[i:i + BATCH])])
-        return [(d, [next(vectors) for _ in d["passages"]]) for d in group]
-
     report["embedded_passages"] = 0
     groups = list(batches(documents()))
     with ThreadPoolExecutor(PARALLEL) as pool:
         for i in range(0, len(groups), PARALLEL):
-            for group in pool.map(embed, groups[i:i + PARALLEL]):
-                index.add(idx, group, datetime.now(timezone.utc).isoformat(timespec="seconds"))
+            for group in pool.map(lambda docs: embed(idx, docs), groups[i:i + PARALLEL]):
+                index.add(idx, group, now())
                 report["embedded_passages"] += sum(len(vectors) for _, vectors in group)
     not_done = set(report["failed"] + report["skipped"])
     for kind in ("new", "changed"):
         report[kind] = [p for p in report[kind] if p not in not_done]
     report["seconds"] = round(time.monotonic() - start, 1)
     return report
+
+
+def label(folder: Path, idx: index.Index) -> dict:
+    """Label the documents that have no label yet: new ones, changed ones, and those that failed before.
+
+    If the language model fails, the document stays without a label and so hidden, and the next update tries again.
+    """
+    start = time.monotonic()
+    paths = [path for path in index.without_label(idx) if not path.startswith(UPLOADS)]
+    report = {"labelled": {}, "failed": [], "left": []}
+    if len(paths) > MAX_LABELS:
+        return report | {"left": paths, "seconds": 0.0}
+    docs = []
+    for path in paths:
+        try:
+            docs.append(read(folder, path, idx.settings.passage_chars))
+        except (OSError, ValueError):
+            report["failed"].append(path)
+    texts = [[index.with_title(doc["title"], text) for text in doc["passages"]] for doc in docs]
+    with ThreadPoolExecutor(LABEL_PARALLEL) as pool:
+        results = policy.tag_documents(texts, policy.MODEL, pool, think_first=False)
+    for doc, result in zip(docs, results, strict=True):
+        if "error" in result or any(row["by"] == "error" for row in result["first"]):
+            report["failed"].append(doc["path"])
+            continue
+        index.set_needs(idx, doc["path"], result["needs"])
+        report["labelled"][doc["path"]] = result["needs"]
+    return report | {"seconds": round(time.monotonic() - start, 1)}

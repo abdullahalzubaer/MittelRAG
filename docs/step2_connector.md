@@ -53,6 +53,13 @@ together with the file's path. On the next run, the connector compares the folde
 This is the function `compare` in `src/mittelrag/connector.py`. It is fast, because the slow part, the embeddings, is
 only needed for new and changed files. The connector only reads the folder; it never changes a file there.
 
+## Labels for new files
+
+Only labelled documents can be found in the app. So after each update, the connector labels the new and changed enterprise
+files itself, with the method of [step 3](step3_policy_tagging.md). If the language model fails, the file stays hidden, and
+the next run tries again. If more than 100 documents have no label, it labels none of them and says so: that takes hours and
+has its own script, `scripts/03_policy_tagging.py`.
+
 ## The check
 
 `scripts/02b_try_connector.py` adds, changes and deletes one invented travel policy among the 5,000 enterprise files, and
@@ -128,8 +135,8 @@ Share of the correct documents among the first 10, tuning questions, from `scrip
 
 ## Weaknesses
 
-**W1. Only text files (`.md`, `.txt`).** Real shared drives are full of PDF and Word files; they would first have to be
-converted to text. Other files are counted as skipped.
+**W1. Only `.md`, `.txt` and `.pdf`.** Word files and scanned PDFs (only pictures of text) are skipped. Tables in a PDF can lose
+their order.
 
 **W2. A replaced document is missing for a moment**, between removing the old and storing the new version. An error in
 this moment is repaired by the next run.

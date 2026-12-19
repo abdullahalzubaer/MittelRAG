@@ -14,7 +14,7 @@ PASSAGE = {"path": "a.md", "position": 0, "title": "Kantine", "text": "Die Kanti
 @pytest.fixture
 def fake(monkeypatch):
     monkeypatch.setattr(service, "collection", lambda: None)
-    monkeypatch.setattr(answer, "find", lambda idx, question, role: [PASSAGE])
+    monkeypatch.setattr(answer, "find", lambda idx, question, role, **only: [PASSAGE])
 
 
 def reply(monkeypatch, text):
@@ -67,7 +67,7 @@ def test_page_and_results():
 def test_agentic_search_stops_and_keeps_the_role(monkeypatch):
     rounds = []
 
-    def find(idx, question, role, k=10):
+    def find(idx, question, role, k=10, path=None):
         rounds.append((question, role))
         return [PASSAGE | {"text": f"text {len(rounds)}"}]
     monkeypatch.setattr(answer, "find", find)
@@ -81,7 +81,7 @@ def test_agentic_search_stops_and_keeps_the_role(monkeypatch):
 
 
 def test_agentic_search_has_a_limit(monkeypatch):
-    monkeypatch.setattr(answer, "find", lambda idx, question, role, k=10: [PASSAGE | {"text": question}])
+    monkeypatch.setattr(answer, "find", lambda idx, question, role, k=10, path=None: [PASSAGE | {"text": question}])
     count = iter(range(100))  # a model that is never satisfied
     monkeypatch.setattr(llm, "chat", lambda *args, **options: {"text": f'{{"searches": ["{next(count)}", "{next(count)}"]}}',
                                                               "finish": "stop", "output_tokens": 5})
@@ -91,7 +91,7 @@ def test_agentic_search_has_a_limit(monkeypatch):
 
 def test_the_page_can_choose_one_search(fake, monkeypatch):
     ways = []
-    monkeypatch.setattr(answer, "ask", lambda *args, agentic: ways.append(agentic) or {"text": "", "passages": []})
+    monkeypatch.setattr(answer, "ask", lambda *args, agentic, path: ways.append(agentic) or {"text": "", "passages": []})
     for choice in ({}, {"agentic": False}):
         client.post("/ask", json={"question": "When?", "role": "hr"} | choice)
     assert ways == [True, False]  # agentic is the standard

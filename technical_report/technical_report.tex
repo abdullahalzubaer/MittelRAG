@@ -97,7 +97,8 @@ most 800 characters, the best of four sizes on the validation questions, with th
 
 \paragraph{Access labels.} A language model reads every document and gives it one or two of four labels: \emph{public}, \emph{internal},
 \emph{confidential} and \emph{personal}. Four roles may read different labels: employees only public and internal documents, HR also
-personal ones, management also confidential ones, and the managing director all. A document without a label is hidden. The filter works
+personal ones, management also confidential ones, and the managing director all. A document without a label is hidden. If a user adds a document on the web page, the model only suggests the label
+with its reasons, and the user decides. The filter works
 inside the database (Qdrant), so the language model never sees a passage that the role may not read.
 
 \paragraph{Search and answer.} A question is searched with BM25 and with embeddings at once, and a reranker sorts the merged results.
@@ -105,7 +106,7 @@ The model gets the best ten passages and first decides whether something is miss
 two rounds, with the same role filter. Then it answers only from the passages and names them, or says ``I don't know''.
 
 \paragraph{Web page.} The page shows the answer with its sources and the additional searches, for one role or for all four side by
-side. Users can rate an answer. All models are open and run on servers of NHR@FAU and the University of Passau.
+side. Users can rate an answer, and add a document (text or PDF) and ask only about it. All models are open and run on servers of NHR@FAU and the University of Passau.
 
 \begin{table}[t]
 \caption{The data: \nDocs{} documents and \nQuestions{} questions with known answers. Choices are made on the validation questions; the test

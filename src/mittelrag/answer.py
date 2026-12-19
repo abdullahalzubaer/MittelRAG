@@ -20,10 +20,10 @@ ROUNDS = 2  # agentic: how often the model may ask for more searches
 NEW_PASSAGES = 5  # agentic: passages added per search
 
 
-def find(idx: index.Index, question: str, role: str | None, k: int = PASSAGES) -> list[dict]:
-    """The k best passages that the role may read."""
-    merged = search.merge(index.keyword_search(idx, question, DEPTH, role),
-                          index.embedding_search(idx, question, DEPTH, role))
+def find(idx: index.Index, question: str, role: str | None, k: int = PASSAGES, path: str | None = None) -> list[dict]:
+    """The k best passages that the role may read; with a path, only from this document."""
+    merged = search.merge(index.keyword_search(idx, question, DEPTH, role, path),
+                          index.embedding_search(idx, question, DEPTH, role, path))
     return search.rerank(question, merged, DEPTH)[:k]
 
 
@@ -84,12 +84,13 @@ def write(question: str, passages: list[dict], model: str = MODEL, prompt: str =
             "model": model, "finish": reply["finish"], "output_tokens": reply["output_tokens"]}
 
 
-def ask(idx: index.Index, question: str, role: str | None, model: str = MODEL, agentic: bool = False) -> dict:
-    """Question in, answer with its passages and the seconds of both parts out."""
+def ask(idx: index.Index, question: str, role: str | None, model: str = MODEL, agentic: bool = False,
+        path: str | None = None) -> dict:
+    """Question in, answer with its passages and the seconds of both parts out. With a path, only about this document."""
     start = time.monotonic()
-    passages, rounds = find(idx, question, role), []
-    if agentic:  # every further search has the same role filter
-        passages, rounds = find_again(question, passages, model, lambda text: find(idx, text, role, DEPTH))
+    passages, rounds = find(idx, question, role, path=path), []
+    if agentic and (passages or not path):  # a document that the role may not read stays empty: no need to search again
+        passages, rounds = find_again(question, passages, model, lambda text: find(idx, text, role, DEPTH, path))
     searched = time.monotonic()
     result = write(question, passages, model, max_tokens=4000, **llm.no_thinking(model))
     return result | {"question": question, "role": role, "passages": passages, "agentic": agentic,
