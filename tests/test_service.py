@@ -64,21 +64,54 @@ def test_page_and_results():
     assert {"tagging", "judge", "correct"} <= client.get("/results").json().keys()
 
 
-def test_agentic_search_stops(monkeypatch):
+def test_agentic_search_stops_and_keeps_the_role(monkeypatch):
     rounds = []
 
     def find(idx, question, role, k=10):
         rounds.append((question, role))
-        return [PASSAGE | {"position": len(rounds)}]
+        return [PASSAGE | {"text": f"text {len(rounds)}"}]
     monkeypatch.setattr(answer, "find", find)
     reply(monkeypatch, '{"searches": ["other words"]}')
-    passages, searches = answer.find_again(None, "question", "hr", "model")
-    assert searches == ["question", "other words"] and len(passages) == 2  # the same search is not repeated
+    result = answer.ask(None, "question", "hr", agentic=True)
+    assert result["rounds"] == [["other words"]] and not result["last_round"]  # the same search is not repeated
+    assert len(result["passages"]) == 2
     assert {role for _, role in rounds} == {"hr"}  # more searches never mean more rights
     reply(monkeypatch, "I would search again")
-    assert answer.find_again(None, "question", "hr", "model")[1] == ["question"]
+    assert answer.ask(None, "question", "hr", agentic=True)["rounds"] == []
+
+
+def test_agentic_search_has_a_limit(monkeypatch):
+    monkeypatch.setattr(answer, "find", lambda idx, question, role, k=10: [PASSAGE | {"text": question}])
+    count = iter(range(100))  # a model that is never satisfied
+    monkeypatch.setattr(llm, "chat", lambda *args, **options: {"text": f'{{"searches": ["{next(count)}", "{next(count)}"]}}',
+                                                              "finish": "stop", "output_tokens": 5})
+    result = answer.ask(None, "question", "hr", agentic=True)
+    assert result["rounds"] == [["0", "1"], ["2", "3"]] and result["last_round"]
+
+
+def test_the_page_can_choose_one_search(fake, monkeypatch):
+    ways = []
+    monkeypatch.setattr(answer, "ask", lambda *args, agentic: ways.append(agentic) or {"text": "", "passages": []})
+    for choice in ({}, {"agentic": False}):
+        client.post("/ask", json={"question": "When?", "role": "hr"} | choice)
+    assert ways == [True, False]  # agentic is the standard
 
 
 def test_sources_of_gpt_oss_are_recognised():
     text = answer.same_sources("Open until 13:45【2】, Fridays until 13:00【3†L1-L4】.")
     assert text == "Open until 13:45[2], Fridays until 13:00[3]." and answer.cited(text, 5) == [2, 3]
+
+
+def test_only_rated_answers_are_saved(fake, monkeypatch, tmp_path):
+    monkeypatch.setattr(service, "FEEDBACK", tmp_path / "feedback.jsonl")
+    reply(monkeypatch, "From 11 to 13 [1].")
+    rated, unrated = (client.post("/ask", json={"question": q, "role": "hr"}).json() for q in ("When open?", "Private?"))
+    assert not service.FEEDBACK.exists()  # asking alone writes nothing
+    vote = {"id": rated["id"], "good": False, "reason": "incomplete"}
+    assert client.post("/feedback", json=vote).status_code == 200
+    assert client.post("/feedback", json=vote).status_code == 404  # only once
+    assert client.post("/feedback", json=vote | {"reason": "a text of any kind"}).status_code == 422
+    text = service.FEEDBACK.read_text()
+    row = json.loads(text)
+    assert (row["question"], row["role"], row["reason"], row["sources"]) == ("When open?", "hr", "incomplete", ["a.md"])
+    assert "Private?" not in text and unrated["id"] in service.RECENT

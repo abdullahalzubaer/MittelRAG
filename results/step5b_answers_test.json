@@ -1,0 +1,229 @@
+{
+ "date": "2026-12-19",
+ "split": "test",
+ "questions": 420,
+ "answer_prompt": "answer_v1",
+ "judge_prompts": {
+  "correct": "judge_correct_v1",
+  "supported": "judge_supported_v2"
+ },
+ "judges": [
+  "gpt-oss-120b",
+  "Qwen3.6-35B, reasoning"
+ ],
+ "measure": "points per question: right +1, wrong -1, else 0",
+ "chosen": "qwen38-27b",
+ "table": [
+  {
+   "model": "gpt-oss-120b",
+   "points": 0.5286,
+   "low": 0.4571,
+   "high": 0.5976,
+   "right": 278,
+   "uncertain": 78,
+   "unanswered": 8,
+   "wrong": 56,
+   "no_answer_exists": 49,
+   "no_answer_noticed": 42,
+   "judged": 363,
+   "unsupported": 0.0441,
+   "median_seconds": 4.3,
+   "points_by_dataset": {
+    "enterprise": 0.4286,
+    "wix": 0.3571,
+    "german": 0.8
+   },
+   "judges_alone": {
+    "gpt-oss-120b": 0.3571,
+    "Qwen3.6-35B, reasoning": 0.7
+   },
+   "called_correct_by": {
+    "gpt-oss-120b": 0.6584,
+    "Qwen3.6-35B, reasoning": 0.8567
+   }
+  },
+  {
+   "model": "qwen38-27b",
+   "points": 0.4833,
+   "low": 0.4167,
+   "high": 0.5452,
+   "right": 248,
+   "uncertain": 57,
+   "unanswered": 70,
+   "wrong": 45,
+   "no_answer_exists": 49,
+   "no_answer_noticed": 49,
+   "judged": 301,
+   "unsupported": 0.0033,
+   "median_seconds": 1.4,
+   "points_by_dataset": {
+    "enterprise": 0.4214,
+    "wix": 0.2071,
+    "german": 0.8214
+   },
+   "judges_alone": {
+    "gpt-oss-120b": 0.3571,
+    "Qwen3.6-35B, reasoning": 0.6095
+   },
+   "called_correct_by": {
+    "gpt-oss-120b": 0.6678,
+    "Qwen3.6-35B, reasoning": 0.8439
+   }
+  },
+  {
+   "model": "Qwen/Qwen3.6-35B-A3B-FP8",
+   "points": 0.4119,
+   "low": 0.3452,
+   "high": 0.481,
+   "right": 234,
+   "uncertain": 66,
+   "unanswered": 59,
+   "wrong": 61,
+   "no_answer_exists": 49,
+   "no_answer_noticed": 46,
+   "judged": 312,
+   "unsupported": 0.0256,
+   "median_seconds": 1.0,
+   "points_by_dataset": {
+    "enterprise": 0.3143,
+    "wix": 0.1571,
+    "german": 0.7643
+   },
+   "judges_alone": {
+    "gpt-oss-120b": 0.2643,
+    "Qwen3.6-35B, reasoning": 0.5595
+   },
+   "called_correct_by": {
+    "gpt-oss-120b": 0.609,
+    "Qwen3.6-35B, reasoning": 0.8077
+   }
+  },
+  {
+   "model": "deepseek-ai/DeepSeek-V4-Flash-0731",
+   "points": 0.3881,
+   "low": 0.319,
+   "high": 0.4571,
+   "right": 219,
+   "uncertain": 57,
+   "unanswered": 88,
+   "wrong": 56,
+   "no_answer_exists": 49,
+   "no_answer_noticed": 49,
+   "judged": 283,
+   "unsupported": 0.0141,
+   "median_seconds": 1.2,
+   "points_by_dataset": {
+    "enterprise": 0.2929,
+    "wix": 0.15,
+    "german": 0.7214
+   },
+   "judges_alone": {
+    "gpt-oss-120b": 0.2524,
+    "Qwen3.6-35B, reasoning": 0.5238
+   },
+   "called_correct_by": {
+    "gpt-oss-120b": 0.6007,
+    "Qwen3.6-35B, reasoning": 0.8021
+   }
+  },
+  {
+   "model": "gemma4-31b-it",
+   "points": 0.3857,
+   "low": 0.3119,
+   "high": 0.4595,
+   "right": 235,
+   "uncertain": 92,
+   "unanswered": 20,
+   "wrong": 73,
+   "no_answer_exists": 49,
+   "no_answer_noticed": 38,
+   "judged": 351,
+   "unsupported": 0.0057,
+   "median_seconds": 1.5,
+   "points_by_dataset": {
+    "enterprise": 0.2429,
+    "wix": 0.1571,
+    "german": 0.7571
+   },
+   "judges_alone": {
+    "gpt-oss-120b": 0.181,
+    "Qwen3.6-35B, reasoning": 0.5905
+   },
+   "called_correct_by": {
+    "gpt-oss-120b": 0.5698,
+    "Qwen3.6-35B, reasoning": 0.8148
+   }
+  },
+  {
+   "model": "ibm-granite/granite-4.1-3b",
+   "points": 0.1262,
+   "low": 0.05,
+   "high": 0.2071,
+   "right": 171,
+   "uncertain": 62,
+   "unanswered": 69,
+   "wrong": 118,
+   "no_answer_exists": 49,
+   "no_answer_noticed": 28,
+   "judged": 302,
+   "unsupported": 0.1788,
+   "median_seconds": 0.5,
+   "points_by_dataset": {
+    "enterprise": 0.0429,
+    "wix": -0.0571,
+    "german": 0.3929
+   },
+   "judges_alone": {
+    "gpt-oss-120b": -0.0071,
+    "Qwen3.6-35B, reasoning": 0.2595
+   },
+   "called_correct_by": {
+    "gpt-oss-120b": 0.4834,
+    "Qwen3.6-35B, reasoning": 0.6689
+   }
+  }
+ ],
+ "chosen_minus_other": [
+  {
+   "than": "gpt-oss-120b",
+   "points": -0.0452,
+   "low": -0.1048,
+   "high": 0.0167
+  },
+  {
+   "than": "Qwen/Qwen3.6-35B-A3B-FP8",
+   "points": 0.0714,
+   "low": 0.0143,
+   "high": 0.1262
+  },
+  {
+   "than": "deepseek-ai/DeepSeek-V4-Flash-0731",
+   "points": 0.0952,
+   "low": 0.0429,
+   "high": 0.1476
+  },
+  {
+   "than": "gemma4-31b-it",
+   "points": 0.0976,
+   "low": 0.0357,
+   "high": 0.1595
+  },
+  {
+   "than": "ibm-granite/granite-4.1-3b",
+   "points": 0.3571,
+   "low": 0.281,
+   "high": 0.431
+  }
+ ],
+ "best_by_one_judge": {
+  "gpt-oss-120b": "gpt-oss-120b",
+  "Qwen3.6-35B, reasoning": "gpt-oss-120b"
+ },
+ "judge_unreadable": 0,
+ "judge_median_seconds": {
+  "gpt-oss-120b, correct": 3.4,
+  "gpt-oss-120b, supported": 5.2,
+  "Qwen3.6-35B, reasoning, correct": 9.0,
+  "Qwen3.6-35B, reasoning, supported": 13.2
+ }
+}

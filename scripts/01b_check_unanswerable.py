@@ -1,6 +1,6 @@
 """Step 1b: find German questions that really have no answer once their correct passage is removed.
 
-For each candidate question: take the 15 best passages by keywords and the 15 best by meaning (without the correct
+For each candidate question: take the 15 best passages by BM25 and the 15 best by dense retrieval (without the correct
 one) and ask two LLMs whether one of them answers it. 01_data.py uses only questions where both say no.
 
     .venv/bin/python scripts/01b_check_unanswerable.py      # writes questions/german_unanswerable.json

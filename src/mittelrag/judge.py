@@ -6,10 +6,14 @@ of two texts as vectors, with a threshold.
 
 import json
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 
 import numpy as np
 
-from mittelrag import ROOT, llm
+from mittelrag import ROOT, answer, llm
+from mittelrag.data import read_jsonl
 
 SUPPORTED_PROMPT, CORRECT_PROMPT = "judge_supported_v2", "judge_correct_v1"
 EMBEDDING = "Qwen/Qwen3-Embedding-4B"
@@ -26,6 +30,9 @@ JUDGES = {
 REFERENCE = {"Claude Sonnet 5.5": ("anthropic/claude-sonnet-5.5", {}),
              "Claude Haiku 5.5": ("anthropic/claude-haiku-5.5", {})}
 MAIN, SECOND = "gpt-oss-120b", "Qwen3.6-35B, reasoning"  # chosen on the validation answers of step 5a
+PAIR = (MAIN, SECOND)
+CHECKS = {"correct": CORRECT_PROMPT, "supported": SUPPORTED_PROMPT}  # what both judges say about each answer
+POINTS = {"right": 1, "uncertain": 0, "unanswered": 0, "wrong": -1}
 
 
 def mark(name: str, prompt: str, key: str, **texts) -> dict:
@@ -46,14 +53,58 @@ def mark(name: str, prompt: str, key: str, **texts) -> dict:
     return {"mark": None, "seconds": round(seconds, 2), "cost": cost, "finish": reply["finish"]}
 
 
-def supported(name: str, question: str, passages: str, answer: str) -> dict:
+def supported(name: str, question: str, passages: str, text: str) -> dict:
     """Does everything in the answer come from the passages?"""
-    return mark(name, SUPPORTED_PROMPT, "supported", question=question, passages=passages, answer=answer)
+    return mark(name, SUPPORTED_PROMPT, "supported", question=question, passages=passages, answer=text)
 
 
-def correct(name: str, question: str, known: str, answer: str) -> dict:
+def correct(name: str, question: str, known: str, text: str) -> dict:
     """Does the answer say the same as the known correct answer?"""
-    return mark(name, CORRECT_PROMPT, "correct", question=question, known=known, answer=answer)
+    return mark(name, CORRECT_PROMPT, "correct", question=question, known=known, answer=text)
+
+
+def mark_answers(file: Path, questions: dict[str, dict], answers: list[dict], parallel: int = 8) -> dict:
+    """{(judge, check, model, question id): reply}, both checks by both judges. Only answers to questions that have a known
+    answer need a judge. Every reply is saved at once in file, so a stopped run continues where it was."""
+    done = {(r["judge"], r["check"], r["model"], r["id"]): r for r in (read_jsonl(file) if file.exists() else [])
+            if r["prompt"] == CHECKS[r["check"]]}
+    todo = [a for a in answers if a["answered"] and questions[a["id"]]["answerable"]]
+
+    def one(name, check, a):
+        q, text = questions[a["id"]], answer.same_sources(a["text"])
+        if check == "correct":
+            return correct(name, q["question"], q["answer"], text)
+        return supported(name, q["question"], answer.numbered(q["passages"]), text)
+
+    start, pools = time.monotonic(), {name: ThreadPoolExecutor(parallel) for name in PAIR}  # requests per judge at once
+    jobs = {pools[name].submit(one, name, check, a): (name, check, a["model"], a["id"])
+            for name in PAIR for check in CHECKS for a in todo if (name, check, a["model"], a["id"]) not in done}
+    failed = []
+    with open(file, "a") as f:
+        for n, job in enumerate(as_completed(jobs), 1):
+            key = jobs[job]
+            if job.exception():  # run the script again: only the missing marks are asked for
+                failed.append((*key, repr(job.exception())[:150]))
+            else:
+                done[key] = dict(zip(("judge", "check", "model", "id"), key, strict=True)) | {
+                    "prompt": CHECKS[key[1]], **job.result()}
+                f.write(json.dumps(done[key], ensure_ascii=False) + "\n")
+                f.flush()
+            if n % 100 == 0:
+                left = {name: sum((name, c, a["model"], a["id"]) not in done for c in CHECKS for a in todo) for name in PAIR}
+                print(f"{n}/{len(jobs)}, {round(time.monotonic() - start)} s, still open: {left}", flush=True)
+    if failed:
+        raise SystemExit("\n".join([f"{len(failed)} failed, run again", *map(str, failed[:10])]))
+    return done
+
+
+def outcome(answerable: bool, answered: bool, marks: list[bool | None]) -> str:
+    """Right, wrong, uncertain or unanswered, from the "correct" marks of both judges."""
+    if not answered:
+        return "unanswered" if answerable else "right"
+    if not answerable:
+        return "wrong"
+    return {(True,): "right", (False,): "wrong"}.get(tuple(set(marks)), "uncertain")
 
 
 def sentences(text: str) -> list[str]:
@@ -68,7 +119,7 @@ def similarity(left: list[str], right: list[str]) -> np.ndarray:
     return vectors[:len(left)] @ vectors[len(left):].T
 
 
-def similarity_supported(passages: str, answer: str) -> dict[str, float]:
+def similarity_supported(passages: str, text: str) -> dict[str, float]:
     """Baseline, two ways: the whole answer against the whole passages, and the answer's least similar sentence."""
-    return {"similarity, whole": float(similarity([answer], [passages])[0, 0]),
-            "similarity, weakest sentence": float(similarity(sentences(answer), sentences(passages)).max(axis=1).min())}
+    return {"similarity, whole": float(similarity([text], [passages])[0, 0]),
+            "similarity, weakest sentence": float(similarity(sentences(text), sentences(passages)).max(axis=1).min())}

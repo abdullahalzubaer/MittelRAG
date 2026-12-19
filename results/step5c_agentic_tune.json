@@ -1,0 +1,81 @@
+{
+ "date": "2026-12-19",
+ "split": "tune",
+ "model": "qwen38-27b",
+ "questions": 180,
+ "prompts": [
+  "search_again_v1",
+  "answer_v1"
+ ],
+ "searched_again": 32,
+ "searches": 112,
+ "table": [
+  {
+   "way": "single",
+   "points": 0.45,
+   "low": 0.35,
+   "high": 0.5444,
+   "right": 99,
+   "uncertain": 20,
+   "unanswered": 43,
+   "wrong": 18,
+   "no_answer_exists": 21,
+   "invented": 0,
+   "unsupported": 0,
+   "documents_found": 0.8964,
+   "median_seconds": 2.5,
+   "p95_seconds": 28.6
+  },
+  {
+   "way": "agentic",
+   "points": 0.4944,
+   "low": 0.4,
+   "high": 0.5833,
+   "right": 103,
+   "uncertain": 23,
+   "unanswered": 40,
+   "wrong": 14,
+   "no_answer_exists": 21,
+   "invented": 0,
+   "unsupported": 0,
+   "documents_found": 0.9084,
+   "median_seconds": 5.8,
+   "p95_seconds": 29.2
+  }
+ ],
+ "agentic_minus_single": [
+  {
+   "dataset": "all",
+   "points": 0.0444,
+   "low": 0.0111,
+   "high": 0.0833,
+   "better": 6,
+   "worse": 0
+  },
+  {
+   "dataset": "enterprise",
+   "points": 0.1333,
+   "low": 0.0333,
+   "high": 0.25,
+   "better": 6,
+   "worse": 0
+  },
+  {
+   "dataset": "wix",
+   "points": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "better": 0,
+   "worse": 0
+  },
+  {
+   "dataset": "german",
+   "points": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "better": 0,
+   "worse": 0
+  }
+ ],
+ "chosen": "agentic"
+}

@@ -2,7 +2,7 @@
 
 # Step 2: connector
 
-**Goal:** the search index always matches a folder of documents, without rebuilding everything. Search by meaning and search by words are in one database, so they always know the same documents.
+**Goal:** the search index always matches a folder of documents, without rebuilding everything. Dense retrieval (embeddings) and BM25 (words) are in one database, so they always know the same documents.
 
 `[Dn]` = design decision, `[Wn]` = weakness; all below.
 
@@ -101,7 +101,7 @@ disappears from both searches together. Comparison on the tuning questions, time
 
 | Search | SQLite | Qdrant | Finds the same? |
 |---|---|---|---|
-| by meaning, enterprise (48,752 passages) | 665 ms | 5 ms | yes, the same first 10 |
+| dense, enterprise (48,752 passages) | 665 ms | 5 ms | yes, the same first 10 |
 | by keywords, enterprise | 67 ms | 2 ms | about 90 % of the first 10 (see D7) |
 
 Values for all datasets: `results/step2_sqlite_vs_qdrant.json`. Our SQLite search read all embeddings from disk for each
@@ -115,7 +115,7 @@ up the words that also occur in the question, and counts rare words more. Words 
 wix rises from 65 % to 74 %, enterprise falls from 86 % to 85 %, which is less than one question.
 
 **D8. The instruction for the embedding model, word for word from its documentation.** Qwen3-Embedding expects a short
-instruction in front of each question. Our first version said the same in our own words, and the search by meaning was
+instruction in front of each question. Our first version said the same in our own words, and dense retrieval was
 much worse. Nothing showed an error; we only noticed because German was far below the keyword search.
 
 | Instruction | enterprise | wix | german |
@@ -152,4 +152,4 @@ change a lot, it should be measured again.
 
 The connector looks at the folder, finds what is different from last time, and changes only that. If a document is
 deleted, the assistant can no longer find it. If the whole folder seems to be gone, it stops instead of deleting
-everything. Search by meaning and search by words are in one database, so they always know the same documents.
+everything. Dense retrieval (embeddings) and BM25 (words) are in one database, so they always know the same documents.

@@ -5,9 +5,9 @@ Findings to include, collected step by step.
 ## 1. A small change in wording broke the search without any error (step 2)
 
 The embedding model expects a short instruction in front of each question. We first wrote it in our own words. Nothing
-failed, but the search by meaning found far fewer correct documents.
+failed, but dense retrieval found far fewer correct documents.
 
-| Dataset | Documents | Passages | Questions | Keyword search | Own words | No instruction | From the documentation |
+| Dataset | Documents | Passages | Questions | BM25 | Own words | No instruction | From the documentation |
 |---|---|---|---|---|---|---|---|
 | enterprise | 5,000 | 48,752 | 54 | 84 % | 43 % | 74 % | 75 % |
 | wix | 6,221 | 23,631 | 60 | 70 % | 68 % | 79 % | 83 % |
@@ -17,9 +17,9 @@ failed, but the search by meaning found far fewer correct documents.
   questions. Tune questions with an answer only. Source: `results/step2_instruction.json`, from
   `scripts/02c_instruction.py`.
 - Our own wording was worse than no instruction at all.
-- How it was noticed: on German, the search by meaning was far below the keyword search, which needs no instruction.
+- How it was noticed: on German, dense retrieval was far below BM25, which needs no instruction.
 - Lesson: compare every change with a simple method on questions with known answers. This is the reason for the release
-  gate (Q4); this wording can be one of the versions broken "on purpose" there.
+  gate (Q6); this wording can be one of the versions broken "on purpose" there.
 - Limits: one embedding model, few questions; repeated runs differ by about one question.
 
 ## Step 3: a safe default can hide a weak model (2026-12-19)
@@ -68,7 +68,7 @@ Source: `results/step3_documents_test_v3_v1.json`.
 
 ## Step 4: the test questions corrected us (2026-12-19)
 
-- On the validation questions, the chosen search was 9.8 points better than the search by meaning alone; on the test
+- On the validation questions, the chosen search was 9.8 points better than dense retrieval alone; on the test
   questions only 1.7 (interval −0.5 to +3.9). Part of the first lead was luck. Lesson: this is why the test set is separate.
 - The better search depends on the documents: company documents +7.6, Wix help pages −3.1 (interval includes 0).
 - The text template from the reranker's model card made the results worse (validation: 91.8 % instead of 93.3 %, interval
@@ -96,6 +96,25 @@ Source: `results/step3_documents_test_v3_v1.json`.
 
 - Validation: `qwen38-27b` says "I don't know" for 43 of 159 questions that have an answer. For 37 of them the correct document
   was among the 10 passages (the document, not necessarily the right passage). So the search is probably not the main cause.
+- Three of them read one by one: each time the answer stands almost word for word in the first passage. Asked whether a passage is
+  missing, the same model says no; asked for the answer, it says "I don't know". So the instructions for the answer are the
+  first thing to change, not the search.
 - To do in step 7: new instructions (`answer_v2`) as a real candidate for the release gate. It must give more right answers
   without more wrong or invented ones.
 - Neither judge prefers its own model: less than 1 point of difference to how it treats the other models.
+
+## A rating by a user separates two problems that look the same (2026-12-19)
+
+- The first rating on the page: "I don't know" for "How much does the beginner training cost?". Two causes give the same reply:
+  1. The search fails: English question, German document, not among the first 50 of BM25 or dense retrieval (also "When is lunch served?").
+     The best reranker score is 0.01.
+  2. The model is too careful: for "Who in the support team will be dismissed?" the right passage is first with score 1.0, and
+     the model still says "I don't know".
+- The training question had worked while fewer documents were labelled (saved answers of the same day: "490 Euro", document in
+  first place). Probable reason: more visible documents, more competitors.
+- Lesson: save the sources and scores with a rating, otherwise one repairs the wrong part.
+
+## Step 5c: searching again helps a little (2026-12-19)
+
+- Test: +2.6 points of 100 (interval +0.7 to +5.0); on validation it was +4.4. 10 of 420 questions better, 2 worse.
+- The model searched again for 87 questions, mostly without a change of the result.

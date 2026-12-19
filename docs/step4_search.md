@@ -9,11 +9,14 @@
 ## What was compared
 
 ```
-question ─► by words (BM25) ──────────┐
-        └─► by meaning (embeddings) ──┴─► merged list [D1] ─► reranker sorts the first 50 again [D2] ─► first 10 documents
+question ─► BM25 (words) ─────────────┐
+        └─► dense (embeddings) ───────┴─► merged list [D1] ─► reranker sorts the first 50 again [D2] ─► first 10 documents
 ```
 
-Seven ways: each search alone, both together, and both with a reranker, with two embedding models. Every way gets the
+**BM25** (sparse, lexical) counts shared words; rare words count more. **Dense retrieval** compares embeddings, so it also finds
+other words with the same meaning. **Hybrid** merges both lists. A **reranker** then reads question and passage together.
+
+Seven ways: BM25, dense, hybrid, and hybrid with a reranker, the last three with two embedding models. Every way gets the
 same questions and passages.
 
 **Validation and test.** The choice was made on 159 validation questions and written down; then 371 other questions, the
@@ -30,13 +33,13 @@ data: `results/step4_search_tune.json`, `results/step4_search_test.json`.
 
 | The chosen search compared with | Validation, points | Test, points | Test, 95 % interval |
 |---|---|---|---|
-| by words | +11.8 | +14.8 | +11.3 to +18.6 |
-| by meaning, Qwen3-4B | +9.8 | +1.7 | −0.5 to +3.9 |
-| both, without reranker | +4.6 | +2.8 | +0.8 to +4.9 |
-| both with reranker, Octen-8B | −0.2 | −1.1 | −2.2 to −0.1 |
+| BM25 | +11.8 | +14.8 | +11.3 to +18.6 |
+| dense, Qwen3-4B | +9.8 | +1.7 | −0.5 to +3.9 |
+| hybrid, without reranker | +4.6 | +2.8 | +0.8 to +4.9 |
+| hybrid with reranker, Octen-8B | −0.2 | −1.1 | −2.2 to −0.1 |
 
-- **Holds:** clearly better than the search by words, and the reranker helps.
-- **Does not hold:** the large lead over the search by meaning alone. It remains on the company documents (+7.6, interval
+- **Holds:** clearly better than BM25, and the reranker helps.
+- **Does not hold:** the large lead over dense retrieval alone. It remains on the company documents (+7.6, interval
   +4.0 to +11.8), but not on the Wix help pages (−3.1, interval −7.4 to +0.7).
 - Octen-8B is slightly better on the test questions, by about one point.
 
@@ -56,7 +59,7 @@ choice also fits the purpose: it is strongest on company documents, which is wha
 
 ## Weaknesses
 
-**W1. The choice depends on the documents.** For a collection of help pages, the search by meaning alone could be the
+**W1. The choice depends on the documents.** For a collection of help pages, dense retrieval alone could be the
 better and simpler choice. Every company should measure with its own questions.
 
 **W2. Questions that need several documents are harder.** On the Wix questions with more than one correct article, the
@@ -66,6 +69,6 @@ chosen search finds 69 % of them, on the other Wix questions 88 %.
 
 ## Short version
 
-Searching by words and by meaning together, then sorting again with a second model, finds 90 % of the correct documents.
-That is clearly better than a normal keyword search. Compared with the search by meaning alone, it pays off for
+Hybrid search (BM25 and dense retrieval together) with a reranker finds 90 % of the correct documents.
+That is clearly better than a normal keyword search. Compared with dense retrieval alone, it pays off for
 company documents, but not for every kind of document.

@@ -1,6 +1,6 @@
 """The search index: one Qdrant collection per dataset. Every passage is one point with two vectors and its text.
 
-    meaning   2,560 numbers from the embedding model, for the search by meaning
+    meaning   2,560 numbers from the embedding model, for dense retrieval
     words     word number and weight, for the keyword search (BM25)
 
 Both are in the same point, so a deleted document disappears from both searches at once.
@@ -180,7 +180,7 @@ def keyword_search(index: Index, question: str, k: int = 10, role: str | None = 
 
 
 def embedding_search(index: Index, question: str, k: int = 10, role: str | None = None) -> list[dict]:
-    """The k best passages by meaning."""
+    """Dense retrieval: the k passages whose embeddings are closest to the question."""
     query = llm.embed(index.settings.embedding_model, [QUERY.format(question)])[0]
     return passages(index.client.query_points(index.name, query, using="meaning", limit=k,
                                                 query_filter=readable(role)).points)

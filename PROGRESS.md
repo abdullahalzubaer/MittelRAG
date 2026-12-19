@@ -9,19 +9,19 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 | 1 | Data and models | done |
 | 2 | Connector | done |
 | 3 | Policy tagging | done; labelling of all documents is running |
-| 4 | RAG and web service: 4a search benchmark (Q5), 4b first web page with a temporary model, 4c agentic search | 4a done; 4b works with a temporary model; 4c written, not yet on the page |
-| 5 | Evaluation: 5a check of the LLM judge (Q2), 5b answer benchmark, choose the model (Q3), 5c single or agentic (Q1) | 5a done; 5b: `qwen38-27b` chosen on validation; test is running |
+| 4 | RAG and web service: 4a search benchmark (Q1), 4b first web page with a temporary model, 4c agentic search | done; the page uses the model of 5b and agentic search (5c) |
+| 5 | Evaluation: 5a check of the LLM judge (Q3), 5b answer benchmark, choose the model (Q4), 5c single or agentic (Q5) | done: `qwen38-27b` and agentic search are used |
 | 6 | Agentic testing | open |
-| 7 | Model update and release gate (Q4) | open |
+| 7 | Model update and release gate (Q6) | open |
 | 8 | Docker, automatic tests, GitLab pipeline | open |
-| 9 | Monitoring | open |
-| 10 | Technical report | started; grows with every benchmark |
+| 9 | Monitoring | ratings of answers are saved (thumbs up and down); the rest is open |
+| 10 | Technical report | 4 pages, complete for steps 1 to 5; open parts are marked "not done yet" (none may be left in the end) |
 
 ## What each step is, and why we do it
 
 **1. Data and models**
 - *What:* three public document collections, each with 200 questions whose correct answers are known, and a connection
-  to nine models: six that write answers, two for the search by meaning, one reranker.
+  to nine models: six that write answers, two embedding models for dense retrieval, one reranker.
 - *Why:* without known answers we cannot measure whether the assistant is right.
 
 **2. Connector**
@@ -54,6 +54,10 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 - *What:* a language model writes difficult questions to find weak points, for example German questions about English
   documents.
 - *Why:* ready-made questions do not cover everything that real users ask.
+- *To do, a real case:* found through the first rating on the page. "How much does the beginner training cost?" and "When is
+  lunch served?" are English, the documents that answer them German, and neither BM25 nor dense retrieval has them among its
+  first 50. The best reranker score is then about 0.01, so the system could notice that it found nothing. Possible remedy: search with the
+  translated question as well.
 
 **7. Model update and release gate**
 - *What:* compares a new model or prompt with the current one on the same questions, and blocks it if it is worse. The old
@@ -106,13 +110,27 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 - **Model chosen (5b)** — `qwen38-27b` stays. On validation it is equal to the first one (Qwen3.6-35B), with the fewest wrong
   answers and no invented ones; but it says "I don't know" too often. Discussed first, because each judge alone puts another
   model first; no sign that a judge prefers its own model. The test runs with all six.
+- **Report rewritten** — questions Q1 to Q6 in the order of the report, one section each; the same numbers in `RESEARCH.md`.
+- **Tests of 5b and 5c, run once** — `qwen38-27b`: 48 points of 100, measurably better than four models; `gpt-oss-120b` is ahead (53),
+  not measurably. It invented no answer but stayed silent 70 times. Agentic search: +2.6 points (interval +0.7 to +5.0), 10 questions
+  better, 2 worse. No choice was changed after the test.
+- **Agentic search chosen (5c)** — on validation +4.4 points of 100 (interval +1.1 to +8.3) compared with one search; 6 of 180
+  questions better, none worse. Now the standard on the page, which shows the additional searches. Checked with all four
+  roles: no passage that a role may not read.
+- **Rating of answers (step 9)** — thumbs up, or thumbs down with a reason. Only rated answers are written to a file, with
+  question, answer, role, sources and model, without a name; it stays on this computer. Not saved: questions that nobody
+  rated. Reason: we need the text to make a test question of it, but must not record what people ask.
+- **Page explains itself** — every answer shows how many more searches in how many rounds were made, and a tab "How it works"
+  describes the system; its numbers come from `results/`. The models in use are shown as well.
+- **Cause of the slow answers found** — the embedding server allows only a certain number of requests; the judges of the
+  benchmark used it up, so the page had to wait 31 seconds. Do not run a benchmark during a demo.
 - **Web page as a chat** — input field at the bottom, sources as labels that open the passage, formatted answers. The four
   roles side by side, the translations and the results tab stay. Dark mode with a switch.
-- **Search decided (4a)** — by words and by meaning (Qwen3-Embedding-4B) together, then the reranker. Decided on the 159
-  validation questions, before the test questions were run: recall@10 93 %, by words only 81 %, by meaning only 83 %.
+- **Search decided (4a)** — hybrid search: BM25 and dense retrieval (Qwen3-Embedding-4B) together, then the reranker. Decided on the 159
+  validation questions, before the test questions were run: recall@10 93 %, BM25 alone 81 %, dense alone 83 %.
   The larger Octen-Embedding-8B is not measurably better (+0.2 points, 95 % interval −1.3 to +2.0) and is slower.
-- **Search tested (4a)** — 371 test questions, run once: recall@10 90 %. Clearly better than by words (+14.8 points),
-  and the reranker helps (+2.8). Not measurably better than by meaning alone (+1.7, interval −0.5 to +3.9): it wins on the
+- **Search tested (4a)** — 371 test questions, run once: recall@10 90 %. Clearly better than BM25 (+14.8 points),
+  and the reranker helps (+2.8). Not measurably better than dense alone (+1.7, interval −0.5 to +3.9): it wins on the
   company documents, not on the Wix help pages. The choice stays, see `docs/step4_search.md` (D4).
 - **Step 3 built** — `scripts/03_policy_tagging.py`: fixed rules, then `qwen38-27b` on every passage, then a second look
   at the whole document. Final half: 21 of 25 documents correct, 0 leaks, 4 too strict, 25 of 25 hidden secrets found.
@@ -122,9 +140,9 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 ### 2026-12-16
 
 - **Step 2 built** — `scripts/02_connector.py`: 17,407 documents, 84,483 passages. Add, change and delete checked
-  among 5,000 files. Moved from SQLite to Qdrant, with keyword search (BM25) and search by meaning in one database.
+  among 5,000 files. Moved from SQLite to Qdrant, with BM25 and dense retrieval in one database.
   The embeddings were copied, not computed again. Error found: our own wording of the model's instruction cut the
-  search by meaning to about half for German (D8).
+  dense retrieval to about half for German (D8).
 - **Step 1 built** — `scripts/01_data.py`: EnterpriseRAG-Bench (200 questions, 5,000 documents), WixQA (200, all
   articles), GermanRAG (200). Built twice with identical result. Problems found and solved: random documents make the
   search too easy (D2); GermanRAG's unanswerable questions are answered elsewhere in the dataset, and removing the

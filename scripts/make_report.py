@@ -11,10 +11,10 @@ from mittelrag import ROOT
 
 GENERATED = ROOT / "technical_report" / "generated"
 DATASETS = {"enterprise": "Enterprise", "wix": "Wix", "german": "German"}
-SEARCHES = {"words": "By words (BM25)", "meaning, Qwen 4B": "By meaning, Qwen3-4B",
-            "meaning, Octen 8B": "By meaning, Octen-8B", "both, Qwen 4B": "Both, Qwen3-4B",
-            "both, Octen 8B": "Both, Octen-8B", "both, Qwen 4B, reranker": "Both, Qwen3-4B, reranker",
-            "both, Octen 8B, reranker": "Both, Octen-8B, reranker"}
+SEARCHES = {"words": "BM25", "meaning, Qwen 4B": "Dense, Qwen3-4B",
+            "meaning, Octen 8B": "Dense, Octen-8B", "both, Qwen 4B": "Hybrid, Qwen3-4B",
+            "both, Octen 8B": "Hybrid, Octen-8B", "both, Qwen 4B, reranker": "Hybrid, Qwen3-4B, reranker",
+            "both, Octen 8B, reranker": "Hybrid, Octen-8B, reranker"}
 TAGGERS = {"qwen38-27b, first look at once": "Qwen3.8-27B, fast", "qwen38-27b": "Qwen3.8-27B",
            "gpt-oss-120b": "gpt-oss-120b"}
 
@@ -99,28 +99,26 @@ def tagging() -> str:
     models = load("step3_documents_test_v3_v1")["models"]
     rows = []
     for model, label in TAGGERS.items():
-        for look in ("first look", "second look"):
-            counts = models[model]["documents"][look]
-            rows.append([label if look == "first look" else "", look.split()[0], str(counts.get("correct", 0)),
-                         str(counts.get("too strict", 0)), str(counts.get("leak", 0) + counts.get("wrong group", 0)),
-                         str(models[model]["secrets"][look])])
+        counts = models[model]["documents"]["second look"]
+        rows.append([label, str(counts.get("correct", 0)), str(counts.get("too strict", 0)),
+                     str(counts.get("leak", 0) + counts.get("wrong group", 0)), str(models[model]["secrets"]["second look"])])
     write("tagging_table.tex", rows)
     used = models["qwen38-27b, first look at once"]
-    return macro("tagCorrect", used["documents"]["second look"]["correct"]) + \
+    first = used["documents"]["first look"]
+    return macro("tagFirstLeaks", first.get("leak", 0) + first.get("wrong group", 0)) + \
+        macro("tagFirstSecrets", used["secrets"]["first look"]) + macro("tagCorrect", used["documents"]["second look"]["correct"]) + \
         macro("tagStrict", used["documents"]["second look"]["too strict"]) + \
         macro("tagSecrets", used["secrets"]["second look"]) + macro("tagDocs", 25)
 
 
 def judging() -> str:
-    tune, test, marks = load("step5a_supported_tune"), load("step5a_supported_test"), load("step5a_correct")
-    old = {r["judge"]: r for r in tune["table"]}
+    test, marks = load("step5a_supported_test"), load("step5a_correct")
     rows = []
     for r in sorted(test["table"], key=lambda r: -r["agreement"]):
         role = {test["main"]: " (main)", test["second"]: " (second)"}.get(r["judge"], "")
         name = r["judge"].replace(", reasoning", ", reas.") + (" $^\\ast$" if r["judge"].startswith("Claude") else "")
-        rows.append([name + role, percent(old[r["judge"]]["agreement"]) if r["judge"] in old else "--",
-                     percent(r["agreement"]), f"{percent(r['low'])}--{percent(r['high'])}", f"{100 * r['errors_found']:.0f}",
-                     f"{100 * r['false_alarms']:.0f}", f"{r['median_seconds']:.0f}" if "median_seconds" in r else "--"])
+        rows.append([name + role, percent(r["agreement"]), f"{percent(r['low'])}--{percent(r['high'])}",
+                     f"{100 * r['errors_found']:.0f}", f"{100 * r['false_alarms']:.0f}"])
     write("judge_table.tex", rows)
     new = {r["judge"]: r for r in test["table"]}
     text = macro("nJudge", test["answers"]) + macro("judgeMain", percent(new[test["main"]]["agreement"])) + \
@@ -175,6 +173,29 @@ def answering() -> str:
     return text
 
 
+def agentic() -> str:
+    tune, test = load("step5c_agentic_tune"), load("step5c_agentic_test")
+    gain = tune["agentic_minus_single"][0]
+    text = macro("againTuneGain", f"${100 * gain['points']:+.1f}$ [${100 * gain['low']:+.1f}$, ${100 * gain['high']:+.1f}$]") + \
+        macro("againTuneBetter", gain["better"]) + macro("againTuneWorse", gain["worse"])
+    if test is None:
+        return text + macro("againDone", 0)
+    rows = {r["way"]: r for r in test["table"]}
+    write("agentic_table.tex", [[label, percent(r["points"]), str(r["right"]), str(r["wrong"]), str(r["unanswered"]), str(r["invented"]),
+                                 percent(r["documents_found"])]
+                                for label, r in (("One search", rows["single"]), ("Agentic (used)", rows["agentic"]))])
+    gain = test["agentic_minus_single"][0]
+    return text + macro("againDone", 1) + macro("againSearched", test["searched_again"]) + \
+        macro("againBetter", gain["better"]) + macro("againWorse", gain["worse"]) + \
+        macro("againGain", f"${100 * gain['points']:+.1f}$ [${100 * gain['low']:+.1f}$, ${100 * gain['high']:+.1f}$]")
+
+
+def connecting() -> str:
+    steps = load("step2_connector")
+    return macro("connectorFiles", number(steps[0]["unchanged"])) + \
+        macro("connectorSeconds", f"{max(s['seconds'] for s in steps):.1f}")
+
+
 def readme():
     result = load("step4_search_test")
     if result is None:
@@ -194,6 +215,15 @@ def readme():
               f"- **Judge** (step 5a): `{judges['main']}` agrees with people for {share[judges['main']]} of "
               f"{judges['answers']} public answers, similarity with a\n  threshold for "
               f"{share['similarity, weakest sentence']}.\n")
+    answers, again = load("step5b_answers_test"), load("step5c_agentic_test")
+    if answers and again:
+        best = next(r for r in answers["table"] if r["model"] == answers["chosen"])
+        gain = again["agentic_minus_single"][0]
+        table += (f"- **Answers** (step 5b): `{answers['chosen']}` gives {best['right']} right, {best['wrong']} wrong and {best['uncertain']} "
+                  f"uncertain answers to {answers['questions']} questions\n  and says \"I don't know\" {best['unanswered']} times although "
+                  "there is an answer. Marked by two language models, not by people.\n"
+                  f"- **Agentic search** (step 5c): {100 * gain['points']:+.1f} points of 100 compared with one search; {gain['better']} "
+                  f"questions better, {gain['worse']} worse.\n")
     start, end = "<!-- results:start (scripts/make_report.py) -->\n", "<!-- results:end -->"
     text = (ROOT / "README.md").read_text()
     before, rest = text.split(start)
@@ -202,7 +232,7 @@ def readme():
 
 def main():
     GENERATED.mkdir(exist_ok=True)
-    text = data() + tagging() + search() + judging() + answering()
+    text = data() + connecting() + tagging() + search() + judging() + answering() + agentic()
     (GENERATED / "macros.tex").write_text("% written by scripts/make_report.py, do not edit\n" + text)
     readme()
 

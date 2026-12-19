@@ -1,5 +1,6 @@
 """Calls to the models in endpoints.yaml. All endpoints speak the OpenAI API, so plain HTTP is enough."""
 
+import logging
 import os
 import time
 
@@ -32,7 +33,7 @@ def post(model: str, path: str, body: dict) -> dict:
     if not key:
         raise RuntimeError(f"{m['token_env']} is not set in .env")
     for attempt in range(1, MAX_TRIES + 1):
-        wait = min(2**attempt, MAX_WAIT_S)
+        wait, problem = min(2**attempt, MAX_WAIT_S), "no connection"
         try:
             r = httpx.post(m["base_url"] + path, json={"model": model, **body}, timeout=TIMEOUT_S,
                            headers={"Authorization": f"Bearer {key}"})
@@ -43,8 +44,10 @@ def post(model: str, path: str, body: dict) -> dict:
             if r.status_code not in RETRY_STATUS or attempt == MAX_TRIES:
                 r.raise_for_status()
                 return r.json()
+            problem = f"status {r.status_code}"
             if r.headers.get("retry-after", "").isdigit():  # the server says how long to wait
                 wait = min(int(r.headers["retry-after"]) + 1, MAX_WAIT_S)
+        logging.getLogger(__name__).warning("%s: %s, next try in %s s", model, problem, wait)  # explains slow answers
         time.sleep(wait)
     raise AssertionError("unreachable")
 

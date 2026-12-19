@@ -1,4 +1,4 @@
-"""Step 2, a finding: how much does the instruction in front of the question change the search by meaning?
+"""Step 2, a finding: how much does the instruction in front of the question change dense retrieval?
 
     .venv/bin/python scripts/02c_instruction.py     # after 02_connector.py; about 1 minute
 

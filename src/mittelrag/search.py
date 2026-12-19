@@ -18,7 +18,7 @@ RANK_CONSTANT = 60  # the usual value of reciprocal rank fusion: the first place
 def merge(*lists: list[dict]) -> list[dict]:
     """One list from several (reciprocal rank fusion): a passage gets 1 / (60 + place) points from each list.
 
-    Only the places count, because the scores of a keyword search and of a search by meaning cannot be compared.
+    Only the places count, because BM25 scores and embedding similarities cannot be compared.
     """
     points, hits = {}, {}
     for results in lists:

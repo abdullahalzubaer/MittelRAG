@@ -17,9 +17,10 @@ documents ─► connector ─► policy tag ─► search ─► answer with so
 | 2 | Connector: new, changed and deleted files | [`step2_connector.md`](docs/step2_connector.md) | [`02_connector.py`](scripts/02_connector.py), [`02a_passage_size.py`](scripts/02a_passage_size.py), [`02b_try_connector.py`](scripts/02b_try_connector.py), [`02c_instruction.py`](scripts/02c_instruction.py) |
 | 3 | Policy tagging: who may read what | [`step3_policy_tagging.md`](docs/step3_policy_tagging.md), [`step3_labels.md`](docs/step3_labels.md) | [`03_policy_tagging.py`](scripts/03_policy_tagging.py), [`03a_compare_taggers.py`](scripts/03a_compare_taggers.py), [`03b_try_roles.py`](scripts/03b_try_roles.py), [`03c_check_documents.py`](scripts/03c_check_documents.py) |
 | 4a | Which search finds the right document | [`step4_search.md`](docs/step4_search.md) | [`04a_search_benchmark.py`](scripts/04a_search_benchmark.py) |
-| 4b | Web page: ask questions in four roles, see the results (in work) | | [`service.py`](src/mittelrag/service.py), [`04b_save_answers.py`](scripts/04b_save_answers.py) |
+| 4b | Web page: ask questions in four roles, see the results | | [`service.py`](src/mittelrag/service.py), [`04b_save_answers.py`](scripts/04b_save_answers.py) |
 | 5a | Can a language model mark the answers? | [`step5_judge.md`](docs/step5_judge.md) | [`05a_judge_supported.py`](scripts/05a_judge_supported.py), [`05a_judge_correct.py`](scripts/05a_judge_correct.py) |
-| 5b | Which language model answers best (in work) | [`step5_answers.md`](docs/step5_answers.md) | [`05b_answers.py`](scripts/05b_answers.py), [`05b_judge.py`](scripts/05b_judge.py) |
+| 5b | Which language model answers best | [`step5_answers.md`](docs/step5_answers.md) | [`05b_answers.py`](scripts/05b_answers.py), [`05b_judge.py`](scripts/05b_judge.py) |
+| 5c | One search or agentic search | [`step5_agentic.md`](docs/step5_agentic.md) | [`05c_agentic.py`](scripts/05c_agentic.py) |
 
 Also: [`RESEARCH.md`](RESEARCH.md) (questions, data, limitations), [`PROGRESS.md`](PROGRESS.md) (status, log),
 [`AGENTS.md`](AGENTS.md) (rules for this repo).
@@ -31,18 +32,21 @@ Search: share of the correct documents among the first 10 found (recall@10), on 
 <!-- results:start (scripts/make_report.py) -->
 | Search | Enterprise | Wix | German | All | 95 % interval |
 |---|---|---|---|---|---|
-| By words (BM25) | 83.4 % | 59.4 % | 86.7 % | 75.3 % | 71.1–79.1 % |
-| By meaning, Qwen3-4B | 81.3 % | 86.7 % | 99.1 % | 88.4 % | 85.6–91.1 % |
-| By meaning, Octen-8B | 85.2 % | 89.9 % | 99.1 % | 90.9 % | 88.3–93.2 % |
-| Both, Qwen3-4B | 87.0 % | 79.3 % | 98.1 % | 87.2 % | 84.4–90.2 % |
-| Both, Octen-8B | 87.3 % | 84.5 % | 99.1 % | 89.6 % | 87.0–92.2 % |
-| Both, Qwen3-4B, reranker (**used**) | 89.0 % | 83.6 % | 100.0 % | 90.0 % | 87.5–92.4 % |
-| Both, Octen-8B, reranker | 89.4 % | 86.0 % | 100.0 % | 91.1 % | 88.6–93.4 % |
+| BM25 | 83.4 % | 59.4 % | 86.7 % | 75.3 % | 71.1–79.1 % |
+| Dense, Qwen3-4B | 81.3 % | 86.7 % | 99.1 % | 88.4 % | 85.6–91.1 % |
+| Dense, Octen-8B | 85.2 % | 89.9 % | 99.1 % | 90.9 % | 88.3–93.2 % |
+| Hybrid, Qwen3-4B | 87.0 % | 79.3 % | 98.1 % | 87.2 % | 84.4–90.2 % |
+| Hybrid, Octen-8B | 87.3 % | 84.5 % | 99.1 % | 89.6 % | 87.0–92.2 % |
+| Hybrid, Qwen3-4B, reranker (**used**) | 89.0 % | 83.6 % | 100.0 % | 90.0 % | 87.5–92.4 % |
+| Hybrid, Octen-8B, reranker | 89.4 % | 86.0 % | 100.0 % | 91.1 % | 88.6–93.4 % |
 
 - **Access rights** (step 3): 21 of 25 documents labelled correctly, 4 too strict, 0 leaks, 25 of 25 hidden secrets found.
   The correct labels were written by an AI assistant; no person checked them.
 - **Judge** (step 5a): `gpt-oss-120b` agrees with people for 83 % of 150 public answers, similarity with a
   threshold for 70 %.
+- **Answers** (step 5b): `qwen38-27b` gives 248 right, 45 wrong and 57 uncertain answers to 420 questions
+  and says "I don't know" 70 times although there is an answer. Marked by two language models, not by people.
+- **Agentic search** (step 5c): +2.6 points of 100 compared with one search; 10 questions better, 2 worse.
 <!-- results:end -->
 
 Method and limits: [technical report](technical_report/technical_report.pdf).

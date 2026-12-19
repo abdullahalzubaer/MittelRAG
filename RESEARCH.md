@@ -9,12 +9,12 @@ be released.
 
 | # | Question | Measured by |
 |---|---|---|
-| Q1 | Does agentic search (the model may search again) beat a single search? | correct documents found, correct answers, time |
-| Q2 | Can the LLM judge be trusted? | agreement with marks of people (RAGTruth) and with 40 marks by Claude Opus 5.5 (not a person) |
-| Q3 | Which language model answers best, and can a smaller one replace a larger one without a loss in quality? | points (right +1, wrong −1, "I don't know" or uncertain 0), compared question by question |
-| Q4 | Does the release gate catch a system that was broken on purpose? | broken versions blocked, good versions let through |
-| Q5 | Which search finds the correct documents most often: by words, by meaning, both, or both with a reranker? | recall@10, MRR@10, time |
-| Q6 | Can a language model label documents by who may read them, without leaks? | leaks and too strict labels on 50 documents, 50 hidden secrets found |
+| Q1 | Which search finds the correct documents most often: BM25, dense retrieval, both (hybrid), or hybrid with a reranker? | recall@10, MRR@10, time |
+| Q2 | Can a language model label documents by who may read them, without leaks? | leaks and too strict labels on 50 documents, 50 hidden secrets found |
+| Q3 | Can the LLM judge be trusted? | agreement with marks of people (RAGTruth) and with 40 marks by Claude Opus 5.5 (not a person) |
+| Q4 | Which language model answers best, and can a smaller one replace a larger one without a loss in quality? | points (right +1, wrong −1, "I don't know" or uncertain 0), compared question by question |
+| Q5 | Does agentic search (the model may search again) beat a single search? | correct documents found, correct answers, time |
+| Q6 | Does the release gate catch a system that was broken on purpose? | broken versions blocked, good versions let through |
 
 Every choice is made on the validation questions (`tune`) and reported on the test questions (`test`), with 95 % intervals.
 

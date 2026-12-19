@@ -1,6 +1,7 @@
 """From a question to an answer with sources: search, put the passages into the prompt, ask the model.
 
-Two ways: single (one search) and agentic (the model reads what was found and may search again, at most twice).
+Two ways: single (one search) and agentic (the model reads what was found and may search again, at most twice). The
+service uses agentic, chosen in step 5c.
 Both write the answer with the same prompt, so a comparison shows only the effect of the additional searches.
 """
 
@@ -10,7 +11,7 @@ import time
 
 from mittelrag import ROOT, index, llm, search
 
-MODEL = "qwen38-27b"  # temporary, until the benchmark of the language models (step 5)
+MODEL = "qwen38-27b"  # chosen in step 5b
 PROMPT, AGAIN_PROMPT = "answer_v1", "search_again_v1"
 PASSAGES = 10  # passages that the model gets
 DEPTH = 50  # passages that each search finds before they are merged and sorted again
@@ -42,18 +43,21 @@ def new_searches(question: str, searches: list[str], passages: list[dict], model
         return []
 
 
-def find_again(idx: index.Index, question: str, role: str | None, model: str) -> tuple[list[dict], list[str]]:
-    """Agentic search: the passages, and all searches that were made. Every search has the same role filter."""
-    searches, passages = [question], find(idx, question, role)
+def find_again(question: str, passages: list[dict], model: str, search_for) -> tuple[list[dict], list[list[str]]]:
+    """Agentic search: starts with the passages of the first search; search_for(text) finds more, best first. Returns all
+    passages and the additional searches of each round. Stops if the model wants no new search, at the latest after
+    ROUNDS rounds."""
+    searches, passages, rounds = [question], list(passages), []
     for _ in range(ROUNDS):
         wanted = new_searches(question, searches, passages, model)
         if not wanted:
             break
+        rounds.append(wanted)
         for text in wanted:
             searches.append(text)
-            known = {(p["path"], p["position"]) for p in passages}
-            passages += [p for p in find(idx, text, role, DEPTH) if (p["path"], p["position"]) not in known][:NEW_PASSAGES]
-    return passages, searches
+            known = {(p["path"], p["text"]) for p in passages}
+            passages += [p for p in search_for(text) if (p["path"], p["text"]) not in known][:NEW_PASSAGES]
+    return passages, rounds
 
 
 def same_sources(text: str) -> str:
@@ -83,8 +87,11 @@ def write(question: str, passages: list[dict], model: str = MODEL, prompt: str =
 def ask(idx: index.Index, question: str, role: str | None, model: str = MODEL, agentic: bool = False) -> dict:
     """Question in, answer with its passages and the seconds of both parts out."""
     start = time.monotonic()
-    passages, searches = find_again(idx, question, role, model) if agentic else (find(idx, question, role), [question])
+    passages, rounds = find(idx, question, role), []
+    if agentic:  # every further search has the same role filter
+        passages, rounds = find_again(question, passages, model, lambda text: find(idx, text, role, DEPTH))
     searched = time.monotonic()
     result = write(question, passages, model, max_tokens=4000, **llm.no_thinking(model))
-    return result | {"question": question, "role": role, "passages": passages, "searches": searches,
+    return result | {"question": question, "role": role, "passages": passages, "agentic": agentic,
+                     "rounds": rounds, "last_round": len(rounds) == ROUNDS,
                      "seconds": {"search": round(searched - start, 1), "answer": round(time.monotonic() - searched, 1)}}

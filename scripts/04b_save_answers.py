@@ -20,6 +20,7 @@ def complete(job: tuple[str, str]) -> dict:
     result = service.ask(service.Question(question=question, role=role))
     if result.pop("saved"):
         raise RuntimeError("the models are not reachable, nothing was saved")
+    del result["id"]  # a new one is given each time the answer is shown
     if result["german"]:
         result["english"] = service.translated(result["text"])
     for number, passage in enumerate(result["passages"], 1):

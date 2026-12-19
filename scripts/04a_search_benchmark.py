@@ -4,7 +4,7 @@
     .venv/bin/python scripts/04a_search_benchmark.py --split tune     # choose the method here
     .venv/bin/python scripts/04a_search_benchmark.py --split test     # once, for the report
 
-Compares keyword search, search by meaning with two embedding models, both together, and both with a reranker, on the
+Compares BM25, dense retrieval with two embedding models, both together (hybrid), and hybrid with a reranker, on the
 questions that have an answer. Writes results/step4_search_<split>.json and, per question, runs/04a_search/<split>.jsonl.
 """
 
@@ -57,7 +57,7 @@ def make_vectors():
 
 
 class SecondModel:
-    """Search by meaning with the second embedding model: compares the question with every passage, in memory."""
+    """Dense retrieval with the second embedding model: compares the question with every passage, in memory."""
 
     def __init__(self, name: str, passages: list[dict]):
         self.passages, self.vectors = passages, np.load(VECTORS / f"{name}_{SECOND_MODEL}.npy").astype(np.float32)

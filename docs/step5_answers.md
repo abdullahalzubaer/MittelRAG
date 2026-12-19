@@ -1,10 +1,10 @@
-← [Step 5a: judge](step5_judge.md) · [README](../README.md) · Step 5c: one search or agentic search (next) →
+← [Step 5a: judge](step5_judge.md) · [README](../README.md) · [Step 5c: agentic search](step5_agentic.md) →
 
 # Step 5b: which language model answers best?
 
-**Status:** model chosen on the validation questions: `qwen38-27b` stays. The test is running.
+**Status:** done. `qwen38-27b` was chosen on the validation questions and checked once on the test questions.
 
-**Why:** the web page still uses `qwen38-27b`, a temporary choice. The model should be chosen by measuring, like the search.
+**Why:** the web page started with `qwen38-27b`, a temporary choice. The model should be chosen by measuring, like the search.
 
 ## How it works
 
@@ -40,6 +40,27 @@ Invented answers are also counted as wrong. Data: `results/step5b_answers_tune.j
 - **The small granite model cannot replace a larger one:** 0.35 points behind, interval 0.23 to 0.47.
 - **Weakness of the chosen model: too careful.** In 37 of its 43 wrong "I don't know", the correct document was among
   the passages. A better prompt could help; that would be a case for the release gate of step 7.
+
+## Result on the test questions (420, run once)
+
+| Model | Points per question | 95 % interval | Right | Wrong | Judges disagree | "I don't know" although there is an answer | Invented an answer (of 49) |
+|---|---|---|---|---|---|---|---|
+| `gpt-oss-120b` | 0.53 | 0.46 to 0.60 | 278 | 56 | 78 | 8 | 7 |
+| **`qwen38-27b` (used)** | 0.48 | 0.42 to 0.55 | 248 | 45 | 57 | 70 | 0 |
+| Qwen3.6-35B | 0.41 | 0.35 to 0.48 | 234 | 61 | 66 | 59 | 3 |
+| DeepSeek-V4-Flash | 0.39 | 0.32 to 0.46 | 219 | 56 | 57 | 88 | 0 |
+| `gemma4-31b-it` | 0.39 | 0.31 to 0.46 | 235 | 73 | 92 | 20 | 11 |
+| `granite-4.1-3b` | 0.13 | 0.05 to 0.21 | 171 | 118 | 62 | 69 | 21 |
+
+Data: `results/step5b_answers_test.json`.
+
+- **The choice holds, but another model is ahead.** `gpt-oss-120b` has 0.045 points more, not measurably (interval −0.02 to +0.10),
+  and both judges put it first. `qwen38-27b` is measurably better than the other four.
+- **The two fail in different ways.** `gpt-oss-120b` gives 30 more right answers, but also 11 more wrong ones, 7 of them
+  invented. `qwen38-27b` never invented an answer, but stayed silent 70 times although there was one.
+- **The choice was not changed after the test.** Otherwise the test questions would become validation questions. If the new
+  instructions of step 7 do not make `qwen38-27b` less careful, `gpt-oss-120b` is the first candidate for the release gate.
+- **No sign of self-preference:** less than 1 point for both judges.
 
 ## Design decisions
 
