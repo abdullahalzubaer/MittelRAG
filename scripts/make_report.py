@@ -111,6 +111,33 @@ def tagging() -> str:
         macro("tagSecrets", used["secrets"]["second look"]) + macro("tagDocs", 25)
 
 
+def judging() -> str:
+    tune, test, marks = load("step5a_supported_tune"), load("step5a_supported_test"), load("step5a_correct")
+    old = {r["judge"]: r for r in tune["table"]}
+    rows = []
+    for r in sorted(test["table"], key=lambda r: -r["agreement"]):
+        role = {test["main"]: " (main)", test["second"]: " (second)"}.get(r["judge"], "")
+        name = r["judge"].replace(", reasoning", ", reas.") + (" $^\\ast$" if r["judge"].startswith("Claude") else "")
+        rows.append([name + role, percent(old[r["judge"]]["agreement"]) if r["judge"] in old else "--",
+                     percent(r["agreement"]), f"{percent(r['low'])}--{percent(r['high'])}", f"{100 * r['errors_found']:.0f}",
+                     f"{100 * r['false_alarms']:.0f}", f"{r['median_seconds']:.0f}" if "median_seconds" in r else "--"])
+    write("judge_table.tex", rows)
+    new = {r["judge"]: r for r in test["table"]}
+    text = macro("nJudge", test["answers"]) + macro("judgeMain", percent(new[test["main"]]["agreement"])) + \
+        macro("judgeFound", f"{100 * new[test['main']]['errors_found']:.0f}") + \
+        macro("judgeAlarms", f"{100 * new[test['main']]['false_alarms']:.0f}") + \
+        macro("judgeUsd", f"{test['reference_usd']:.2f}")
+    others = {"similarity, weakest sentence": "Similarity", "Claude Sonnet 5.5": "Sonnet", "Claude Haiku 5.5": "Haiku"}
+    for d in test["main_minus_other"]:
+        if d["than"] in others:
+            mean, low, high = (f"${100 * d[k]:+.1f}$" for k in ("agreement", "low", "high"))
+            text += macro(f"judgeGain{others[d['than']]}", f"{mean} [{low}, {high}]")
+    correct = {r["judge"]: r for r in marks["table"]}
+    for judge, name in {test["main"]: "Main", test["second"]: "Second", "similarity": "Similarity"}.items():
+        text += macro(f"correct{name}", f"{100 * correct[judge]['agreement']:.0f}")
+    return text + macro("nCorrect", marks["answers"])
+
+
 def readme():
     result = load("step4_search_test")
     if result is None:
@@ -129,7 +156,7 @@ def readme():
 
 def main():
     GENERATED.mkdir(exist_ok=True)
-    text = data() + tagging() + search()
+    text = data() + tagging() + search() + judging()
     (GENERATED / "macros.tex").write_text("% written by scripts/make_report.py, do not edit\n" + text)
     readme()
 

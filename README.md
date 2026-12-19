@@ -18,6 +18,7 @@ documents ─► connector ─► policy tag ─► search ─► answer with so
 | 3 | Policy tagging: who may read what | [`step3_policy_tagging.md`](docs/step3_policy_tagging.md), [`step3_labels.md`](docs/step3_labels.md) | [`03_policy_tagging.py`](scripts/03_policy_tagging.py), [`03a_compare_taggers.py`](scripts/03a_compare_taggers.py), [`03b_try_roles.py`](scripts/03b_try_roles.py), [`03c_check_documents.py`](scripts/03c_check_documents.py) |
 | 4a | Which search finds the right document | [`step4_search.md`](docs/step4_search.md) | [`04a_search_benchmark.py`](scripts/04a_search_benchmark.py) |
 | 4b | Web page: ask questions in four roles, see the results (in work) | | [`service.py`](src/mittelrag/service.py), [`04b_save_answers.py`](scripts/04b_save_answers.py) |
+| 5a | Can a language model mark the answers? | [`step5_judge.md`](docs/step5_judge.md) | [`05a_judge_supported.py`](scripts/05a_judge_supported.py), [`05a_judge_correct.py`](scripts/05a_judge_correct.py), answers from [`05b_answers.py`](scripts/05b_answers.py) |
 
 Also: [`RESEARCH.md`](RESEARCH.md) (questions, data, limitations), [`PROGRESS.md`](PROGRESS.md) (status, log),
 [`AGENTS.md`](AGENTS.md) (rules for this repo).
@@ -55,5 +56,5 @@ docker compose up -d                       # starts the database, Qdrant
 
 ## Data licences
 
-EnterpriseRAG-Bench and WixQA: MIT. GermanRAG: CC BY-SA 4.0. The datasets are not stored in this repository,
+EnterpriseRAG-Bench, WixQA and RAGTruth: MIT. GermanRAG: CC BY-SA 4.0. The datasets are not stored in this repository,
 only the passages shown in `web/saved_answers.json` (EnterpriseRAG-Bench and invented documents) and 100 GermanRAG questions with short quotes (`questions/german_unanswerable.json`, same licence as GermanRAG).

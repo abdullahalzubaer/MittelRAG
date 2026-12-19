@@ -1,0 +1,46 @@
+{
+ "date": "2026-12-19",
+ "prompt": "judge_correct_v1",
+ "answers": 40,
+ "marked_by": "Claude Opus 5.5 in Claude Code, thinking set to high (as reported by the owner)",
+ "reader_correct": 24,
+ "measure": "agreement with the marks of the reader, not a person",
+ "table": [
+  {
+   "judge": "gpt-oss-120b",
+   "agreement": 0.9,
+   "low": 0.8,
+   "high": 0.975,
+   "too_kind": 0,
+   "too_strict": 4,
+   "clear_cases": [
+    31,
+    34
+   ]
+  },
+  {
+   "judge": "Qwen3.6-35B, reasoning",
+   "agreement": 0.9,
+   "low": 0.8,
+   "high": 0.975,
+   "too_kind": 3,
+   "too_strict": 1,
+   "clear_cases": [
+    33,
+    34
+   ]
+  },
+  {
+   "judge": "similarity",
+   "agreement": 0.675,
+   "low": 0.525,
+   "high": 0.8,
+   "too_kind": 0,
+   "too_strict": 13,
+   "clear_cases": [
+    23,
+    34
+   ]
+  }
+ ]
+}

@@ -61,7 +61,7 @@ def test_models_down(fake, monkeypatch, tmp_path):
 
 def test_page_and_results():
     assert "MittelRAG" in client.get("/").text
-    assert "tagging" in client.get("/results").json()
+    assert {"tagging", "judge", "correct"} <= client.get("/results").json().keys()
 
 
 def test_agentic_search_stops(monkeypatch):
@@ -77,3 +77,8 @@ def test_agentic_search_stops(monkeypatch):
     assert {role for _, role in rounds} == {"hr"}  # more searches never mean more rights
     reply(monkeypatch, "I would search again")
     assert answer.find_again(None, "question", "hr", "model")[1] == ["question"]
+
+
+def test_sources_of_gpt_oss_are_recognised():
+    text = answer.same_sources("Open until 13:45【2】, Fridays until 13:00【3†L1-L4】.")
+    assert text == "Open until 13:45[2], Fridays until 13:00[3]." and answer.cited(text, 5) == [2, 3]

@@ -29,11 +29,12 @@
 Small and mid-sized companies want to ask questions about their own documents, but an assistant is only useful if it
 finds the right document and does not show it to the wrong person. MittelRAG is a small web service for this task. Its
 parts are not chosen by taste: each is compared with alternatives on public data with known answers, and the winner goes
-into the service. This report covers the first two benchmarks. For the search, seven methods are compared on
+into the service. This report covers the first three benchmarks. For the search, seven methods are compared on
 questions in English and German\ifnum\searchDone=1; the one used, by words and by meaning followed by a reranker,
 finds \recallChosen\,\% of the correct documents among the first ten\else{} (not measured yet)\fi. For the access rights, language models label documents by who may
 read them; in a test with \tagDocs{} real documents and \tagDocs{} hidden secrets, the method used here caused no leak
-and labelled \tagStrict{} documents too strictly. Benchmarks of the answers, of agentic search and of a release gate for
+and labelled \tagStrict{} documents too strictly. To measure the answers later, language models are tested as judges: the
+one used agrees with people for \judgeMain\,\% of \nJudge{} answers, and two closed models are not measurably better. Benchmarks of the answers, of agentic search and of a release gate for
 model updates follow.
 \end{abstract}
 
@@ -48,12 +49,14 @@ before it can be used. The search must find the correct document, also when the 
 document. And the assistant must respect access rights: a salary or a planned dismissal must not appear in the answer to
 somebody who may not read it.
 
-MittelRAG is a small prototype of such an assistant. This report asks two questions about it:
+MittelRAG is a small prototype of such an assistant. This report asks three questions about it:
 
 \begin{description}[leftmargin=2.2em,style=sameline]
   \item[Search] Which search finds the correct documents most often: by words, by meaning, both together, or both
     followed by a model that sorts the results again? (Section~\ref{sec:search})
   \item[Access] Can a language model label documents by who may read them, without leaks? (Section~\ref{sec:access})
+  \item[Judge] Can a language model mark the answers of another one, and does it need a closed model for that?
+    (Section~\ref{sec:judge})
 \end{description}
 
 \noindent Figure~\ref{fig:pipeline} shows how the parts belong together.
@@ -186,14 +189,57 @@ and the secret that were missed. The method used labels \tagCorrect{} of \tagDoc
 assistant useless for most employees. An earlier prompt allowed only one label per text, and a plan to dismiss a named
 person became ``personal'' but not ``confidential'': a leak caused by the form of the question, not by the model.
 
+\section{A language model as judge}\label{sec:judge}
+
+\begin{table*}[t]
+\caption{Judges: is an answer supported by its passages? Balanced agreement with people in percent, on validation and on
+\nJudge{} test answers; then, for the test, the 95\,\% interval, the unsupported answers found (\%), the supported answers called
+unsupported (\%) and the median seconds. $^\ast$ Closed models, only for comparison.}
+\label{tab:judge}
+\small
+\begin{tabular}{@{}l r r c r r r@{}}
+\toprule
+Judge & Validation & Test & 95\,\% interval & Found & False alarms & Seconds \\
+\midrule
+\tabinput{generated/judge_table.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Why a judge.} The next benchmarks produce thousands of answers, too many to read. The known answers of the
+datasets are not enough: a correct answer can use other words, and they do not tell whether a new answer is supported by the
+passages. So a language model marks the answers, and we first measure how far it can be trusted.
+
+\paragraph{Supported by the passages.} RAGTruth\footnote{\url{https://github.com/ParticleMedia/RAGTruth}} contains answers of
+language models in which people marked every unsupported part. We draw \nJudge{} answers for validation and \nJudge{} for the
+test, half of them supported. The measure is the mean of the agreement on both halves, so guessing gives 50\,\%. The baseline is
+similarity: an answer counts as supported if even its least similar sentence is close to a sentence of the passages. The rule was
+fixed before the first run: the best model on validation is the main judge, the second best the second judge, and within 2 points
+the faster one wins. The prompt was changed once after a first validation run, in which all judges objected to harmless sentences.
+
+\paragraph{Results.} The main judge, gpt-oss-120b, agrees with people for \judgeMain\,\% (Table~\ref{tab:judge}), clearly more than
+similarity (\judgeGainSimilarity{} points). It finds \judgeFound\,\% of the unsupported answers but also objects to \judgeAlarms\,\% of
+the good ones. It is therefore useful to compare models, not to decide about a single answer.
+
+Is this limit caused by using open models? We gave the same test answers to two closed models, Claude Sonnet~5.5 and Claude Haiku~5.5
+(\judgeUsd{} US dollars). Our judge is not measurably different from them: \judgeGainSonnet{} points compared with Sonnet and
+\judgeGainHaiku{} with Haiku. They changed no choice, and as the prompt was adjusted while looking at the open models, they may have a
+small disadvantage. A more likely cause is the task: the models often object to the same answers, and in at least one of
+these cases people had missed a mistake.
+
+\paragraph{Correct.} The second mark compares an answer with the known one. \nCorrect{} answers of the validation questions, half of them
+called correct by the main judge, were marked by a third reader, Claude Opus~5.5, not by a person. The main judge agrees
+with it for \correctMain\,\%, the second judge for \correctSecond\,\%, and similarity for \correctSimilarity\,\%, even with the threshold that fits
+best. All disagreements of the main judge are on the strict side.
+
 \section{Limitations}\label{sec:limits}
 
 \begin{itemize}
 \item \textbf{No real company.} The enterprise documents are synthetic, the German ones come from Wikipedia, and nobody
   has used the service in daily work.
 \item \textbf{Small tests.} With \tagDocs{} documents, ``no leak'' does not mean that there are never any.
-\item \textbf{Labels by an AI assistant.} Claude Opus 5.5 wrote the labels and secrets in Section~\ref{sec:access}; the
-  author checked 5 of the 50 documents.
+\item \textbf{Labels by an AI assistant.} Claude Opus 5.5 wrote the labels and secrets in Section~\ref{sec:access} and
+  the marks for correct answers in Section~\ref{sec:judge}. No person checked them.
 \item \textbf{Similar documents.} Another document may hold the same answer without being listed as correct, which makes
   every search look slightly worse than it is.
 \item \textbf{University servers.} The models run on shared servers of NHR@FAU and the University of Passau, so times

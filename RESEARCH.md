@@ -10,7 +10,7 @@ be released.
 | # | Question | Measured by |
 |---|---|---|
 | Q1 | Does agentic search (the model may search again) beat a single search? | correct documents found, correct answers, time |
-| Q2 | Can the LLM judge be trusted? | agreement with expert labels (RAGTruth) and with 40 labels by the owner |
+| Q2 | Can the LLM judge be trusted? | agreement with expert labels (RAGTruth) and with 40 marks by Claude Opus 5.5 (not a person) |
 | Q3 | Which language model answers best, and can a smaller one replace a larger one without a loss in quality? | correct answers, paired comparison (McNemar), answers that got worse |
 | Q4 | Does the release gate catch a system that was broken on purpose? | broken versions blocked, good versions let through |
 | Q5 | Which search finds the correct documents most often: by words, by meaning, both, or both with a reranker? | recall@10, MRR@10, time |

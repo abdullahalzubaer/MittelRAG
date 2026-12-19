@@ -10,6 +10,10 @@ endpoints:
   innkube:                       # University of Passau
     base_url: "https://llms.innkube.fim.uni-passau.de"
     token_env: "innkube_api"
+  openrouter:                    # paid, outside the university: only public data, only as a reference (step 5a)
+    base_url: "https://openrouter.ai/api/v1"
+    token_env: "openrouter_api"
+    plain: true                  # does not know our options temperature and cache
 
 models:
   "Qwen/Qwen3.6-35B-A3B-FP8":           {endpoint: nhr_fau, kind: chat}
@@ -21,3 +25,5 @@ models:
   "Qwen/Qwen3-Embedding-4B":            {endpoint: nhr_fau, kind: embedding}
   "octen-embedding-8b":                 {endpoint: innkube, kind: embedding}
   "qwen3-reranker-4b":                  {endpoint: innkube, kind: rerank}
+  "anthropic/claude-sonnet-5.5":        {endpoint: openrouter, kind: chat}
+  "anthropic/claude-haiku-5.5":         {endpoint: openrouter, kind: chat}

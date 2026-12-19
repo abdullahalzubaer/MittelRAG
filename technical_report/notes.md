@@ -62,8 +62,8 @@ Source: `results/step3_documents_test_v3_v1.json`.
 - A few answers never ended and blocked the run for up to 23 minutes. Since then, an answer has a maximum length, and a
   request that timed out is not repeated. 5 second looks failed in the final run (1 with the setup used); for these the
   stricter alarms of the first look counted.
-- Limits: few documents; differences of one or two are chance. Labels and secrets were written by an AI assistant; the
-  owner checked 5 of the 50 documents. 16 of the 50 were marked as doubtful in advance, among them all 4 that are
+- Limits: few documents; differences of one or two are chance. Labels and secrets were written by an AI assistant; no
+  person checked the 50 documents. 16 of the 50 were marked as doubtful in advance, among them all 4 that are
   too strict with the setup used.
 
 ## Step 4: the test questions corrected us (2026-12-19)
@@ -74,3 +74,20 @@ Source: `results/step3_documents_test_v3_v1.json`.
 - The text template from the reranker's model card made the results worse (validation: 91.8 % instead of 93.3 %, interval
   of the difference includes 0). Our server probably adds it already. Together with finding 1: how a model is called
   must be measured on the server that is used.
+
+## Step 5a: the judge finds errors but is too strict (2026-12-19)
+
+- 150 RAGTruth test answers, run once: `gpt-oss-120b` agrees with people for 83.3 %, similarity with a threshold for 70.0 %
+  (+13.3 points, interval +5.3 to +21.3). It finds 93 % of the unsupported answers but also objects to 27 % of the good ones.
+- Reference: Claude Sonnet 5.5 81.3 %, Haiku 5.5 80.0 % on the same test answers; not measurably different. So the limit is
+  probably the task and the human marks, not that our judges are open models. All five models disagree with people on 13 of
+  150 answers; in at least one of them (audiobooks to or from the iPhone) people missed an error.
+- A majority vote of three judges gives the same 83.3 %: they share their mistakes (checked after the test run).
+- A judge with a clear weakness is still useful to compare models, not to decide about a single answer.
+- Reasoning matters for the judge: Qwen3.6-35B has 82 % with and 62 % without it, but needs 40 instead of 2 seconds.
+- A first prompt made all judges complain about introductions such as "based on the passages". Changed once, on validation.
+- Correct or not: 40 answers marked by Claude Opus 5.5 (Claude Code, thinking high), not by a person. Both judges agree with
+  it for 36 of 40, similarity for 27. The main judge is never too kind, 4 times too strict.
+- `gpt-oss-120b` names sources as 【2】: our page would have shown no source, and a judge could recognise its own answers.
+- The models differ a lot in saying "I don't know" although the answer exists (validation: 5 of 159 for `gpt-oss-120b`, 46
+  for DeepSeek-V4-Flash). Counts only, not yet marked.

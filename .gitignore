@@ -24,7 +24,8 @@ technical_report/*.fdb_latexmk
 technical_report/*.bbl
 technical_report/*.blg
 
-runs/03_policy_tagging/*.log
+runs/*/*.log
+runs/05a_judge/mark*
 
 data/vectors/
 *.synctex.gz

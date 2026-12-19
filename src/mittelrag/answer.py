@@ -56,6 +56,12 @@ def find_again(idx: index.Index, question: str, role: str | None, model: str) ->
     return passages, searches
 
 
+def same_sources(text: str) -> str:
+    """gpt-oss names its sources as 【2】 or 【2†L1-L4】. Written as [2], they work like those of the other models, and
+    the judge cannot recognise the model by them."""
+    return re.sub(r"【(\d+)(?:†[^】]*)?】", r"[\1]", text)
+
+
 def cited(text: str, count: int) -> list[int]:
     """The passage numbers named in an answer, in order. Numbers that do not exist are left out."""
     numbers = [int(n) for group in re.findall(r"\[(\d+(?:\s*,\s*\d+)*)\]", text) for n in group.split(",")]
@@ -68,7 +74,7 @@ def write(question: str, passages: list[dict], model: str = MODEL, prompt: str =
         return {"text": "", "answered": False, "cited": [], "model": model}
     content = (ROOT / "prompts" / f"{prompt}.md").read_text().format(passages=numbered(passages), question=question)
     reply = llm.chat(model, [{"role": "user", "content": content}], **options)
-    text = reply["text"].strip()
+    text = same_sources(reply["text"].strip())
     answered = bool(text) and NOT_FOUND not in text
     return {"text": text if answered else "", "answered": answered, "cited": cited(text, len(passages)),
             "model": model, "finish": reply["finish"], "output_tokens": reply["output_tokens"]}

@@ -10,7 +10,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 | 2 | Connector | done |
 | 3 | Policy tagging | done; labelling of all documents is running |
 | 4 | RAG and web service: 4a search benchmark (Q5), 4b first web page with a temporary model, 4c agentic search | 4a done; 4b works with a temporary model; 4c written, not yet on the page |
-| 5 | Evaluation: 5a check of the LLM judge (Q2), 5b answer benchmark, choose the model (Q3), 5c single or agentic (Q1) | open |
+| 5 | Evaluation: 5a check of the LLM judge (Q2), 5b answer benchmark, choose the model (Q3), 5c single or agentic (Q1) | 5a done; 5b: answers to the validation questions are there |
 | 6 | Agentic testing | open |
 | 7 | Model update and release gate (Q4) | open |
 | 8 | Docker, automatic tests, GitLab pipeline | open |
@@ -79,12 +79,20 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 ## Decisions waiting on you
 
-- Step 5a: which model judges the answers.
+- None.
 
 ## Log (latest; older entries in `docs/log.md`)
 
 ### 2026-12-19
 
+- **Judges chosen (5a)** — `gpt-oss-120b` is the main judge, Qwen3.6-35B with reasoning the second one. Test (150 RAGTruth
+  answers marked by people, run once): 83 % agreement, similarity with a threshold 70 %. It finds 93 % of the unsupported
+  answers but also objects to 27 % of the good ones. Two closed models as a reference (Claude Sonnet and Haiku 5.5) are not
+  measurably better. See `docs/step5_judge.md`.
+- **Is it correct? (5a)** — 40 answers marked by Claude Opus 5.5 instead of a person: both judges agree for 36, similarity for
+  27. In the report and on the results page.
+- **Corrected** — the docs said that the owner had checked 5 of the 50 document labels of step 3. No person has.
+- **Answers for 5b** — six models answered the 180 validation questions with the same passages.
 - **Search decided (4a)** — by words and by meaning (Qwen3-Embedding-4B) together, then the reranker. Decided on the 159
   validation questions, before the test questions were run: recall@10 93 %, by words only 81 %, by meaning only 83 %.
   The larger Octen-Embedding-8B is not measurably better (+0.2 points, 95 % interval −1.3 to +2.0) and is slower.

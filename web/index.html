@@ -200,6 +200,17 @@ async function showResults() {
         return [model, `${c.correct ?? 0} of 25`, c["too strict"] ?? 0, (c.leak ?? 0) + (c["wrong group"] ?? 0), `${r.secrets["second look"]} of 25`];
       })));
   }
+  if (data.judge) {
+    const rows = [...data.judge.table].sort((a, b) => b.agreement - a.agreement);
+    const role = name => name === data.judge.main ? " (main judge)" : name === data.judge.second ? " (second judge)"
+      : name.startsWith("Claude") ? " (closed, only for comparison)" : "";
+    place.append(el("h2", "", "Can a language model judge whether an answer is supported by its passages?"),
+      el("p", "soft", `Agreement with the marks of people, ${data.judge.answers} answers of the public dataset RAGTruth. Guessing gives 50 %. False alarm: a good answer is called unsupported. "Similarity" is the simple method that a judge has to beat.`),
+      table(["Judge", "Agreement", "Interval", "Errors found", "False alarms"], rows.map(r => [r.judge + role(r.judge),
+        {text: percent(r.agreement), best: r === rows[0]}, `${percent(r.low)} to ${percent(r.high)}`, percent(r.errors_found), percent(r.false_alarms)])));
+    if (data.correct) place.append(el("p", "soft", `Is the answer correct? On ${data.correct.answers} answers, the judges agree with the marks of Claude Opus 5.5 (not a person) for: ` +
+      data.correct.table.map(r => `${r.judge} ${percent(r.agreement)}`).join("; ") + "."));
+  }
 }
 
 document.querySelectorAll("[data-tab]").forEach(tab => tab.addEventListener("click", () => {

@@ -52,17 +52,22 @@ def post(model: str, path: str, body: dict) -> dict:
 def chat(model: str, messages: list[dict], **options) -> dict:
     """One answer: text, token counts, seconds and the model name that the server reports."""
     start = time.monotonic()
-    body = {"messages": messages, "temperature": 0, "cache": {"no-cache": True}, **options}  # never a stored answer
+    fixed = {} if get_model(model).get("plain") else {"temperature": 0, "cache": {"no-cache": True}}  # no stored answer
+    body = {"messages": messages, **fixed, **options}
     r = post(model, "/chat/completions", body)
     usage = r.get("usage") or {}
     return {"text": r["choices"][0]["message"]["content"] or "", "finish": r["choices"][0]["finish_reason"],
             "served_model": r.get("model"), "input_tokens": usage.get("prompt_tokens"),
-            "output_tokens": usage.get("completion_tokens"), "seconds": round(time.monotonic() - start, 2)}
+            "output_tokens": usage.get("completion_tokens"), "cost": usage.get("cost"), "seconds": round(time.monotonic() - start, 2)}
 
 
 def no_thinking(model: str) -> dict:
-    """Options that make a Qwen model answer at once, without reasoning first. Other models do not know them."""
-    return {"chat_template_kwargs": {"enable_thinking": False}} if "qwen" in model.lower() else {}
+    """Options that make a Qwen or DeepSeek model answer at once, without reasoning first. Other models do not know
+    them."""
+    name = model.lower()
+    if "qwen" in name:
+        return {"chat_template_kwargs": {"enable_thinking": False}}
+    return {"chat_template_kwargs": {"thinking": False}} if "deepseek" in name else {}
 
 
 def embed(model: str, texts: list[str]) -> list[list[float]]:

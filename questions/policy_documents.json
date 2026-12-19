@@ -1,6 +1,6 @@
 {
  "date": "2026-12-19",
- "note": "50 random documents of the enterprise dataset. Labelled by an AI assistant (Claude) with docs/step3_labels.md, before any of the compared models was asked. The owner checked 5 of the 16 doubtful ones (22, 27, 31, 42, 44) and agreed. 'doubtful': another person could decide differently.",
+ "note": "50 random documents of the enterprise dataset. Labelled by an AI assistant (Claude) with docs/step3_labels.md, before any of the compared models was asked. No person has checked these labels. 'doubtful': another person could decide differently.",
  "documents": [
   {
    "id": "doc_01",

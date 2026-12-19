@@ -1,0 +1,207 @@
+{
+ "marked_by": "Claude Opus 5.5 in Claude Code, thinking set to high (as reported by the owner)",
+ "date": "2026-12-19",
+ "note": "Not marked by a person. Marked with the rule of prompts/judge_correct_v1.md, before comparing with the two judges; for three answers (ger_072, ger_090, ger_111) the main judge's mark had been seen before. The answers are from step 5b, validation questions.",
+ "marks": {
+  "qst_0185": {
+   "correct": false,
+   "doubtful": false,
+   "reason": "us-east 45 % and eu-west 35 % instead of 40 % each"
+  },
+  "qst_0448": {
+   "correct": false,
+   "doubtful": false,
+   "reason": "Northstar Bank is missing"
+  },
+  "qst_0208": {
+   "correct": false,
+   "doubtful": false,
+   "reason": "neither 1,800 requests per second nor 60 seconds is named"
+  },
+  "qst_0291": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same requirement"
+  },
+  "ger_072": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same resolution and date"
+  },
+  "qst_0364": {
+   "correct": false,
+   "doubtful": true,
+   "reason": "one event name instead of the requested, completed and failed events; environment is missing"
+  },
+  "wix_112": {
+   "correct": false,
+   "doubtful": true,
+   "reason": "the 15 % fee of Wix and pausing are missing"
+  },
+  "qst_0429": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "no, enabled automatically; also names the outdated note"
+  },
+  "wix_103": {
+   "correct": false,
+   "doubtful": false,
+   "reason": "only the removal tool, which the user has already tried; redirects and a new crawl are missing"
+  },
+  "ger_111": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same colours"
+  },
+  "ger_090": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same duration"
+  },
+  "qst_0288": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same 10 %"
+  },
+  "ger_074": {
+   "correct": false,
+   "doubtful": false,
+   "reason": "other reasons than the known answer"
+  },
+  "qst_0180": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same name"
+  },
+  "wix_132": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same steps"
+  },
+  "qst_0385": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same cause and mitigations"
+  },
+  "wix_006": {
+   "correct": true,
+   "doubtful": true,
+   "reason": "same steps, only the final click on Save is missing"
+  },
+  "wix_051": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same steps"
+  },
+  "ger_054": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same day of remembrance"
+  },
+  "ger_041": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same description, plus two dishes"
+  },
+  "qst_0051": {
+   "correct": true,
+   "doubtful": true,
+   "reason": "all six fields, plus many from other documents"
+  },
+  "ger_148": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same purpose"
+  },
+  "ger_021": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "the same two German states; Austria is not one of them"
+  },
+  "ger_066": {
+   "correct": false,
+   "doubtful": false,
+   "reason": "another reason than the known answer"
+  },
+  "qst_0410": {
+   "correct": false,
+   "doubtful": false,
+   "reason": "cause is right, but the header's name and the 4,096 byte limit are missing"
+  },
+  "qst_0420": {
+   "correct": false,
+   "doubtful": true,
+   "reason": "names both rates and does not say clearly which one is valid"
+  },
+  "qst_0432": {
+   "correct": false,
+   "doubtful": false,
+   "reason": "another channel"
+  },
+  "wix_121": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "not refundable"
+  },
+  "wix_182": {
+   "correct": false,
+   "doubtful": false,
+   "reason": "does not say how to add a calendar"
+  },
+  "qst_0273": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same dates"
+  },
+  "qst_0353": {
+   "correct": false,
+   "doubtful": false,
+   "reason": "other minimum numbers of samples"
+  },
+  "qst_0144": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same 8 %"
+  },
+  "wix_093": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same steps"
+  },
+  "qst_0061": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same approach"
+  },
+  "wix_066": {
+   "correct": false,
+   "doubtful": false,
+   "reason": "no supported countries and no way to change provider or currency"
+  },
+  "qst_0008": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "under 10 minutes"
+  },
+  "qst_0345": {
+   "correct": false,
+   "doubtful": false,
+   "reason": "the position is right, but other documents and nothing about NDA and secure link"
+  },
+  "ger_108": {
+   "correct": false,
+   "doubtful": true,
+   "reason": "names the federal government as well as the states"
+  },
+  "wix_146": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same keys"
+  },
+  "qst_0411": {
+   "correct": true,
+   "doubtful": false,
+   "reason": "same 30 %"
+  }
+ }
+}

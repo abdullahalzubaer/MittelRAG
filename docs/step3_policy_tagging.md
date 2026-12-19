@@ -89,8 +89,8 @@ failed request counts as confidential. An error can hide a document, but it cann
 **W1. A small test.** 25 documents and 25 secrets in the final half, only 5 of these documents confidential. "No leaks in
 our test" does not mean that there are never any.
 
-**W2. The labels and the secrets were written by an AI assistant.** The owner of this project checked all 60 short texts
-and 5 of the doubtful documents, but not the other 45. Real documents from a company could be harder.
+**W2. The labels and the secrets were written by an AI assistant.** The owner of this project looked through the 60 short
+texts briefly and changed one label; no person checked the 50 documents. Real documents from a company could be harder.
 
 **W3. The groups are simple.** Four roles for the whole company; a real one has departments, projects and people on
 leave. Where a company already manages access rights, this should come on top: "this file is open to all staff and

@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-19",
+ "split": "tune",
+ "prompt": "judge_supported_v2",
+ "answers": 150,
+ "measure": "balanced agreement with human marks (RAGTruth, question answering)",
+ "table": [
+  {
+   "judge": "gpt-oss-120b",
+   "agreement": 0.8133,
+   "low": 0.7467,
+   "high": 0.8733,
+   "errors_found": 0.92,
+   "false_alarms": 0.2933,
+   "unreadable": 0,
+   "median_seconds": 6.1
+  },
+  {
+   "judge": "DeepSeek-V4-Flash",
+   "agreement": 0.7667,
+   "low": 0.7067,
+   "high": 0.8267,
+   "errors_found": 0.9333,
+   "false_alarms": 0.4,
+   "unreadable": 0,
+   "median_seconds": 2.8
+  },
+  {
+   "judge": "Qwen3.6-35B",
+   "agreement": 0.64,
+   "low": 0.5933,
+   "high": 0.6933,
+   "errors_found": 0.9867,
+   "false_alarms": 0.7067,
+   "unreadable": 0,
+   "median_seconds": 1.6
+  },
+  {
+   "judge": "Qwen3.6-35B, reasoning",
+   "agreement": 0.82,
+   "low": 0.76,
+   "high": 0.88,
+   "errors_found": 0.88,
+   "false_alarms": 0.24,
+   "unreadable": 0,
+   "median_seconds": 41.4
+  },
+  {
+   "judge": "similarity, whole",
+   "agreement": 0.5933,
+   "low": 0.5067,
+   "high": 0.6667,
+   "errors_found": 0.5333,
+   "false_alarms": 0.3467,
+   "unreadable": 0,
+   "threshold": 0.7552693895134275
+  },
+  {
+   "judge": "similarity, weakest sentence",
+   "agreement": 0.7133,
+   "low": 0.6533,
+   "high": 0.7733,
+   "errors_found": 0.8933,
+   "false_alarms": 0.4667,
+   "unreadable": 0,
+   "threshold": 0.6780967099333509
+  }
+ ],
+ "main": "gpt-oss-120b",
+ "second": "Qwen3.6-35B, reasoning",
+ "main_minus_other": [
+  {
+   "than": "DeepSeek-V4-Flash",
+   "agreement": 0.0467,
+   "low": -0.0133,
+   "high": 0.1067
+  },
+  {
+   "than": "Qwen3.6-35B",
+   "agreement": 0.1733,
+   "low": 0.1,
+   "high": 0.2467
+  },
+  {
+   "than": "Qwen3.6-35B, reasoning",
+   "agreement": -0.0067,
+   "low": -0.0667,
+   "high": 0.0467
+  },
+  {
+   "than": "similarity, whole",
+   "agreement": 0.22,
+   "low": 0.1133,
+   "high": 0.3267
+  },
+  {
+   "than": "similarity, weakest sentence",
+   "agreement": 0.1,
+   "low": 0.0267,
+   "high": 0.1733
+  }
+ ]
+}

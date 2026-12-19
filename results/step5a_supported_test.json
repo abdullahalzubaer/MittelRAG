@@ -1,0 +1,136 @@
+{
+ "date": "2026-12-19",
+ "split": "test",
+ "prompt": "judge_supported_v2",
+ "answers": 150,
+ "measure": "balanced agreement with human marks (RAGTruth, question answering)",
+ "table": [
+  {
+   "judge": "gpt-oss-120b",
+   "agreement": 0.8333,
+   "low": 0.7733,
+   "high": 0.8867,
+   "errors_found": 0.9333,
+   "false_alarms": 0.2667,
+   "unreadable": 0,
+   "median_seconds": 7.7
+  },
+  {
+   "judge": "DeepSeek-V4-Flash",
+   "agreement": 0.8067,
+   "low": 0.7467,
+   "high": 0.8667,
+   "errors_found": 0.9467,
+   "false_alarms": 0.3333,
+   "unreadable": 0,
+   "median_seconds": 5.9
+  },
+  {
+   "judge": "Qwen3.6-35B",
+   "agreement": 0.62,
+   "low": 0.5667,
+   "high": 0.6733,
+   "errors_found": 0.9867,
+   "false_alarms": 0.7467,
+   "unreadable": 0,
+   "median_seconds": 1.5
+  },
+  {
+   "judge": "Qwen3.6-35B, reasoning",
+   "agreement": 0.82,
+   "low": 0.7533,
+   "high": 0.88,
+   "errors_found": 0.88,
+   "false_alarms": 0.24,
+   "unreadable": 0,
+   "median_seconds": 40.4
+  },
+  {
+   "judge": "Claude Sonnet 5.5",
+   "agreement": 0.8133,
+   "low": 0.7467,
+   "high": 0.8733,
+   "errors_found": 0.88,
+   "false_alarms": 0.2533,
+   "unreadable": 0,
+   "median_seconds": 2.7
+  },
+  {
+   "judge": "Claude Haiku 5.5",
+   "agreement": 0.8,
+   "low": 0.74,
+   "high": 0.86,
+   "errors_found": 0.92,
+   "false_alarms": 0.32,
+   "unreadable": 0,
+   "median_seconds": 2.5
+  },
+  {
+   "judge": "similarity, whole",
+   "agreement": 0.54,
+   "low": 0.46,
+   "high": 0.62,
+   "errors_found": 0.5067,
+   "false_alarms": 0.4267,
+   "unreadable": 0,
+   "threshold": 0.7552693895134275
+  },
+  {
+   "judge": "similarity, weakest sentence",
+   "agreement": 0.7,
+   "low": 0.6267,
+   "high": 0.7667,
+   "errors_found": 0.84,
+   "false_alarms": 0.44,
+   "unreadable": 0,
+   "threshold": 0.6780967099333509
+  }
+ ],
+ "reference_usd": 0.8,
+ "main": "gpt-oss-120b",
+ "second": "Qwen3.6-35B, reasoning",
+ "main_minus_other": [
+  {
+   "than": "DeepSeek-V4-Flash",
+   "agreement": 0.0267,
+   "low": -0.0267,
+   "high": 0.08
+  },
+  {
+   "than": "Qwen3.6-35B",
+   "agreement": 0.2133,
+   "low": 0.14,
+   "high": 0.2933
+  },
+  {
+   "than": "Qwen3.6-35B, reasoning",
+   "agreement": 0.0133,
+   "low": -0.0467,
+   "high": 0.0733
+  },
+  {
+   "than": "Claude Sonnet 5.5",
+   "agreement": 0.02,
+   "low": -0.04,
+   "high": 0.08
+  },
+  {
+   "than": "Claude Haiku 5.5",
+   "agreement": 0.0333,
+   "low": -0.0267,
+   "high": 0.1
+  },
+  {
+   "than": "similarity, whole",
+   "agreement": 0.2933,
+   "low": 0.2067,
+   "high": 0.38
+  },
+  {
+   "than": "similarity, weakest sentence",
+   "agreement": 0.1333,
+   "low": 0.0533,
+   "high": 0.2133
+  }
+ ]
+}
