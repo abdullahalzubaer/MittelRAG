@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mittelrag"
 version = "0.1.0"
-description = "Small prototype: RAG for company documents with evaluation and a release gate"
+description = "End-to-end prototype: RAG for company documents with evaluation and a release gate"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 dependencies = ["httpx", "fastapi", "uvicorn", "pyyaml", "python-dotenv", "numpy", "pandas", "pyarrow", "bm25s", "PyStemmer", "pypdf", "qdrant-client"]

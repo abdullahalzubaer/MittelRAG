@@ -2,7 +2,7 @@
 
 ## Goal
 
-Build a small search assistant for company documents, measure how good it is, and show that a worse version cannot
+Build an end-to-end search assistant for company documents, measure how good it is, and show that a worse version cannot
 be released.
 
 ## Questions

@@ -33,8 +33,8 @@
 
 \begin{abstract}
 Small and mid-sized companies want to ask questions about their own documents. An assistant for this is only useful if it finds the
-right document, does not show it to the wrong person, and does not get worse unnoticed when a part of it is replaced. MittelRAG is a
-small working prototype: a connector, automatic access labels, hybrid search, a language model that may search again, and a web page.
+right document, does not show it to the wrong person, and does not get worse unnoticed when a part of it is replaced. MittelRAG is an
+end-to-end prototype: a connector, automatic access labels, hybrid search, a language model that may search again, and a web page.
 The main parts were compared with alternatives on public data with known answers. The search finds \recallChosen\,\% of the correct documents
 among the first ten. The labels caused no leak in a test with \tagDocs{} hidden secrets, but hid \tagStrict{} of \tagDocs{} documents too
 strictly. Of six open language models, the one used invented no answer on the test questions but is too careful: it stays silent for
@@ -407,7 +407,7 @@ one, and was blocked. The invented answer is a borderline case: it gives a part 
 
 \section{Conclusion and future work}\label{sec:conclusion}
 
-A small assistant for company documents can be built from open models, and small benchmarks help to choose its parts.
+An end-to-end assistant for company documents can be built from open models, and targeted benchmarks help to choose its parts.
 \textbf{RQ1:} hybrid search with a reranker, a model that rarely guesses, and further searches if something is missing. But no part is best
 everywhere: hybrid search does not help for every kind of document, and the model that invented no answer on the test is often silent.
 \textbf{RQ2:} yes in our small test, at the price of some labels that are too strict; so a person confirms the label of an uploaded document.

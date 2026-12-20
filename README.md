@@ -1,6 +1,6 @@
 # MittelRAG: company document search that blocks its own bad updates
 
-*Mittelstand* (German small and mid-sized companies) + *RAG*. A small prototype: a search assistant for company
+*Mittelstand* (German small and mid-sized companies) + *RAG*. An end-to-end prototype: a search assistant for company
 documents, its evaluation, and a release gate that blocks worse versions. All documents shown are invented or public.
 
 ![One question, asked in four roles: only HR and the managing director see the salary](docs/images/roles.png)
