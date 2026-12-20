@@ -14,9 +14,10 @@ documents ─► connector ─► policy tag ─► search ─► answer with so
 
 <details><summary><b>More pictures: release gate and monitoring</b></summary>
 
-![Release gate: eight versions on the same questions, with the decision for each](docs/images/gate.png)
+![Release gate: eight versions in the first exam, two in the second, with the decision for each](docs/images/gate.png)
 
-*The release gate on the validation questions: a new version that is worse is blocked, and the live one keeps running.*
+*The release gate: a new version must pass two exams. v4 passed the first one but was blocked in the second, because it invented an
+answer. So v1.1 stays live.*
 
 ![Monitoring: questions without an answer, waiting for a decision](docs/images/monitoring.png)
 

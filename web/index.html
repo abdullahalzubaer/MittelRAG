@@ -117,6 +117,7 @@
   .legend { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:13px; color:var(--soft); margin-bottom:8px }
   .legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px }
   .badge { display:inline-block; white-space:nowrap; border-radius:12px; padding:1px 10px; font-size:13px; font-weight:600 }
+  .later { display:block; margin-top:2px; font-size:12px; font-weight:600; color:var(--bad) }
   .badge.passed, .badge.live { background:var(--tint); color:var(--accent) } .badge.blocked { background:var(--bad-tint); color:var(--bad) }
   .numbers { margin:10px 0 }
   @media (max-width:640px) { .line { grid-template-columns:100px 1fr 70px; gap:10px; font-size:13px } }
@@ -606,13 +607,19 @@ function showGate(place, data) {
     rows.push([`${version.name} instead of ${run.old}`, version.about, {text: run.decision, best: run.decision === "passed"}, `${run.questions} ${label}`, cell(unsafe, unsafe.new), cell(invented, limit(invented)),
       cell(points, signed(points.new)), cell(broken, `${broken.new} (chance: ${broken.limit})`)]);
   }
-  for (const [split, label] of [["tune", "validation"], ["test", "test"]]) {
+  for (const [split, exam] of [["tune", "First exam: # validation questions. Only a version that passes takes the second exam."],
+    ["test", "Second exam: # separate test questions. Only a version that passes both exams may go live."]]) {
     const runs = data.gate.filter(v => v[split]).map(v => ({v, run: v[split]}));
     if (!runs.length) continue;
     const all = (run, name) => run.table.find(r => r.group === "all" && r.version === name), bars = [], first = runs[0];
     bars.push({name: first.run.old + (first.run.old === data.live ? "" : " (before)"), counts: all(first.run, first.run.old), badge: first.run.old === data.live ? el("span", "badge live", "live") : ""});
-    for (const {v, run} of runs) bars.push({name: `${v.name}: ${SHORT[v.name] ?? v.about}`, counts: all(run, v.name), badge: el("span", `badge ${run.decision}`, run.decision === "passed" ? "✓ passed" : "✗ blocked")});
-    place.append(el("p", "label", `${first.run.questions} ${label} questions`), parts(bars));
+    for (const {v, run} of runs) {
+      const badge = el("span"), later = split === "tune" && run.decision === "passed" && v.test?.decision === "blocked";
+      badge.append(el("span", `badge ${run.decision}`, run.decision === "passed" ? "✓ passed" : "✗ blocked"));
+      if (later) badge.append(el("span", "later", "✗ 2nd: blocked"));
+      bars.push({name: `${v.name}: ${SHORT[v.name] ?? v.about}`, counts: all(run, v.name), badge});
+    }
+    place.append(el("p", "label", exam.replace("#", first.run.questions)), parts(bars));
   }
   place.append(numbers(wide(table(["Version", "What is new", "Gate", "Questions", "Unsafe", "Invented", "Points of 100", "Right answers broken"], rows))));
   for (const version of data.gate) {
@@ -643,7 +650,7 @@ async function showResults() {
   }
   if (data.tagging) {
     place.append(el("h2", "", "Does the model label documents correctly?"),
-      el("p", "soft", "25 real documents, and 25 secrets hidden in other documents, after the second look. A leak: somebody can read what they should not."),
+      el("p", "soft", "25 documents, and 25 secrets hidden in other documents, after the second look. A leak: somebody can read what they should not."),
       table(["Model", "Correct", "Too strict", "Leaks", "Secrets found"], Object.entries(data.tagging.models).map(([model, r]) => {
         const c = r.documents["second look"];
         return [model, `${c.correct ?? 0} of 25`, c["too strict"] ?? 0, (c.leak ?? 0) + (c["wrong group"] ?? 0), `${r.secrets["second look"]} of 25`];

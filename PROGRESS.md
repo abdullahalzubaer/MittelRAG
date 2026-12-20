@@ -109,7 +109,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
   called "real"; the other embedding model was slightly better in the search test, which the text did not say.
 - **Monitoring (9)** — questions without an answer, slow answers, failures and thumbs down are shown in a new tab. A person decides:
   fine as it is, or a new test question. Nothing is saved about questions that were answered in time. See `docs/step9_monitoring.md`.
-- **Automatic checks (8)** — the project is on GitHub (private), and every upload is checked in about a minute. First findings: 60 known
+- **Automatic checks (8)** — the project is on GitHub, and every upload is checked in about a minute. First findings: 60 known
   security holes in packages that the app does not need; they are no longer inside. See `docs/step8_delivery.md`.
 - **Second exam of the release gate (7)** — 513 test questions, run once. v1.1 passed. v4 was blocked: 1 invented answer against 0. It is a
   borderline case, but the rule was not changed, as the result was known. See `docs/step7_release_gate.md`.
