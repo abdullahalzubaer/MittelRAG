@@ -15,7 +15,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 | 7 | Model update and release gate (RQ3) | done: v1.1 passed both exams and is live, v4 was blocked in the second one |
 | 8 | Docker, automatic checks on GitHub | done: one command starts the app; every upload is checked |
 | 9 | Monitoring | done: a tab shows what went wrong; a person decides what becomes a test question |
-| 10 | Technical report | complete for steps 1 to 7; open parts are marked "not done yet" (none may be left in the end) |
+| 10 | Technical report | done: 5 pages, every statement compared with the results and the code |
 
 ## What each step is, and why we do it
 
@@ -103,6 +103,10 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 ### 2026-12-20
 
+- **Licence and pictures** — MIT for our own work; the README lists which files hold parts of public datasets and under which licence.
+  Three pictures of the app are in the README.
+- **Technical report (10)** — final check. Corrected: "never invented an answer" holds only for the test questions; the synthetic documents were
+  called "real"; the other embedding model was slightly better in the search test, which the text did not say.
 - **Monitoring (9)** — questions without an answer, slow answers, failures and thumbs down are shown in a new tab. A person decides:
   fine as it is, or a new test question. Nothing is saved about questions that were answered in time. See `docs/step9_monitoring.md`.
 - **Automatic checks (8)** — the project is on GitHub (private), and every upload is checked in about a minute. First findings: 60 known

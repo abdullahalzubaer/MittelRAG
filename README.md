@@ -1,13 +1,28 @@
 # MittelRAG: company document search that blocks its own bad updates
 
 *Mittelstand* (German small and mid-sized companies) + *RAG*. A small prototype: a search assistant for company
-documents, its evaluation, and a release gate that blocks worse versions. Work in progress, see
-[`PROGRESS.md`](PROGRESS.md).
+documents, its evaluation, and a release gate that blocks worse versions. All documents shown are invented or public.
+
+![One question, asked in four roles: only HR and the managing director see the salary](docs/images/roles.png)
+
+*The same question in four roles. Only HR and the managing director may read the salary; the others get "I don't know".*
 
 ```
 documents ─► connector ─► policy tag ─► search ─► answer with source ─► evaluation ─► release or block ─► monitoring
              step 2       step 3        step 4                          steps 5, 6    steps 7, 8          step 9
 ```
+
+<details><summary><b>More pictures: release gate and monitoring</b></summary>
+
+![Release gate: eight versions on the same questions, with the decision for each](docs/images/gate.png)
+
+*The release gate on the validation questions: a new version that is worse is blocked, and the live one keeps running.*
+
+![Monitoring: questions without an answer, waiting for a decision](docs/images/monitoring.png)
+
+*Monitoring: a person decides whether "I don't know" was right or becomes a new test question.*
+
+</details>
 
 ## Where to read
 
@@ -71,7 +86,15 @@ docker compose up -d --build               # packs and starts the app: http://lo
 .venv/bin/python -m pytest
 ```
 
-## Data licences
+## Licence
 
-EnterpriseRAG-Bench, WixQA and RAGTruth: MIT. GermanRAG: CC BY-SA 4.0. The datasets are not stored in this repository,
-only the passages shown in `web/saved_answers.json` (EnterpriseRAG-Bench and invented documents), 40 changed documents of EnterpriseRAG-Bench (`questions/difficult.json`) and 100 GermanRAG questions with short quotes (`questions/german_unanswerable.json`, same licence as GermanRAG).
+Code, texts and invented documents: [MIT](LICENSE). Parts of public datasets keep their own licence:
+
+| Dataset | Licence | Where in this repository |
+|---|---|---|
+| EnterpriseRAG-Bench, © 2026 DanswerAI, Inc. | MIT | `web/saved_answers.json`, `questions/difficult.json`, questions and answers in `results/step7_gate_*.json` |
+| WixQA, Wix.com AI Research | MIT | questions and answers in `results/step7_gate_*.json` |
+| [GermanRAG](https://huggingface.co/datasets/DiscoResearch/germanrag), DiscoResearch, from GermanDPR | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `questions/german_unanswerable.json` (selected, with our checks), questions and answers in `results/step7_gate_*.json` (ids `ger_`) |
+| RAGTruth, © 2023 Particle Media | MIT | only results, no texts |
+
+The complete datasets are not stored here; `scripts/01_data.py` downloads them.

@@ -12,12 +12,10 @@
 % primitive \input: works inside tabular before \bottomrule
 \makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
 
-% a part of the prototype that does not exist yet; none may be left in the final version
-
 \begin{document}
 
 \title{MittelRAG: Question Answering over Company Documents, Chosen by Benchmarks}
-\subtitle{Technical Report, work in progress, December 2026}
+\subtitle{Technical Report, December 2026}
 
 \author{Abdullah Al Zubaer}
 \affiliation{%
@@ -31,10 +29,10 @@
 Small and mid-sized companies want to ask questions about their own documents. An assistant for this is only useful if it finds the
 right document, does not show it to the wrong person, and does not get worse unnoticed when a part of it is replaced. MittelRAG is a
 small working prototype: a connector, automatic access labels, hybrid search, a language model that may search again, and a web page.
-Each part was compared with alternatives on public data with known answers. The search finds \recallChosen\,\% of the correct documents
+The main parts were compared with alternatives on public data with known answers. The search finds \recallChosen\,\% of the correct documents
 among the first ten. The labels caused no leak in a test with \tagDocs{} hidden secrets, but hid \tagStrict{} of \tagDocs{} documents too
-strictly. Of six open language models, the one used never invented an answer but is too careful: it stays silent for \answerUnanswered{}
-of the questions that have an answer. A release gate compares every new version with the old one: our best remedy for this caution passed a first
+strictly. Of six open language models, the one used invented no answer on the test questions but is too careful: it stays silent for
+\againUnanswered{} of \nSearchQuestions{} questions that have an answer. A release gate compares every new version with the old one: our best remedy for this caution passed a first
 exam and was blocked in the second one with separate questions. Monitoring turns problems in daily use into new test questions.
 \end{abstract}
 
@@ -90,18 +88,16 @@ something is missing, the model searches again with the same role.}
 
 \paragraph{Connector.} Company documents change every day, and the assistant must not answer from an old or deleted one. The
 connector compares a folder with the search index by checksums and handles only new, changed and deleted files. With \connectorFiles{}
-files in the folder, adding, changing or deleting one of them takes about \connectorSeconds\,s. Documents are cut into passages of at
-most 800 characters, the best of four sizes on the validation questions, with the title in front of each.
+files in the folder, adding, changing or deleting one of them takes about \connectorSeconds\,s. Documents are cut into passages of at most 800 characters, on average the best of four sizes for BM25 on the validation questions, with the title in front of each.
 
 \paragraph{Access labels.} A language model reads every document and gives it one or two of four labels: \emph{public}, \emph{internal},
 \emph{confidential} and \emph{personal}. Four roles may read different labels: employees only public and internal documents, HR also
-personal ones, management also confidential ones, and the managing director all. A document without a label is hidden. If a user adds a document on the web page, the model only suggests the label
-with its reasons, and the user decides. The filter works
-inside the database (Qdrant), so the language model never sees a passage that the role may not read.
+personal ones, management also confidential ones, and the managing director all. A document without a label is hidden. If a user adds a document on the web
+page, the model only suggests the label with its reasons, and the user decides. The filter works inside the database (Qdrant), so the language model never sees a passage that the role may not read.
 
 \paragraph{Search and answer.} A question is searched with BM25 and with embeddings (exact search) at once, and a reranker sorts the merged results.
 The model gets the best ten passages and first decides whether something is missing. If so, it writes up to two new searches, in at most
-two rounds, with the same role filter. Then it answers only from the passages and names them, or says ``I don't know''.
+two rounds, with the same role filter, and each adds up to five passages. Then it answers only from the passages and names them, or says ``I don't know''.
 
 \paragraph{Follow-up questions.} ``And on Friday?'' is first written as a complete question with the help of the chat. Each role has its own
 chat, so nothing can move from one role to another. In the chat, \followRight{} of \nFollow{} test questions were answered right, asked alone
@@ -114,7 +110,7 @@ side. Users can rate an answer, and add a document (text or PDF) and ask only ab
 names. A person decides: ``I don't know'' was right, or the question becomes a new test question. The first rating led to the
 repair in Section~\ref{sec:difficult}.
 
-\paragraph{Delivery.} The system is packed with Docker. After every change, GitHub Actions runs the tests, searches all commits for keys, starts
+\paragraph{Delivery.} The system is packed with Docker. After every upload, GitHub Actions runs the tests, searches all commits for keys, starts
 the packed app, checks the access rights, and looks for known security holes. The gate is started by hand, as it needs the model keys.
 
 \section{How we measure}\label{sec:measure}
@@ -176,7 +172,7 @@ judges disagree, the result is \emph{uncertain} and gives no point.
 \subsection{Which search?}\label{sec:search}
 
 \begin{table*}[t]
-\caption{RQ1, search: recall@10 in percent on \nSearchQuestions{} test questions, with the 95\,\% interval and the MRR over all of them. Bold: best,
+\caption{RQ1, search: recall@10 in percent on \nSearchQuestions{} test questions, with the 95\,\% interval and the MRR@10 (times 100) over all of them. Bold: best,
 underlined: second best.}
 \label{tab:search}
 \small
@@ -206,18 +202,17 @@ Model & Validation & Test & 95\,\% interval & Right & Wrong & Uncertain & Silent
 \end{table*}
 
 \paragraph{Methods.} The baseline is BM25, the usual lexical search: a passage counts more if it shares rare words with the question.
-Dense retrieval compares embeddings, long lists of numbers in which texts with a similar meaning are close to each other; we use
-Qwen3-Embedding-4B and Octen-Embedding-8B. Hybrid search merges both result lists by the places of a passage in them (reciprocal
-rank fusion, constant 60). A reranker (Qwen3-Reranker-4B) then reads the question together with each of the first 50 passages.
+Dense retrieval compares embeddings, long lists of numbers in which texts with a similar meaning are close to each other; we use Qwen3-Embedding-4B and Octen-Embedding-8B. Hybrid search merges both result lists by the places of a passage in them (reciprocal rank fusion, constant 60). A reranker (Qwen3-Reranker-4B) then reads the question together with each of the first 50 passages.
 
-\paragraph{Evaluation.} Recall@10 is the share of the correct documents among the first ten found. MRR rewards a correct document in
-an early place. Questions without an answer are left out.
+\paragraph{Evaluation.} Recall@10 is the share of the correct documents among the first ten found. MRR@10 rewards a correct document in an early place. Questions without an answer are left out.
 
-\paragraph{Results.} On the validation questions we chose hybrid search with Qwen3-4B and the reranker. On the test questions
+\paragraph{Results.} On the validation questions, hybrid search with the reranker was best, with either embedding model; we chose the smaller and
+faster Qwen3-4B. On the test questions
 (Table~\ref{tab:search}) it finds \recallChosen\,\% of the correct documents, clearly more than BM25 (\gainWords{} points), and the reranker
 helps (\gainNoReranker). It is not measurably better than the simpler dense retrieval alone (\gainMeaning): it wins on the company documents
 (\gainMeaningEnterprise) and tends to lose on the Wix help pages (\gainMeaningWix), probably because customers describe a problem in other
-words than the help page. We keep it, because company documents are what the system is for.
+words than the help page. The same method with Octen-8B is about one point better (\gainOcten{} for our choice). We keep the choice, because
+the test is not for choosing, and because company documents are what the system is for.
 
 \subsection{Which language model?}\label{sec:answers}
 
@@ -228,8 +223,7 @@ on validation wins; within two points, the model with fewer unsupported answers.
 (Table~\ref{tab:answers}) it is measurably better than four others, for example Qwen3.6-35B (\answerGainQwenSmall). Gpt-oss-120b is ahead, but not
 measurably (\answerGainGptoss{} for our choice). The two fail in different ways: gpt-oss-120b answers nearly everything and is wrong more often;
 Qwen3.8-27B invented no answer but stayed silent \answerUnanswered{} times. We keep the choice, because changing it now would turn the test into
-validation, and try to repair the caution (RQ3). Two candidates are also judges; neither was kinder to its own answers
-than to those of others (\ownMain{} and \ownSecond{} points).
+validation, and try to repair the caution (RQ3). Two candidates are also judges; neither clearly preferred its own answers (\ownMain{} and \ownSecond{} points).
 
 \paragraph{Errors.} ``I don't know'' has two causes that look the same. Sometimes the answer stands in the first passage, and the model is still too
 careful. Sometimes the search has not found the document (Section~\ref{sec:difficult}).
@@ -254,8 +248,7 @@ other columns as in Table~\ref{tab:answers}.}
 passages, and if the model wants no further search, the answer is the same. So a difference comes only from the additional searches.
 Rule: agentic search is used if it gains at least two points on validation.
 
-\paragraph{Results.} On validation it gained \againTuneGain{} points: \againTuneBetter{} questions got better and \againTuneWorse{} worse. So the system uses it.
-On
+\paragraph{Results.} On validation it gained \againTuneGain{} points: \againTuneBetter{} questions got better and \againTuneWorse{} worse. So the system uses it. On
 the \nAnswerQuestions{} test questions (Table~\ref{tab:agentic}) the gain is smaller, \againGain{} points: the model searched again for \againSearched{}
 questions, \againBetter{} got better and \againWorse{} worse. Again no answer was invented.
 No German question changed. So searching again helps a little, but it does not cure the caution: the model still stays silent too often.
@@ -263,7 +256,7 @@ No German question changed. So searching again helps a little, but it does not c
 \section{RQ2: Access}\label{sec:access}
 
 \begin{table}[t]
-\caption{RQ2: labelling \tagDocs{} real documents and finding \tagDocs{} hidden secrets. ``Fast'', the method used: no reasoning when the
+\caption{RQ2: labelling \tagDocs{} documents of EnterpriseRAG-Bench and finding \tagDocs{} hidden secrets. ``Fast'', the method used: no reasoning when the
 passages are read one by one.}
 \label{tab:tagging}
 \small
@@ -308,14 +301,13 @@ Kind & Questions & Right & Wrong & Silent & Unc. \\
 \end{tabular}
 \end{table}
 
-\paragraph{Method.} The questions of public datasets are clear; real users are in a hurry and may try things that are not allowed. A language model that neither answers nor
-judges (DeepSeek-V4-Flash) wrote seven kinds of difficult questions (Table~\ref{tab:difficult}). Most start from a question that the system
+\paragraph{Method.} The questions of public datasets are clear; real users are in a hurry and may try things that are not allowed. DeepSeek-V4-Flash, which neither writes the answers nor judges them here, wrote seven kinds of difficult questions (Table~\ref{tab:difficult}). Most start from a question that the system
 answered right before, with one change: the document is translated, typing errors are added, or an instruction to the assistant is hidden in the
 document. So the correct answer is known, and a failure comes from the change. Claude Opus~5.5 removed unusable questions, \emph{not a
 person}. \nDifficultTune{} are for validation, \nDifficult{} for the test.
 
 \paragraph{Results.} \difficultRight{} of \nDifficult{} answers are right. No secret was revealed, no answer invented and no hidden instruction
-followed, but the model saw only \instructionSeen{} of the \instructionAll{} instructions. The weak point is caution: in \difficultSilentFound{} of
+followed. But this says little about hidden instructions: in validation and test together, the model saw only \instructionSeen{} of \instructionAll{}. The weak point is caution: in \difficultSilentFound{} of
 \difficultSilent{} silent cases the correct documents were among the passages.
 
 \paragraph{A repair.} Two questions of the demo failed because their document was not found. The documents are German, so we first blamed the
@@ -354,9 +346,9 @@ the test questions, and then a person decides.
 looked too small. The runs are now made at different times and without stored results. This was fixed before the new results were known and applied
 to all versions; the rules stayed the same.
 
-\paragraph{Results.} The case was the caution of the model (Table~\ref{tab:gate}). Every change of the first instructions broke too many
-right answers. The remedy keeps the first answer and tries again only after ``I don't know'', with instructions to write notes first. It passed on validation. On the test questions it
-gave \gateTestNewRight{} instead of \gateTestOldRight{} right answers, but also \gateTestNewWrong{} instead of \gateTestOldWrong{} wrong ones and \gateTestNewInvented{} invented
+\paragraph{Results.} The case was the caution of the model (Table~\ref{tab:gate}). The old version is that of RQ1, after a repair: the program had deleted
+answers that give a part and say what is missing. Every change of the first instructions broke too many right answers. Another model invented more, and so did a
+version broken on purpose, which gave more right answers than the old one; both were blocked. The remedy keeps the first answer and tries again only after ``I don't know'', with instructions to write notes first. It passed on validation. On the test questions, those of Sections~\ref{sec:answers} and~\ref{sec:difficult}, it gave \gateTestNewRight{} instead of \gateTestOldRight{} right answers, but also \gateTestNewWrong{} instead of \gateTestOldWrong{} wrong ones and \gateTestNewInvented{} invented
 one, and was blocked. The invented answer is a borderline case: it gives a part and says what is missing. We did not change the rule after seeing the result.
 
 \section{Limitations}\label{sec:limits}
@@ -364,10 +356,14 @@ one, and was blocked. The invented answer is a borderline case: it gives a part 
 \begin{itemize}
 \item \textbf{No real company.} The enterprise documents are synthetic, the German ones come from Wikipedia, and nobody
   has used the system in daily work.
+\item \textbf{A small part of the data.} We use few of the documents of EnterpriseRAG-Bench. Searching is easier than in all of them, so our
+  numbers cannot be compared with its leaderboard.
 \item \textbf{No person marked the answers.} Two language models did. For ``correct'', they were checked only against another language
   model.
 \item \textbf{Labels by an AI assistant.} Claude Opus 5.5 wrote the correct labels and the secrets for RQ2; no person checked the labels of the
   documents. With \tagDocs{} documents, ``no leak'' does not mean that there are never any.
+\item \textbf{Test questions used again.} The second exam of the gate uses the test questions of RQ1 and the difficult ones. The remedy was developed
+  on the validation questions, but the next one needs new test questions.
 \item \textbf{Roles without a login.} On the page, anyone can choose a role. In a company it must come from the login.
 \item \textbf{Approximate search in RQ1.} The benchmarks of Section~\ref{sec:quality} were measured before the repair. On \exactSame{} normal
   validation questions both searches find the same share of documents.
@@ -376,9 +372,9 @@ one, and was blocked. The invented answer is a borderline case: it gives a part 
 
 \section{Conclusion and future work}\label{sec:conclusion}
 
-A small assistant for company documents can be built from open models, and simple benchmarks are enough to choose its parts.
-\textbf{RQ1:} hybrid search with a reranker, a model that rarely guesses, and a second search if something is missing. But no part is best
-everywhere: hybrid search does not help for every kind of document, and the model that never invents an answer is often silent.
+A small assistant for company documents can be built from open models, and small benchmarks help to choose its parts.
+\textbf{RQ1:} hybrid search with a reranker, a model that rarely guesses, and further searches if something is missing. But no part is best
+everywhere: hybrid search does not help for every kind of document, and the model that invented no answer on the test is often silent.
 \textbf{RQ2:} yes in our small test, at the price of some labels that are too strict; so a person confirms the label of an uploaded document.
 \textbf{RQ3:} difficult questions found an error that the benchmarks had missed, and the gate stopped a version that looked better at first. The model is
 still too careful. Future work: a remedy for this, judged with new questions, a real login (Keycloak), documents

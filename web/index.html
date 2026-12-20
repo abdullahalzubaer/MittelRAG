@@ -101,7 +101,7 @@
   th, td { padding:8px 14px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; font-variant-numeric:tabular-nums }
   th:first-child, td:first-child { text-align:left } tr:last-child td { border-bottom:0 } th { color:var(--soft); font-weight:600 }
   .chart { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin-top:12px; font-size:15px }
-  .line { display:grid; grid-template-columns:minmax(90px,260px) 1fr 92px; gap:18px; align-items:center; min-height:34px }
+  .line { display:grid; grid-template-columns:minmax(90px,260px) 1fr 104px; gap:18px; align-items:center; min-height:34px }
   .line > b { text-align:right; font-weight:400; font-variant-numeric:tabular-nums } .used > span, .used > b { font-weight:700 }
   .track { position:relative; height:100% } .track i { position:absolute }
   .grid { top:0; bottom:0; width:1px; background:var(--line); opacity:.7 }
@@ -116,7 +116,7 @@
   .bar i.right, .bar i.wrong { color:var(--on-accent) }
   .legend { display:flex; flex-wrap:wrap; gap:4px 18px; font-size:13px; color:var(--soft); margin-bottom:8px }
   .legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px }
-  .badge { display:inline-block; border-radius:12px; padding:1px 10px; font-size:13px; font-weight:600 }
+  .badge { display:inline-block; white-space:nowrap; border-radius:12px; padding:1px 10px; font-size:13px; font-weight:600 }
   .badge.passed, .badge.live { background:var(--tint); color:var(--accent) } .badge.blocked { background:var(--bad-tint); color:var(--bad) }
   .numbers { margin:10px 0 }
   @media (max-width:640px) { .line { grid-template-columns:100px 1fr 70px; gap:10px; font-size:13px } }

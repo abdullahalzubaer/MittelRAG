@@ -215,6 +215,7 @@ def agentic() -> str:
                                 for label, r in (("One search", rows["single"]), ("Agentic (used)", rows["agentic"]))])
     gain = test["agentic_minus_single"][0]
     return text + macro("againDone", 1) + macro("againSearched", test["searched_again"]) + \
+        macro("againUnanswered", rows["agentic"]["unanswered"]) + \
         macro("againBetter", gain["better"]) + macro("againWorse", gain["worse"]) + \
         macro("againGain", f"${100 * gain['points']:+.1f}$ [${100 * gain['low']:+.1f}$, ${100 * gain['high']:+.1f}$]")
 
