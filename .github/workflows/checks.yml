@@ -1,0 +1,52 @@
+# Runs after every upload (push), and once a week because new security holes become known without any change of our code.
+# The same checks on a laptop: docs/step8_delivery.md. The release gate is not here: it needs the keys for the models.
+name: checks
+
+on:
+  push:
+  pull_request:
+  schedule: [{cron: "0 6 * * 1"}]
+  workflow_dispatch:
+
+permissions: {contents: read}        # the checks can read the code and change nothing
+env: {PYTHONUNBUFFERED: "1"}
+
+jobs:
+  code:
+    name: Tests, style, report numbers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1        # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0    # v7.1.0
+        with: {python-version: "3.10", cache: pip, cache-dependency-path: requirements.lock}
+      - run: pip install -r requirements.lock && pip install --no-deps -e .
+      - run: ruff check .
+      - run: pytest -rs
+      - name: Every number in the report and README comes from results/
+        run: python scripts/make_report.py && git diff --exit-code
+
+  keys:
+    name: No keys in any commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1        # v7.0.1
+        with: {fetch-depth: 0}       # all commits, not only the last one
+      - run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --redact --verbose --no-banner   # v8.30.1
+
+  app:
+    name: App starts, known security holes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1        # v7.0.1
+      - run: docker compose up -d --build
+      - name: The app answers, and keeps the access rights (without models, so with saved answers)
+        run: python3 scripts/08_check_app.py
+      - name: Known security holes in the Python packages inside the app
+        run: |
+          docker compose exec -T app python -c "from importlib.metadata import distributions as d; print(*sorted(p.name + '==' + p.version for p in d()), sep='\n')" | tee installed.txt
+          pipx run pip-audit==2.10.1 -r installed.txt --no-deps --disable-pip
+      - if: failure()
+        run: docker compose logs --tail 100

@@ -6,10 +6,12 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 
 # The packages first: they change rarely, so a change of our code does not install them again.
-# The tools for tests, data preparation and plots are left out, the service does not need them.
+# The tools for tests, data preparation and plots are left out, and the installer is removed at the end: what is not
+# inside cannot have a security hole.
 COPY requirements.lock .
-RUN grep -vE '^(pandas|pyarrow|matplotlib|contourpy|cycler|fonttools|kiwisolver|pyparsing|pytest|pluggy|iniconfig|ruff)==' requirements.lock > service.lock \
-    && pip install --no-cache-dir --no-deps -r service.lock
+RUN grep -vE '^(pandas|pyarrow|matplotlib|contourpy|cycler|fonttools|kiwisolver|pillow|pyparsing|pytest|pluggy|iniconfig|ruff)==' requirements.lock > service.lock \
+    && pip install --no-cache-dir --no-deps -r service.lock \
+    && pip uninstall -y --root-user-action=ignore setuptools wheel pip
 
 COPY pyproject.toml versions.yaml endpoints.yaml ./
 COPY src src
