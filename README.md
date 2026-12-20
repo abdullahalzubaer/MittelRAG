@@ -24,7 +24,7 @@ documents ─► connector ─► policy tag ─► search ─► answer with so
 | 5d | Follow-up questions | [`step5_follow_up.md`](docs/step5_follow_up.md) | [`05d_follow_up.py`](scripts/05d_follow_up.py) |
 | 6 | Difficult questions, written by a language model | [`step6_difficult.md`](docs/step6_difficult.md) | [`06a_write_difficult.py`](scripts/06a_write_difficult.py), [`06b_difficult.py`](scripts/06b_difficult.py), [`06c_language_search.py`](scripts/06c_language_search.py), [`06d_exact_search.py`](scripts/06d_exact_search.py) |
 | 7 | Release gate: may a new version replace the old one? | [`step7_release_gate.md`](docs/step7_release_gate.md) | [`07_release_gate.py`](scripts/07_release_gate.py), [`gate.py`](src/mittelrag/gate.py) |
-| 8 | Delivery: Docker (done), automatic pipeline (open) | [`step8_delivery.md`](docs/step8_delivery.md) | [`Dockerfile`](Dockerfile), [`compose.yaml`](compose.yaml) |
+| 8 | Delivery: Docker, automatic checks on GitHub (done) | [`step8_delivery.md`](docs/step8_delivery.md) | [`Dockerfile`](Dockerfile), [`compose.yaml`](compose.yaml), [`checks.yml`](.github/workflows/checks.yml) |
 
 Also: [`RESEARCH.md`](RESEARCH.md) (questions, data, limitations), [`PROGRESS.md`](PROGRESS.md) (status, log),
 [`AGENTS.md`](AGENTS.md) (rules for this repo).

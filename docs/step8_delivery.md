@@ -2,7 +2,7 @@
 
 # Step 8: delivery
 
-**Status:** Docker is done and tested. The automatic pipeline (GitLab) is open.
+**Status:** done (2026-12-20). The app runs in Docker, and GitHub checks every upload automatically.
 
 **Why:** until now, the app ran only while somebody had started it by hand on this laptop. With Docker, one command starts everything, on
 every computer that has Docker, and it starts again by itself after a crash or a restart of the computer.
@@ -18,7 +18,7 @@ docker compose down              # stop; the data stays
 
 | Part | Where | Why |
 |---|---|---|
-| Web service, instructions, results | in the package (286 MB) | one package = one fixed version |
+| Web service, instructions, results | in the package (265 MB) | one package = one fixed version |
 | Database | its own package, Qdrant | unchanged since step 2 |
 | Company documents, ratings, reasons for labels | folders on this computer | they survive an update and are never in the package |
 | Keys | `.env`, given at the start | a package can be copied, so it must not hold keys |
@@ -48,3 +48,39 @@ is always what was packed.
 | The program ends unexpectedly | running again after about 2 seconds |
 
 One try per test. A model server that is reachable but very slow was not tested.
+
+## The pipeline: automatic checks after every upload
+
+**What:** GitHub (GitHub Actions, [`checks.yml`](../.github/workflows/checks.yml)) takes a fresh computer and runs three jobs at the same
+time, about one minute in total. **Why:** mistakes are found before they reach the app, and it shows that the project does not only work on
+one laptop. It also runs every Monday, because new security holes become known without any change of our code.
+
+| Job | Checks | Finds, for example |
+|---|---|---|
+| Tests, style, report numbers | `pytest`, `ruff`; writes the report numbers again from `results/` and compares | a broken function; a number changed by hand |
+| No keys in any commit | `gitleaks` reads all commits | a key uploaded by mistake, also if it was deleted later |
+| App starts, known security holes | builds and starts the package, asks one question in all four roles, compares the packages inside with a public list of known holes (`pip-audit`) | an employee sees a salary; an outdated package |
+
+**What it found on the first day**
+
+| Finding | What we did |
+|---|---|
+| 42 known security holes in `pillow` (images), which only the plots need; 18 in the installer tools | both are no longer in the package: 60 known holes before, 0 now |
+| A possible key in the texts of step 3 | an invented example; written down as an exception in `.gitleaksignore` |
+
+**Does the check really notice a mistake?** We put the salary into the saved answer of the employee on purpose: the check failed, as it must.
+
+**What it does not do**
+- **The release gate (step 7) is started by hand.** It needs the keys for the models, and they should not be on GitHub.
+- The check of the app runs without models and documents, so it uses the saved answers. It tests the app, not how good the answers are.
+- 10 of the 127 tests need the datasets and are skipped there; they run on the laptop.
+- `pillow` is still installed on the laptop for the plots. The new version needs Python 3.11 or later, and this project uses 3.10, which no
+  longer gets security updates since October 2026. **Moving to a newer Python is open.**
+- The operating system inside the package is not checked.
+
+**The same checks by hand**
+
+```bash
+.venv/bin/ruff check . && .venv/bin/python -m pytest
+python3 scripts/08_check_app.py      # asks the running app; with models it gets new answers
+```

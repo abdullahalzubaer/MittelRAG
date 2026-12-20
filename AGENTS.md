@@ -25,4 +25,4 @@ Keep the log short: move older log entries to `docs/log.md`. Questions and limit
 - **Numbers** in README and report come from `results/` through `scripts/make_report.py`, never typed by hand.
 - **Honesty.** Report what failed too. Findings for the report are collected in `technical_report/notes.md`.
 - **This repo will be public.** No personal notes, no names of other people, no information that is not public, no keys.
-- No git commits or pushes unless the owner asks.
+- No git commits or pushes unless the owner asks. After a push, look at the checks on GitHub.

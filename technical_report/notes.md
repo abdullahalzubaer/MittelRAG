@@ -158,3 +158,6 @@ Source: `results/step3_documents_test_v3_v1.json`.
 
 - Without internet, the saved answer came only after 122 seconds: 7 tries with growing pauses, made for long benchmark runs. With 2 tries
   for the web page: 2 seconds. Found only because the failure was really tested.
+- The first automatic security check found 60 known holes, all in packages that the running app does not need (a plotting library's image
+  package and the installer tools). Leaving them out was enough; no update was needed.
+- The release gate does not run on GitHub: it needs the model keys. The pipeline tests the app with saved answers, not their quality.

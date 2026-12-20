@@ -115,7 +115,8 @@ side. Users can rate an answer, and add a document (text or PDF) and ask only ab
 are stored, without a name. The first rating led to the repair in Section~\ref{sec:difficult}. \notdone A page that shows
 ratings, failed searches and slow answers, and turns them into new test questions.
 
-\paragraph{Delivery.} \notdone The system will be packed with Docker, and a GitLab pipeline will run the tests and the gate after every change.
+\paragraph{Delivery.} The system is packed with Docker. After every change, GitHub Actions runs the tests, searches all commits for keys, starts
+the packed app, checks the access rights, and looks for known security holes. The gate is started by hand, as it needs the model keys.
 
 \section{How we measure}\label{sec:measure}
 

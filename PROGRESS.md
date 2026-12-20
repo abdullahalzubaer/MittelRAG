@@ -13,7 +13,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 | 5 | Evaluation: 5a check of the LLM judge, 5b answer benchmark, choose the model (RQ1), 5c single or agentic (RQ1), 5d follow-up questions | done: `qwen38-27b`, agentic search and follow-up questions are used |
 | 6 | Agentic testing: difficult questions (RQ3) | done: 166 questions; exact search repairs a search error |
 | 7 | Model update and release gate (RQ3) | done: v1.1 passed both exams and is live, v4 was blocked in the second one |
-| 8 | Docker, automatic tests, GitLab pipeline | Docker done and tested; pipeline open |
+| 8 | Docker, automatic checks on GitHub | done: one command starts the app; every upload is checked |
 | 9 | Monitoring | ratings of answers are saved (thumbs up and down); the rest is open |
 | 10 | Technical report | complete for steps 1 to 7; open parts are marked "not done yet" (none may be left in the end) |
 
@@ -65,9 +65,9 @@ What is done, what is open, what needs a decision, and why each step exists. Que
   remedy v4 (a second try after "I don't know") passed there, but was blocked on the test questions: 29 more right answers, but
   also 15 more wrong ones and 1 invented. The gate did its work; the weakness stays.
 
-**8. Docker, automatic tests, GitLab pipeline**
-- *What:* packs the system so that it runs anywhere, and checks every code change automatically: tests, security, speed,
-  and what happens if a model is down.
+**8. Docker, automatic checks on GitHub**
+- *What:* packs the system so that it runs anywhere, and checks every code change automatically: tests, keys uploaded by mistake, known
+  security holes, and whether the app starts and keeps the access rights. The release gate is started by hand, as it needs the keys.
 - *Why:* mistakes should be found before users see them, not after.
 
 **9. Monitoring**
@@ -81,6 +81,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 ## Future work (only if time is left at the end)
 
+- **A newer Python** — *What:* from 3.10 to 3.12 or later, with all tests again. *Why:* 3.10 gets no security updates since October 2026.
 - **Login with Keycloak, running locally in Docker**
   - *What:* people sign in, and the assistant reads their role from the login instead of from the menu on the page.
   - *Why:* today the role is only a claim: anyone can choose "managing director". That is fine for a demo on one laptop
@@ -102,6 +103,8 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 ### 2026-12-20
 
+- **Automatic checks (8)** — the project is on GitHub (private), and every upload is checked in about a minute. First findings: 60 known
+  security holes in packages that the app does not need; they are no longer inside. See `docs/step8_delivery.md`.
 - **Second exam of the release gate (7)** — 513 test questions, run once. v1.1 passed. v4 was blocked: 1 invented answer against 0. It is a
   borderline case, but the rule was not changed, as the result was known. See `docs/step7_release_gate.md`.
 - **Docker (8)** — one command starts app and database, and they start again by themselves. A test without internet found that the saved
