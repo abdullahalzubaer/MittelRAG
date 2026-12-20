@@ -122,6 +122,12 @@ def write(path, rows: list[dict]) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def words(docs: list[dict]) -> dict:
+    """Words per document: mean and standard deviation."""
+    counts = pd.Series([len(d["text"].split()) for d in docs])
+    return {"mean": round(counts.mean(), 1), "sd": round(counts.std(), 1)}
+
+
 def main():
     manifest = {"seed": SEED, "datasets": {}}
     for name, build in {"enterprise": enterprise, "wix": wix, "german": german}.items():
@@ -130,7 +136,8 @@ def main():
         split(questions, rng)
         types = pd.Series([q["type"] for q in questions]).value_counts().to_dict()
         manifest["datasets"][name] = {
-            "repo": SOURCES[name][0], "revision": SOURCES[name][1], "docs": len(docs), "questions": len(questions),
+            "repo": SOURCES[name][0], "revision": SOURCES[name][1], "docs": len(docs), "words_per_doc": words(docs),
+            "questions": len(questions),
             "tune": sum(q["split"] == "tune" for q in questions), "test": sum(q["split"] == "test" for q in questions),
             "unanswerable": sum(not q["answerable"] for q in questions), "types": types,
             "docs_sha256": write(DATA / name / "docs.jsonl", docs),

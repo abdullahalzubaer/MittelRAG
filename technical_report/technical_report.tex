@@ -3,12 +3,18 @@
 \documentclass[sigconf,nonacm]{acmart}
 \usepackage{booktabs}
 \usepackage{enumitem}
+\usepackage{listings}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
 \setlist{nosep,leftmargin=*}
 \input{generated/macros}
 \emergencystretch=1em
 \newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\ci}[2]{{\scriptsize\,[#1, #2]}}  % 95 % interval, directly behind its number
+% a prompt, read from its file; {{ and }} are the program's way to write { and }
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=true,breakindent=0pt,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  frame=single,framerule=0.3pt,rulecolor=\color{gray},aboveskip=3pt,belowskip=6pt,literate={\{\{}{{\{}}1 {\}\}}{{\}}}1}
+\newcommand{\prompt}[3]{{\raggedright\paragraph{#1.} #2. File: \code{\detokenize{#3}}\par}\lstinputlisting{../prompts/#3.md}}
 % primitive \input: works inside tabular before \bottomrule
 \makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
 
@@ -117,12 +123,12 @@ the packed app, checks the access rights, and looks for known security holes. Th
 
 \begin{table}[t]
 \caption{The data: \nDocs{} documents and \nQuestions{} questions with known answers. Choices are made on the validation questions; the test
-questions are used once per benchmark. No answer: the documents do not hold it, so ``I don't know'' is right.}
+questions are used once per benchmark. Words: mean per document $\pm$ standard deviation. No answer: the documents do not hold it, so ``I don't know'' is right.}
 \label{tab:data}
 \small
-\begin{tabular}{@{}l r r r r@{}}
+\begin{tabular}{@{}l r r r r r@{}}
 \toprule
-Dataset & Documents & Validation & Test & No answer \\
+Dataset & Documents & Words & Validation & Test & No answer \\
 \midrule
 \tabinput{generated/data_table.tex}
 \bottomrule
@@ -134,16 +140,20 @@ EnterpriseRAG-Bench\footnote{\url{https://huggingface.co/datasets/onyx-dot-app/E
 pages of one invented company; we use 5{,}000 documents of it. WixQA\footnote{\url{https://huggingface.co/datasets/Wix/WixQA}} has
 real questions to the support of a software company, and
 GermanRAG\footnote{\url{https://huggingface.co/datasets/DiscoResearch/germanrag}} German questions about Wikipedia passages.
-All intervals below are 95\,\% bootstrap intervals over the questions (2{,}000 samples).
+The small numbers in brackets are 95\,\% bootstrap intervals over the questions (2{,}000 samples). In the tables they belong to one method, in the text to
+the difference between two. We call a difference \emph{measurable} if its interval does not contain zero.\footnote{Two intervals in a table can overlap although the difference is real, because some questions
+are hard for both methods. So we subtract the results question by question and draw from these differences. Example: for Enterprise in Table~\ref{tab:search}, the intervals of BM25 and the
+search used overlap, but the difference is \gainWordsEnterprise{} points.}
 
 \begin{table}[t]
-\caption{Can the judges be trusted? Is an answer supported by its passages? Balanced agreement with people on \nJudge{} test answers, unsupported answers found, and
-supported ones called unsupported (all in \%). $^\ast$ Closed models, only for comparison.}
+\caption{Can the judges be trusted? Is an answer supported by its passages? Data: \nJudge{} test answers of RAGTruth. Ground truth: marks of people. Balanced agreement with them (\%), Cohen's $\kappa$ [95\,\% interval], unsupported answers found, and
+supported ones called unsupported (\%). $^\ast$ Closed models, only for comparison.}
 \label{tab:judge}
 \small
-\begin{tabular}{@{}l r c r r@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l r r r r@{}}
 \toprule
-Judge & Agree & 95\,\% interval & Found & False al. \\
+Judge & Agree & $\kappa$ & Found & False al. \\
 \midrule
 \tabinput{generated/judge_table.tex}
 \bottomrule
@@ -151,34 +161,56 @@ Judge & Agree & 95\,\% interval & Found & False al. \\
 \end{table}
 
 \paragraph{Judges.} RQ1 and RQ3 produce thousands of answers, too many to read, and a correct answer can use other words than the known one.
-So two language models mark them. We first measure how far they can be trusted.
+So two language models mark them: gpt-oss-120b (main) and Qwen3.6-35B with reasoning (second). We first measure how far they can be trusted, also
+with Cohen's $\kappa$: agreement beyond chance, 0 for chance and 1 for perfect.
 
 \paragraph{Check: supported by the passages.} In RAGTruth\footnote{\url{https://github.com/ParticleMedia/RAGTruth}} people marked unsupported parts in
 answers. We use \nJudge{} answers for validation and \nJudge{} for the test, half of them supported; guessing gives 50\,\%. The baseline calls an
 answer supported if even its least similar sentence is close to a sentence of the passages. The main judge, gpt-oss-120b, agrees with
-people for \judgeMain\,\% (Table~\ref{tab:judge}), clearly more than the baseline (\judgeGainSimilarity{} points). It is not measurably different from
+people for \judgeMain\,\%, $\kappa=$ \kappaMain{} (Table~\ref{tab:judge}), clearly more than the baseline (\judgeGainSimilarity{} points). It is not measurably different from
 two closed models, Claude Sonnet~5.5 (\judgeGainSonnet) and Haiku~5.5 (\judgeGainHaiku). But it objects to \judgeAlarms\,\% of the good answers:
 it can compare models, not decide about a single answer.
 
 \paragraph{Check: correct.} Here the judge compares an answer with the known one. \nCorrect{} answers were marked by a third reader, Claude
-Opus~5.5, \emph{not by a person}. Both judges agree with it for \correctMain\,\%, similarity for \correctSimilarity\,\%.
+Opus~5.5, \emph{not by a person}. Both judges agree with it for \correctMain\,\% ($\kappa=$ \correctKappaMain{} and \correctKappaSecond), similarity for
+\correctSimilarity\,\% (\correctKappaSimilarity). With each other they agree only moderately: $\kappa=$ \kappaPair{} on the \nPair{} test answers of RQ1, as the main judge is stricter.
 
-\paragraph{Points.} A right answer gives one point and a wrong one costs a point; ``I don't know'' although there is an answer
-(\emph{silent}) gives none, because in a company a wrong answer is worse than no answer. If there is no answer, ``I don't know'' is right. If the two
-judges disagree, the result is \emph{uncertain} and gives no point.
+\begin{table}[t]
+\caption{How an answer gets its points. The score in the other tables is the mean per question times 100: 100 if everything is right, $-100$ if everything
+is wrong. Judges: gpt-oss-120b and Qwen3.6-35B. Ground truth: the known answers of the datasets in Table~\ref{tab:data}.}
+\label{tab:points}
+\small
+\begin{tabular}{@{}l l r@{}}
+\toprule
+What happens & Called & Points \\
+\midrule
+Both judges say: correct & right & $+1$ \\
+``I don't know'', and there is no answer & right & $+1$ \\
+The two judges disagree & uncertain & $0$ \\
+``I don't know'', although there is an answer & silent & $0$ \\
+Both judges say: not correct & wrong & $-1$ \\
+An answer, although there is none & invented & $-1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Points.} Table~\ref{tab:points} shows how an answer gets its points. A wrong answer costs a point, because in a company it is worse than no
+answer. The score is right minus wrong answers per 100 questions. For example, the model used has
+$(\answerRight-\answerWrong)/\nAnswerQuestions=\answerPoints$ points in Table~\ref{tab:answers}; invented answers count as wrong there. The weights are our own choice, fixed
+before the first answer was marked. All prompts are in Appendix~\ref{sec:prompts}.
 
 \section{RQ1: Quality}\label{sec:quality}
 
 \subsection{Which search?}\label{sec:search}
 
 \begin{table*}[t]
-\caption{RQ1, search: recall@10 in percent on \nSearchQuestions{} test questions, with the 95\,\% interval and the MRR@10 (times 100) over all of them. Bold: best,
-underlined: second best.}
+\caption{RQ1, search: recall@10 in percent [95\,\% interval] on \nSearchQuestions{} test questions, and the MRR@10 (times 100) over all of them. Data: Table~\ref{tab:data}. Ground truth: the
+correct documents that the datasets name. No judges needed. Bold: best, underlined: second best.}
 \label{tab:search}
 \small
-\begin{tabular}{@{}l r r r r c r@{}}
+\begin{tabular}{@{}l r r r r r@{}}
 \toprule
-Method & Enterprise & Wix & German & All & 95\,\% interval & MRR \\
+Method & Enterprise & Wix & German & All & MRR \\
 \midrule
 \tabinput{generated/search_table.tex}
 \bottomrule
@@ -187,14 +219,14 @@ Method & Enterprise & Wix & German & All & 95\,\% interval & MRR \\
 
 \begin{table*}[t]
 \caption{RQ1, model: six language models answer the same \nAnswerQuestions{} test questions with the same passages. Points: mean per question times 100, on
-validation and on the test. Then, for the test: 95\,\% interval and number of questions by result. Silent: ``I don't know'' although there is
+validation and on the test [95\,\% interval]. Then, for the test: number of questions by result. Silent: ``I don't know'' although there is
 an answer. Invented: an answer although there is none (of \nNoAnswer), also counted as wrong. Unsup.: answers that both judges call
-unsupported (\%). Seconds: median.}
+unsupported (\%). Seconds: median. Data: Table~\ref{tab:data}. Ground truth: its known answers. Judges: gpt-oss-120b and Qwen3.6-35B.}
 \label{tab:answers}
 \small
-\begin{tabular}{@{}l r r c r r r r r r r@{}}
+\begin{tabular}{@{}l r r r r r r r r r@{}}
 \toprule
-Model & Validation & Test & 95\,\% interval & Right & Wrong & Uncertain & Silent & Invented & Unsup. & Seconds \\
+Model & Validation & Test & Right & Wrong & Uncertain & Silent & Invented & Unsup. & Seconds \\
 \midrule
 \tabinput{generated/answer_table.tex}
 \bottomrule
@@ -204,7 +236,8 @@ Model & Validation & Test & 95\,\% interval & Right & Wrong & Uncertain & Silent
 \paragraph{Methods.} The baseline is BM25, the usual lexical search: a passage counts more if it shares rare words with the question.
 Dense retrieval compares embeddings, long lists of numbers in which texts with a similar meaning are close to each other; we use Qwen3-Embedding-4B and Octen-Embedding-8B. Hybrid search merges both result lists by the places of a passage in them (reciprocal rank fusion, constant 60). A reranker (Qwen3-Reranker-4B) then reads the question together with each of the first 50 passages.
 
-\paragraph{Evaluation.} Recall@10 is the share of the correct documents among the first ten found. MRR@10 rewards a correct document in an early place. Questions without an answer are left out.
+\paragraph{Evaluation.} Recall@10 is the share of the correct documents among the first ten found. MRR@10\footnote{Mean reciprocal rank: 1 if the first document found is correct, 1/2 if the second is the first correct one, 1/3 for the third, and so on, 0 after the
+tenth; then the mean over all questions.} rewards a correct document in an early place. Questions without an answer are left out.
 
 \paragraph{Results.} On the validation questions, hybrid search with the reranker was best, with either embedding model; we chose the smaller and
 faster Qwen3-4B. On the test questions
@@ -231,10 +264,11 @@ careful. Sometimes the search has not found the document (Section~\ref{sec:diffi
 \subsection{Should the model search again?}\label{sec:agentic}
 
 \begin{table}[t]
-\caption{RQ1, searching again: one search and agentic search on the \nAnswerQuestions{} test questions. Docs: correct documents among the passages (\%); the
-other columns as in Table~\ref{tab:answers}.}
+\caption{RQ1, searching again: one search and agentic search on the \nAnswerQuestions{} test questions. Points [95\,\% interval]. Docs: correct documents among the passages (\%); the
+other columns, data, ground truth and judges as in Table~\ref{tab:answers}.}
 \label{tab:agentic}
 \small
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}l r r r r r r@{}}
 \toprule
  & Points & Right & Wrong & Silent & Invented & Docs \\
@@ -257,7 +291,7 @@ No German question changed. So searching again helps a little, but it does not c
 
 \begin{table}[t]
 \caption{RQ2: labelling \tagDocs{} documents of EnterpriseRAG-Bench and finding \tagDocs{} hidden secrets. ``Fast'', the method used: no reasoning when the
-passages are read one by one.}
+passages are read one by one. Ground truth: labels and secrets written by Claude Opus~5.5. No judges needed.}
 \label{tab:tagging}
 \small
 \begin{tabular}{@{}l r r r r@{}}
@@ -287,7 +321,7 @@ person became ``personal'' but not ``confidential'': a leak caused by the form o
 \subsection{Difficult questions}\label{sec:difficult}
 
 \begin{table}[t]
-\caption{RQ3: difficult questions, written by a language model; test questions, once. First two rows: language of the question and of the
+\caption{RQ3: difficult test questions about the enterprise documents, written by DeepSeek-V4-Flash. Ground truth: the known answers. Judges: gpt-oss-120b and Qwen3.6-35B. First two rows: language of the question and of the
 document that answers it. Silent: ``I don't know'' although there is an answer. Unc.: the judges disagree.}
 \label{tab:difficult}
 \small
@@ -320,7 +354,8 @@ The benchmark of Section~\ref{sec:search} could not show this, because it uses n
 
 \begin{table}[t]
 \caption{RQ3: the release gate. Points of 100; silent: ``I don't know'' although there is an answer; broken: right answers that the new
-version loses (chance: \gateChance{} on validation, \gateTestChance{} on the test).}
+version loses (chance: \gateChance{} on validation, \gateTestChance{} on the test). Data: questions as in Tables~\ref{tab:answers} and~\ref{tab:difficult}; validation also has 9 from use. Ground truth: their known
+answers. Judges: gpt-oss-120b and Qwen3.6-35B.}
 \label{tab:gate}
 \small
 \setlength{\tabcolsep}{2.6pt}
@@ -383,5 +418,26 @@ of a real company, and answers marked by people.
 \section*{GenAI Disclosure}
 GenAI was used to assist with code development and manuscript drafting and revision. The author reviewed and edited AI-generated content as
 appropriate and takes full responsibility for the final manuscript.
+
+\clearpage
+\appendix
+\section{Prompts}\label{sec:prompts}
+
+These are the instructions that the models get, word for word, with their file name in the repository. Names in curly brackets, such as \code{\{question\}}, are
+replaced by the program. Earlier versions and the prompts that wrote the difficult questions are in the folder \code{prompts}.
+
+\subsection{The assistant (Qwen3.8-27B)}
+\prompt{Answer}{Writes the answer from the passages}{answer_v1}
+\prompt{Search again}{Decides whether something is missing}{search_again_v1}
+\prompt{Follow-up question}{Makes the question complete before the search}{follow_up_v1}
+\prompt{Second try}{Only in the version that the gate blocked, after ``I don't know''}{answer_v3}
+
+\subsection{Access labels (Qwen3.8-27B)}
+\prompt{First look}{Reads each passage alone}{policy_tag_v3}
+\prompt{Second look}{Reads the whole document}{policy_document_v1}
+
+\subsection{The judges (gpt-oss-120b and Qwen3.6-35B)}
+\prompt{Correct}{Compares the answer with the known one}{judge_correct_v1}
+\prompt{Supported}{Compares the answer with its passages}{judge_supported_v2}
 
 \end{document}

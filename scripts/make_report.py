@@ -7,7 +7,7 @@ The report types no number by hand: it uses the macros and table rows written to
 
 import json
 
-from mittelrag import ROOT
+from mittelrag import ROOT, metrics
 
 GENERATED = ROOT / "technical_report" / "generated"
 DATASETS = {"enterprise": "Enterprise", "wix": "Wix", "german": "German"}
@@ -37,6 +37,20 @@ def percent(value: float) -> str:
     return f"{100 * value:.1f}"
 
 
+def signed(value: float) -> str:
+    return f"${100 * value:+.1f}$"
+
+
+def ci(low, high) -> str:
+    """The 95 % interval, in small print directly behind its number."""
+    return f"\\ci{{{low}}}{{{high}}}"
+
+
+def change(row: dict, key: str) -> str:
+    """A difference between two methods in points, with its interval."""
+    return signed(row[key]) + ci(signed(row["low"]), signed(row["high"]))
+
+
 def marked(values: list[float]) -> list[str]:
     """The values in percent, the best one bold and the second best underlined."""
     shown = [percent(v) for v in values]
@@ -52,7 +66,7 @@ def write(name: str, rows: list[list[str]]):
 
 def data() -> str:
     sets = json.loads((ROOT / "data" / "manifest.json").read_text())["datasets"]
-    write("data_table.tex", [[label, number(sets[k]["docs"]), str(sets[k]["tune"]), str(sets[k]["test"]),
+    write("data_table.tex", [[label, number(sets[k]["docs"]), "{mean:.0f}$^{{\\pm {sd:.0f}}}$".format(**sets[k]["words_per_doc"]), str(sets[k]["tune"]), str(sets[k]["test"]),
                               str(sets[k]["unanswerable"])] for k, label in DATASETS.items()])
     return macro("nDocs", number(sum(s["docs"] for s in sets.values()))) + \
         macro("nQuestions", sum(s["questions"] for s in sets.values())) + \
@@ -64,14 +78,14 @@ def find(table: list[dict], method: str, dataset: str) -> dict:
 
 
 def search_rows(result: dict, columns: list[str]) -> list[list[str]]:
-    """One row per method: recall@10 per dataset, recall of all with its interval, MRR, seconds."""
+    """One row per method: recall@10 with its interval per dataset and for all, MRR."""
     marks = {c: marked([find(result["table"], m, c)["recall"] for m in SEARCHES]) for c in columns}
     mrr = marked([find(result["table"], m, "all")["mrr"] for m in SEARCHES])
     rows = []
     for i, (method, label) in enumerate(SEARCHES.items()):
-        total = find(result["table"], method, "all")
+        found = {c: find(result["table"], method, c) for c in columns}
         used = " (used)" if method == result["chosen"] else ""
-        rows.append([label + used, *(marks[c][i] for c in columns), f"{percent(total['low'])}--{percent(total['high'])}", mrr[i]])
+        rows.append([label + used, *(marks[c][i] + ci(percent(r["low"]), percent(r["high"])) for c, r in found.items()), mrr[i]])
     return rows
 
 
@@ -90,8 +104,7 @@ def search() -> str:
               "both, Octen 8B, reranker": "Octen"}
     for d in result["chosen_minus_other"]:  # in points: chosen search minus the other one
         if d["than"] in others and d["dataset"] != "german":  # german: nearly everything is found anyway
-            mean, low, high = (f"${100 * d[k]:+.1f}$" for k in ("recall", "low", "high"))
-            text += macro(f"gain{others[d['than']]}{DATASETS.get(d['dataset'], '')}", f"{mean} [{low}, {high}]")
+            text += macro(f"gain{others[d['than']]}{DATASETS.get(d['dataset'], '')}", change(d, "recall"))
     return text
 
 
@@ -117,22 +130,26 @@ def judging() -> str:
     for r in sorted(test["table"], key=lambda r: -r["agreement"]):
         role = {test["main"]: " (main)", test["second"]: " (second)"}.get(r["judge"], "")
         name = r["judge"].replace(", reasoning", ", reas.") + (" $^\\ast$" if r["judge"].startswith("Claude") else "")
-        rows.append([name + role, percent(r["agreement"]), f"{percent(r['low'])}--{percent(r['high'])}",
+        # half of the answers are supported, so chance is 50 % and Cohen's kappa is 2 * agreement - 1
+        rows.append([name + role, percent(r["agreement"]), f"${2 * r['agreement'] - 1:.2f}$" + ci(*(f"${2 * r[k] - 1:.2f}$" for k in ("low", "high"))),
                      f"{100 * r['errors_found']:.0f}", f"{100 * r['false_alarms']:.0f}"])
     write("judge_table.tex", rows)
     new = {r["judge"]: r for r in test["table"]}
-    text = macro("nJudge", test["answers"]) + macro("judgeMain", percent(new[test["main"]]["agreement"])) + \
+    main = new[test["main"]]
+    text = macro("kappaMain", f"{2 * main['agreement'] - 1:.2f}")
+    text += macro("nJudge", test["answers"]) + macro("judgeMain", percent(new[test["main"]]["agreement"])) + \
         macro("judgeFound", f"{100 * new[test['main']]['errors_found']:.0f}") + \
         macro("judgeAlarms", f"{100 * new[test['main']]['false_alarms']:.0f}") + \
         macro("judgeUsd", f"{test['reference_usd']:.2f}")
     others = {"similarity, weakest sentence": "Similarity", "Claude Sonnet 5.5": "Sonnet", "Claude Haiku 5.5": "Haiku"}
     for d in test["main_minus_other"]:
         if d["than"] in others:
-            mean, low, high = (f"${100 * d[k]:+.1f}$" for k in ("agreement", "low", "high"))
-            text += macro(f"judgeGain{others[d['than']]}", f"{mean} [{low}, {high}]")
+            text += macro(f"judgeGain{others[d['than']]}", change(d, "agreement"))
     correct = {r["judge"]: r for r in marks["table"]}
     for judge, name in {test["main"]: "Main", test["second"]: "Second", "similarity": "Similarity"}.items():
-        text += macro(f"correct{name}", f"{100 * correct[judge]['agreement']:.0f}")
+        r, yes = correct[judge], marks["reader_correct"]
+        text += macro(f"correct{name}", f"{100 * r['agreement']:.0f}")
+        text += macro(f"correctKappa{name}", f"{metrics.kappa(yes - r['too_strict'], r['too_strict'], r['too_kind'], marks['answers'] - yes - r['too_kind']):.2f}")
     return text + macro("nCorrect", marks["answers"])
 
 
@@ -149,8 +166,8 @@ def answering() -> str:
     rows = sorted(test["table"], key=lambda r: -r["points"])
     best = marked([r["points"] for r in rows])
     write("answer_table.tex", [
-        [MODELS[r["model"]] + (" (used)" if r["model"] == test["chosen"] else ""), percent(before[r["model"]]["points"]), shown,
-         f"{percent(r['low'])} to {percent(r['high'])}", *(str(r[k]) for k in ("right", "wrong", "uncertain", "unanswered")),
+        [MODELS[r["model"]] + (" (used)" if r["model"] == test["chosen"] else ""), percent(before[r["model"]]["points"]),
+         shown + ci(percent(r["low"]), percent(r["high"])), *(str(r[k]) for k in ("right", "wrong", "uncertain", "unanswered")),
          str(r["no_answer_exists"] - r["no_answer_noticed"]), f"{100 * r['unsupported']:.1f}", f"{r['median_seconds']:.1f}"]
         for r, shown in zip(rows, best, strict=True)])
     used = next(r for r in rows if r["model"] == test["chosen"])
@@ -158,11 +175,17 @@ def answering() -> str:
         macro("answerPoints", percent(used["points"])) + macro("answerRight", used["right"]) + \
         macro("answerWrong", used["wrong"]) + macro("answerUnanswered", used["unanswered"]) + \
         macro("answerInvented", used["no_answer_exists"] - used["no_answer_noticed"])
+    # the two judges with each other, on all answers that they marked; "uncertain" counts where they disagree
+    pairs = []
+    for r in rows:
+        first, second = (r["judged"] * r["called_correct_by"][judge] for judge in test["judges"])
+        both = (first + second - r["uncertain"]) / 2
+        pairs.append((both, first - both, second - both, r["judged"] - r["uncertain"] - both))
+    text += macro("nPair", number(sum(r["judged"] for r in rows))) + macro("kappaPair", f"{metrics.kappa(*map(sum, zip(*pairs, strict=True))):.2f}")
     letters = {"Qwen/Qwen3.6-35B-A3B-FP8": "QwenSmall", "gpt-oss-120b": "Gptoss", "gemma4-31b-it": "Gemma",
                "deepseek-ai/DeepSeek-V4-Flash-0731": "Deepseek", "ibm-granite/granite-4.1-3b": "Granite"}
     for d in test["chosen_minus_other"]:
-        mean, low, high = (f"${100 * d[k]:+.1f}$" for k in ("points", "low", "high"))
-        text += macro(f"answerGain{letters[d['than']]}", f"{mean} [{low}, {high}]")
+        text += macro(f"answerGain{letters[d['than']]}", change(d, "points"))
     # self-preference: how much more often a judge calls answers correct than the other judge, own model minus the others
     for (judge, own), other in zip({"gpt-oss-120b": "gpt-oss-120b", "Qwen3.6-35B, reasoning": "Qwen/Qwen3.6-35B-A3B-FP8"}.items(),
                                    reversed(test["judges"]), strict=True):
@@ -198,26 +221,26 @@ def difficult() -> str:
         macro("exactMore", round(sum((r["exact_ms"] - r["approximate_ms"]) * r["cases"] for r in exact["table"])
                                  / sum(r["cases"] for r in exact["table"]))) + \
         macro("exactRight", both[0]["table"][0]["right"]) + macro("translatedRight", both[1]["table"][0]["right"]) + \
-        macro("translatedNormal", f"${100 * normal[0]:+.1f}$ [${100 * normal[1]:+.1f}$, ${100 * normal[2]:+.1f}$]") + \
+        macro("translatedNormal", signed(normal[0])) + \
         macro("instructionSeen", sum(seen)) + macro("instructionAll", len(seen))
 
 
 def agentic() -> str:
     tune, test = load("step5c_agentic_tune"), load("step5c_agentic_test")
     gain = tune["agentic_minus_single"][0]
-    text = macro("againTuneGain", f"${100 * gain['points']:+.1f}$ [${100 * gain['low']:+.1f}$, ${100 * gain['high']:+.1f}$]") + \
+    text = macro("againTuneGain", change(gain, "points")) + \
         macro("againTuneBetter", gain["better"]) + macro("againTuneWorse", gain["worse"])
     if test is None:
         return text + macro("againDone", 0)
     rows = {r["way"]: r for r in test["table"]}
-    write("agentic_table.tex", [[label, percent(r["points"]), str(r["right"]), str(r["wrong"]), str(r["unanswered"]), str(r["invented"]),
+    write("agentic_table.tex", [[label, percent(r["points"]) + ci(percent(r["low"]), percent(r["high"])), str(r["right"]), str(r["wrong"]), str(r["unanswered"]), str(r["invented"]),
                                  percent(r["documents_found"])]
                                 for label, r in (("One search", rows["single"]), ("Agentic (used)", rows["agentic"]))])
     gain = test["agentic_minus_single"][0]
     return text + macro("againDone", 1) + macro("againSearched", test["searched_again"]) + \
         macro("againUnanswered", rows["agentic"]["unanswered"]) + \
         macro("againBetter", gain["better"]) + macro("againWorse", gain["worse"]) + \
-        macro("againGain", f"${100 * gain['points']:+.1f}$ [${100 * gain['low']:+.1f}$, ${100 * gain['high']:+.1f}$]")
+        macro("againGain", change(gain, "points"))
 
 
 def follow_up() -> str:
@@ -253,7 +276,7 @@ def release_gate() -> str:
     return text + macro("gateTestDone", 1) + macro("gateTestQuestions", test["questions"]) + macro("gateTestChance", broken["limit"]) + \
         "".join(macro(f"gateTest{n}{k.title()}", r[k]) for n, r in (("Old", old), ("New", new)) for k in ("right", "wrong", "unanswered", "invented")) + \
         macro("gateTestBroken", broken["new"]) + \
-        macro("gateTestGain", f"${100 * points['new']:+.1f}$ [${100 * points['low']:+.1f}$, ${100 * points['high']:+.1f}$]")
+        macro("gateTestGain", change(points, "new"))
 
 
 def connecting() -> str:
@@ -275,11 +298,12 @@ def readme():
     used = load("step3_documents_test_v3_v1")["models"]["qwen38-27b, first look at once"]
     labels, judges = used["documents"]["second look"], load("step5a_supported_test")
     share = {r["judge"]: f"{100 * r['agreement']:.0f} %" for r in judges["table"]}
+    kappa = 2 * next(r["agreement"] for r in judges["table"] if r["judge"] == judges["main"]) - 1  # half of the answers are supported
     table += (f"\n- **Access rights** (step 3): {labels['correct']} of 25 documents labelled correctly, {labels['too strict']} "
               f"too strict, {labels.get('leak', 0) + labels.get('wrong group', 0)} leaks, {used['secrets']['second look']} of "
               "25 hidden secrets found.\n  The correct labels were written by an AI assistant; no person checked them.\n"
               f"- **Judge** (step 5a): `{judges['main']}` agrees with people for {share[judges['main']]} of "
-              f"{judges['answers']} public answers, similarity with a\n  threshold for "
+              f"{judges['answers']} public answers (Cohen's kappa {kappa:.2f}),\n  similarity with a threshold for "
               f"{share['similarity, weakest sentence']}.\n")
     answers, again = load("step5b_answers_test"), load("step5c_agentic_test")
     if answers and again:

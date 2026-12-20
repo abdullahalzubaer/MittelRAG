@@ -63,8 +63,8 @@ Search: share of the correct documents among the first 10 found (recall@10), on 
 
 - **Access rights** (step 3): 21 of 25 documents labelled correctly, 4 too strict, 0 leaks, 25 of 25 hidden secrets found.
   The correct labels were written by an AI assistant; no person checked them.
-- **Judge** (step 5a): `gpt-oss-120b` agrees with people for 83 % of 150 public answers, similarity with a
-  threshold for 70 %.
+- **Judge** (step 5a): `gpt-oss-120b` agrees with people for 83 % of 150 public answers (Cohen's kappa 0.67),
+  similarity with a threshold for 70 %.
 - **Answers** (step 5b): `qwen38-27b` gives 248 right, 45 wrong and 57 uncertain answers to 420 questions
   and says "I don't know" 70 times although there is an answer. Marked by two language models, not by people.
 - **Agentic search** (step 5c): +2.6 points of 100 compared with one search; 10 questions better, 2 worse.

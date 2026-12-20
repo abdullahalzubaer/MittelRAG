@@ -565,7 +565,7 @@ function dots(rows, from, to, step, show) {
   return box;
 }
 // What became of the same questions, one bar per version.
-const OUTCOMES = [["right", "right"], ["uncertain", "judges disagree"], ["unanswered", "\"I don't know\" although there is an answer"], ["wrong", "wrong or invented"]];
+const OUTCOMES = [["right", "right"], ["uncertain", "the two judges disagree"], ["unanswered", "\"I don't know\" although there is an answer"], ["wrong", "wrong or invented"]];
 function parts(rows) {
   const box = el("div", "chart"), legend = el("div", "legend");
   for (const [key, text] of OUTCOMES) { const item = el("span", "", text); item.prepend(el("i", key)); legend.append(item); }
@@ -597,7 +597,7 @@ const SHORT = {"v1.1": "keeps partial answers", "v2": "less careful", "v3": "not
 function showGate(place, data) {
   const signed = x => (x > 0 ? "+" : "") + (100 * x).toFixed(1), limit = r => `${r.new} (at most ${r.limit})`;
   place.append(el("h2", "", "May a new version replace the live one?"),
-    el("p", "soft", `The release gate: the new and the live version answer the same questions. One broken rule blocks the new version, and the live one keeps running. The live version answers twice, because some answers change by chance. Live now: ${data.live}.`));
+    el("p", "soft", `The release gate: the new and the live version answer the same questions. One broken rule blocks the new version, and the live one keeps running. The live version answers twice, because some answers change by chance. Two language models, the judges¹, compare every answer with the known one: gpt-oss-120b and Qwen3.6-35B. Live now: ${data.live}.`));
   const rows = [];
   for (const version of data.gate) for (const [split, label] of [["tune", "validation"], ["test", "test"]]) {
     const run = version[split];
@@ -621,6 +621,7 @@ function showGate(place, data) {
     }
     place.append(el("p", "label", exam.replace("#", first.run.questions)), parts(bars));
   }
+  place.append(el("p", "soft", `¹ How the judges are used: each judge reads the question, the known correct answer and the new answer, and says whether the new one means the same. It does not know which version wrote it or what the other judge says. Both say yes: right. Both say no: wrong. Otherwise: the two judges disagree, no point. "I don't know" needs no judge.`));
   place.append(numbers(wide(table(["Version", "What is new", "Gate", "Questions", "Unsafe", "Invented", "Points of 100", "Right answers broken"], rows))));
   for (const version of data.gate) {
     const lost = version.tune ? version.tune.changed.filter(c => c.old === "right") : [];

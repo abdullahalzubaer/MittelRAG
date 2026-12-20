@@ -5,6 +5,10 @@
       "repo": "onyx-dot-app/EnterpriseRAG-Bench",
       "revision": "69916e31c68aa5963c00248fd7f0bc12d04fd235",
       "docs": 5000,
+      "words_per_doc": {
+        "mean": 837.9,
+        "sd": 512.3
+      },
       "questions": 200,
       "tune": 60,
       "test": 140,
@@ -25,6 +29,10 @@
       "repo": "Wix/WixQA",
       "revision": "d662dc42479c14e202eccd832f8c4b66a035c4cc",
       "docs": 6221,
+      "words_per_doc": {
+        "mean": 376.5,
+        "sd": 460.3
+      },
       "questions": 200,
       "tune": 60,
       "test": 140,
@@ -40,6 +48,10 @@
       "repo": "DiscoResearch/germanrag",
       "revision": "dcaafc4bf5b44c96a1ced56c0a7d42da5a3a2c45",
       "docs": 6186,
+      "words_per_doc": {
+        "mean": 149.7,
+        "sd": 68.0
+      },
       "questions": 200,
       "tune": 60,
       "test": 140,

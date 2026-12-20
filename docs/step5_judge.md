@@ -31,6 +31,8 @@ not tell whether a new answer is supported by the passages.
 | Qwen3.6-35B without reasoning | 64.0 % | 62.0 % [56.7, 67.3] | 99 % | 75 % | 2 |
 | Similarity, whole answer | 59.3 % | 54.0 % [46.0, 62.0] | 51 % | 43 % | |
 
+- **Cohen's kappa** (agreement beyond chance; 0 is chance, 1 is perfect) of the main judge with people: **0.67** [0.55, 0.77]. Second judge: 0.64,
+  baseline: 0.40. Half of the answers are supported, so here kappa = 2 × agreement − 1.
 - The main judge is clearly better than the baseline: +13.3 points, 95 % interval +5.3 to +21.3.
 - The three best models are not measurably different from each other on the test answers.
 - **Closed models as a reference:** Sonnet and Haiku are not measurably different from our open judges. They saw only the
@@ -58,6 +60,9 @@ not tell whether a new answer is supported by the passages.
 | Qwen3.6-35B with reasoning (second) | 90 % [80, 98] | 33 of 34 | 1 | 3 |
 | Similarity, best possible threshold | 68 % [53, 80] | 23 of 34 | 13 | 0 |
 
+- **Cohen's kappa** with Opus 5.5: 0.80 (main) and 0.79 (second); similarity: 0.40.
+- **The two judges with each other:** kappa only 0.51, on 1,912 test answers of step 5b. They agree on 78 %; of the 412 other answers, 399 are
+  correct only for the second judge, which is kinder. This is why an answer on which they disagree counts as uncertain.
 - Both judges are good enough to compare models. The main judge is strict here as well: it rejected three clearly correct
   answers, among them one with the same 10 % as the known answer.
 - **This is not a check by a person.** It shows that language models agree with each other, and they can share a mistake.

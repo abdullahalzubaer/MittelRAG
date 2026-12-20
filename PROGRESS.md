@@ -15,7 +15,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 | 7 | Model update and release gate (RQ3) | done: v1.1 passed both exams and is live, v4 was blocked in the second one |
 | 8 | Docker, automatic checks on GitHub | done: one command starts the app; every upload is checked |
 | 9 | Monitoring | done: a tab shows what went wrong; a person decides what becomes a test question |
-| 10 | Technical report | done: 5 pages, every statement compared with the results and the code |
+| 10 | Technical report | done: 5 pages and the prompts as an appendix, every statement compared with the results and the code |
 
 ## What each step is, and why we do it
 
@@ -103,6 +103,8 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 ### 2026-12-20
 
+- **Report after a review by the author (10)** — new: the prompts as an appendix, Cohen's kappa of the judges (0.67 with people, 0.51 with each other),
+  the length of the documents, a table of the points, and data, ground truth and judges in the captions. The page names the judges.
 - **Second instruction for follow-up questions (5d)** — tried, not released. It repairs "un im freitag?" ("and on friday?" with typing
   mistakes), but adds the old topic to new questions: validation 45 against 37 of 48, test 55 against 62 of 66. The app did not change.
   See `docs/step5_follow_up.md`.
