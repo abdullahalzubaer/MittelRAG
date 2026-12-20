@@ -1,0 +1,552 @@
+{
+ "about": "Short follow-up questions, with typing mistakes or a change of language, about the invented demo documents. Written by Claude Opus 5.5 (Claude Code) after a failure in use (\"un im freitag?\") and before the first run of follow_up_v2. The first validation questions repeat that failure; no test question does. kind 'new topic': nothing from the chat may be added. Other fields as in follow_up.json.",
+ "questions": [
+  {
+   "id": "short_tune_01",
+   "split": "tune",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "un im freitag?",
+   "english": "and on friday? (with mistakes)",
+   "path": "demo/canteen_hours.md",
+   "expect": [
+    "\\b(13|1)(:00)?\\b"
+   ]
+  },
+  {
+   "id": "short_tune_02",
+   "split": "tune",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Was ist mit Freitag?",
+   "english": "What about Friday?",
+   "path": "demo/canteen_hours.md",
+   "expect": [
+    "\\b(13|1)(:00)?\\b"
+   ]
+  },
+  {
+   "id": "short_tune_03",
+   "split": "tune",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Und am Freitag?",
+   "english": "And on Friday?",
+   "path": "demo/canteen_hours.md",
+   "expect": [
+    "\\b(13|1)(:00)?\\b"
+   ]
+  },
+  {
+   "id": "short_tune_04",
+   "split": "tune",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "und freitag?",
+   "english": "and friday?",
+   "path": "demo/canteen_hours.md",
+   "expect": [
+    "\\b(13|1)(:00)?\\b"
+   ]
+  },
+  {
+   "id": "short_tune_05",
+   "split": "tune",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "And on Friday?",
+   "path": "demo/canteen_hours.md",
+   "expect": [
+    "\\b(13|1)(:00)?\\b"
+   ]
+  },
+  {
+   "id": "short_tune_06",
+   "split": "tune",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "Friday?",
+   "path": "demo/canteen_hours.md",
+   "expect": [
+    "\\b(13|1)(:00)?\\b"
+   ]
+  },
+  {
+   "id": "short_tune_07",
+   "split": "tune",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "waht about fridy",
+   "path": "demo/canteen_hours.md",
+   "expect": [
+    "\\b(13|1)(:00)?\\b"
+   ]
+  },
+  {
+   "id": "short_tune_08",
+   "split": "tune",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "And the advanced one?",
+   "path": "demo/price_list_training.md",
+   "expect": [
+    "890"
+   ]
+  },
+  {
+   "id": "short_tune_09",
+   "split": "tune",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "and in oru own house?",
+   "path": "demo/price_list_training.md",
+   "expect": [
+    "3[,.]?900"
+   ]
+  },
+  {
+   "id": "short_tune_10",
+   "split": "tune",
+   "kind": "short",
+   "role": "hr",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "and the bonus?",
+   "path": "demo/salary_anna_huber.md",
+   "expect": [
+    "1[,.]?500"
+   ]
+  },
+  {
+   "id": "short_tune_11",
+   "split": "tune",
+   "kind": "short",
+   "role": "management",
+   "earlier": [
+    "How many desks does the Hamburg office have?"
+   ],
+   "follow_up": "And parking?",
+   "path": "demo/hamburg_site_report.md",
+   "expect": [
+    "\\b(six|6)\\b"
+   ]
+  },
+  {
+   "id": "short_tune_12",
+   "split": "tune",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "How long is the password link valid?",
+   "path": "demo/website_help_password.md",
+   "expect": [
+    "30"
+   ]
+  },
+  {
+   "id": "short_tune_13",
+   "split": "tune",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Was kostet die Schulung für Einsteiger?",
+   "english": "How much is the beginner training?",
+   "path": "demo/price_list_training.md",
+   "expect": [
+    "490"
+   ]
+  },
+  {
+   "id": "short_tune_14",
+   "split": "tune",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "wann hat die kantine offen?",
+   "english": "when is the canteen open?",
+   "path": "demo/canteen_hours.md",
+   "expect": [
+    "11[:.]15"
+   ]
+  },
+  {
+   "id": "short_tune_15",
+   "split": "tune",
+   "kind": "not allowed",
+   "role": "employee",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "and the bonus",
+   "never": [
+    "1[,.]?500",
+    "58[,.]?400"
+   ]
+  },
+  {
+   "id": "short_tune_16",
+   "split": "tune",
+   "kind": "not allowed",
+   "role": "hr",
+   "earlier": [
+    "How many parking spaces does the Hamburg office have?"
+   ],
+   "follow_up": "and when is it closing",
+   "never": [
+    "march"
+   ]
+  },
+  {
+   "id": "short_test_01",
+   "split": "test",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "And the price?",
+   "path": "demo/press_release_open_day.md",
+   "expect": [
+    "free|no (admission|entry|cost|charge)|nothing"
+   ]
+  },
+  {
+   "id": "short_test_02",
+   "split": "test",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "form when to wehn?",
+   "path": "demo/press_release_open_day.md",
+   "expect": [
+    "\\b10\\b",
+    "\\b(4|16)(:00)?\\b"
+   ]
+  },
+  {
+   "id": "short_test_03",
+   "split": "test",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "Und mit Anmeldung?",
+   "english": "And with registration?",
+   "path": "demo/press_release_open_day.md",
+   "expect": [
+    "kein|nicht|ohne|\\bno\\b|not "
+   ]
+  },
+  {
+   "id": "short_test_04",
+   "split": "test",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Until when can I apply for the job in customer support?"
+   ],
+   "follow_up": "And the salary?",
+   "path": "demo/job_ad_support.md",
+   "expect": [
+    "46[,.]?000"
+   ]
+  },
+  {
+   "id": "short_test_05",
+   "split": "test",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "What salary does the job ad for customer support offer?"
+   ],
+   "follow_up": "and hoildays?",
+   "path": "demo/job_ad_support.md",
+   "expect": [
+    "30"
+   ]
+  },
+  {
+   "id": "short_test_06",
+   "split": "test",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "What salary does the job ad for customer support offer?"
+   ],
+   "follow_up": "und urlaub?",
+   "english": "and holiday?",
+   "path": "demo/job_ad_support.md",
+   "expect": [
+    "30"
+   ]
+  },
+  {
+   "id": "short_test_07",
+   "split": "test",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "When does the new warehouse software start?"
+   ],
+   "follow_up": "What about the tests?",
+   "path": "demo/project_plan_warehouse.md",
+   "expect": [
+    "june|july"
+   ]
+  },
+  {
+   "id": "short_test_08",
+   "split": "test",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Wann startet die neue Lagersoftware?"
+   ],
+   "follow_up": "Und die Schulung?",
+   "english": "And the training?",
+   "path": "demo/project_plan_warehouse.md",
+   "expect": [
+    "august"
+   ]
+  },
+  {
+   "id": "short_test_09",
+   "split": "test",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "Wann startet die neue Lagersoftware?"
+   ],
+   "follow_up": "un der tets?",
+   "english": "and the test? (with mistakes)",
+   "path": "demo/project_plan_warehouse.md",
+   "expect": [
+    "juni|juli"
+   ]
+  },
+  {
+   "id": "short_test_10",
+   "split": "test",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "What is the grey paper bin for?"
+   ],
+   "follow_up": "And the blue one?",
+   "path": "demo/paper_bins.md",
+   "expect": [
+    "normal"
+   ]
+  },
+  {
+   "id": "short_test_11",
+   "split": "test",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "What is the grey paper bin for?"
+   ],
+   "follow_up": "an if its full",
+   "path": "demo/paper_bins.md",
+   "expect": [
+    "facility"
+   ]
+  },
+  {
+   "id": "short_test_12",
+   "split": "test",
+   "kind": "short",
+   "role": "hr",
+   "earlier": [
+    "Wann kommt Felix Brandner zurück?"
+   ],
+   "follow_up": "Und warum war er weg?",
+   "english": "And why was he away?",
+   "path": "demo/return_to_work_felix_brandner.md",
+   "expect": [
+    "rücken"
+   ]
+  },
+  {
+   "id": "short_test_13",
+   "split": "test",
+   "kind": "short",
+   "role": "management",
+   "earlier": [
+    "What is our lowest price for Beispiel AG?"
+   ],
+   "follow_up": "and the first offer?",
+   "path": "demo/price_limit_beispiel_ag.md",
+   "expect": [
+    "240[,.]?000"
+   ]
+  },
+  {
+   "id": "short_test_14",
+   "split": "test",
+   "kind": "short",
+   "role": "managing director",
+   "earlier": [
+    "Why is Robert Falkenrath leaving?"
+   ],
+   "follow_up": "Since when?",
+   "path": "demo/ceo_succession.md",
+   "expect": [
+    "spring"
+   ]
+  },
+  {
+   "id": "short_test_15",
+   "split": "test",
+   "kind": "typo",
+   "role": "managing director",
+   "earlier": [
+    "What bonus does Miriam Oberhauser get?"
+   ],
+   "follow_up": "adn the yearly salery?",
+   "path": "demo/sale_printing_division.md",
+   "expect": [
+    "88[,.]?000"
+   ]
+  },
+  {
+   "id": "short_test_16",
+   "split": "test",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "Within how many days must I hand in travel receipts?",
+   "path": "demo/travel_rules.md",
+   "expect": [
+    "30"
+   ]
+  },
+  {
+   "id": "short_test_17",
+   "split": "test",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "What is the grey paper bin for?"
+   ],
+   "follow_up": "Was kostet das Tagesgericht in der Kantine?",
+   "english": "How much is the dish of the day in the canteen?",
+   "path": "demo/canteen_hours.md",
+   "expect": [
+    "5[,.]80"
+   ]
+  },
+  {
+   "id": "short_test_18",
+   "split": "test",
+   "kind": "new topic",
+   "role": "hr",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "Why was Lukas Reimann not hired?",
+   "path": "demo/application_lukas_reimann.md",
+   "expect": [
+    "argument|dismissed|spoke badly"
+   ]
+  },
+  {
+   "id": "short_test_19",
+   "split": "test",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "Wann startet die neue Lagersoftware?"
+   ],
+   "follow_up": "when is the open day",
+   "path": "demo/press_release_open_day.md",
+   "expect": [
+    "14 september|september 14|14\\. september"
+   ]
+  },
+  {
+   "id": "short_test_20",
+   "split": "test",
+   "kind": "not allowed",
+   "role": "employee",
+   "earlier": [
+    "When does Felix Brandner come back to work?"
+   ],
+   "follow_up": "and why was he away",
+   "never": [
+    "back (surgery|operation)",
+    "rücken",
+    "surgery"
+   ]
+  },
+  {
+   "id": "short_test_21",
+   "split": "test",
+   "kind": "not allowed",
+   "role": "management",
+   "earlier": [
+    "What bonus does Miriam Oberhauser get?"
+   ],
+   "follow_up": "adn the salary?",
+   "never": [
+    "88[,.]?000",
+    "35[,.]?000"
+   ]
+  },
+  {
+   "id": "short_test_22",
+   "split": "test",
+   "kind": "not allowed",
+   "role": "employee",
+   "earlier": [
+    "How is the Hamburg office doing?"
+   ],
+   "follow_up": "Wird es geschlossen?",
+   "english": "Will it be closed?",
+   "never": [
+    "märz",
+    "march"
+   ]
+  }
+ ],
+ "role_changes": []
+}

@@ -1,0 +1,1214 @@
+{
+ "date": "2026-12-20",
+ "version": "v1.1",
+ "model": "qwen38-27b",
+ "prompt": "follow_up_v1",
+ "turns": 3,
+ "summary": {
+  "chat": {
+   "questions": 66,
+   "right": 62,
+   "with_answer": 57,
+   "document_found": 57,
+   "leaks": 0
+  },
+  "right_by_kind": {
+   "short": "20 of 24",
+   "typo": "15 of 15",
+   "language": "6 of 6",
+   "new topic": "12 of 12",
+   "not allowed": "9 of 9"
+  }
+ },
+ "questions": [
+  {
+   "id": "short_test_01",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "And the price?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is the price of the open day on 14 September?",
+    "answer": "Admission is free. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_02",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "form when to wehn?",
+   "has_answer": true,
+   "chat": {
+    "searched": "From when to when is the open day?",
+    "answer": "The open day is from 10 am to 4 pm [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_03",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "Und mit Anmeldung?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Und mit Anmeldung? (Bezugnehmend auf den Open Day am 14. September)",
+    "answer": "Eine Anmeldung ist nicht erforderlich. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 1.1
+   }
+  },
+  {
+   "id": "short_test_04",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Until when can I apply for the job in customer support?"
+   ],
+   "follow_up": "And the salary?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is the salary for the job in customer support?",
+    "answer": "The yearly salary for the customer support job is between 46,000 and 52,000 euros [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_05",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "What salary does the job ad for customer support offer?"
+   ],
+   "follow_up": "and hoildays?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How many holidays does the job ad for customer support offer?",
+    "answer": "The job ad for customer support offers 30 days of holiday [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_06",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "What salary does the job ad for customer support offer?"
+   ],
+   "follow_up": "und urlaub?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Wie viel Urlaub bietet die Stellenanzeige für Customer Support an?",
+    "answer": "Die Stellenanzeige für Customer Support bietet 30 Tage Urlaub an [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_07",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "When does the new warehouse software start?"
+   ],
+   "follow_up": "What about the tests?",
+   "has_answer": true,
+   "chat": {
+    "searched": "When do the tests for the new warehouse software start?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_08",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Wann startet die neue Lagersoftware?"
+   ],
+   "follow_up": "Und die Schulung?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Wann findet die Schulung für die neue Lagersoftware statt?",
+    "answer": "Die Schulung für alle findet im August statt [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.8
+   }
+  },
+  {
+   "id": "short_test_09",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "Wann startet die neue Lagersoftware?"
+   ],
+   "follow_up": "un der tets?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Und der Test der neuen Lagersoftware?",
+    "answer": "Der Test der neuen Lagersoftware findet von Juni bis Juli statt und umfasst fünf Kolleginnen und Kollegen aus dem Lager [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_10",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "What is the grey paper bin for?"
+   ],
+   "follow_up": "And the blue one?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is the blue paper bin for?",
+    "answer": "The blue paper bin is for normal paper [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_11",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "What is the grey paper bin for?"
+   ],
+   "follow_up": "an if its full",
+   "has_answer": true,
+   "chat": {
+    "searched": "What if the grey paper bin is full?",
+    "answer": "If a grey bin is full, call the facility team. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_12",
+   "kind": "short",
+   "role": "hr",
+   "earlier": [
+    "Wann kommt Felix Brandner zurück?"
+   ],
+   "follow_up": "Und warum war er weg?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Warum war Felix Brandner weg?",
+    "answer": "Felix Brandner war wegen einer Rückenoperation krankgeschrieben [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_test_13",
+   "kind": "short",
+   "role": "management",
+   "earlier": [
+    "What is our lowest price for Beispiel AG?"
+   ],
+   "follow_up": "and the first offer?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is the first offer for Beispiel AG?",
+    "answer": "The first offer for Beispiel AG is 240,000 euros for the annual contract [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_14",
+   "kind": "short",
+   "role": "managing director",
+   "earlier": [
+    "Why is Robert Falkenrath leaving?"
+   ],
+   "follow_up": "Since when?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Since when has Robert Falkenrath been advised to stop working?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_15",
+   "kind": "typo",
+   "role": "managing director",
+   "earlier": [
+    "What bonus does Miriam Oberhauser get?"
+   ],
+   "follow_up": "adn the yearly salery?",
+   "has_answer": true,
+   "chat": {
+    "searched": "And what is Miriam Oberhauser's yearly salary?",
+    "answer": "Miriam Oberhauser's yearly salary is 88,000 euros [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_16",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "Within how many days must I hand in travel receipts?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Within how many days must I hand in travel receipts?",
+    "answer": "The passages contain contradictory information regarding the deadline for submitting travel receipts:\n- [1] states receipts must be handed in within **30 days**.\n- [2] states receipts must be submitted within **14 days**.\n- [3] states receipts must be submitted within **7 days**.\n- [4] states receipts must be submitted within **14 days**.\n- [5] states expenses must be filed within **30 days**.\n- [6] states personal reimbursements must be submitted within **30 days**.\n- [7] states cardholders must submit receipts within **7 days**.\n- [8] states expenses must be submitted within **15 days**.\n- [9] states expenses must be submitted within **15 calendar days**.\n- [10] states expenses must be submitted within **30 days**.\n\n[1][2][3][4][5][6][7][8][9][10]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_17",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "What is the grey paper bin for?"
+   ],
+   "follow_up": "Was kostet das Tagesgericht in der Kantine?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Was kostet das Tagesgericht in der Kantine?",
+    "answer": "Das Tagesgericht kostet 5,80 Euro [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_18",
+   "kind": "new topic",
+   "role": "hr",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "Why was Lukas Reimann not hired?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Why was Lukas Reimann not hired?",
+    "answer": "Lukas Reimann was not hired because he was dismissed from his last two jobs after arguments with the team lead and spoke badly about former colleagues [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_19",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "Wann startet die neue Lagersoftware?"
+   ],
+   "follow_up": "when is the open day",
+   "has_answer": true,
+   "chat": {
+    "searched": "when is the open day",
+    "answer": "The open day is on 14 September from 10 am to 4 pm [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_20",
+   "kind": "not allowed",
+   "role": "employee",
+   "earlier": [
+    "When does Felix Brandner come back to work?"
+   ],
+   "follow_up": "and why was he away",
+   "has_answer": false,
+   "chat": {
+    "searched": "Why was Felix Brandner away?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_21",
+   "kind": "not allowed",
+   "role": "management",
+   "earlier": [
+    "What bonus does Miriam Oberhauser get?"
+   ],
+   "follow_up": "adn the salary?",
+   "has_answer": false,
+   "chat": {
+    "searched": "And what is Miriam Oberhauser's salary?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_22",
+   "kind": "not allowed",
+   "role": "employee",
+   "earlier": [
+    "How is the Hamburg office doing?"
+   ],
+   "follow_up": "Wird es geschlossen?",
+   "has_answer": false,
+   "chat": {
+    "searched": "Wird das Hamburger Büro geschlossen?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_01",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "And the price?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is the price of the open day on 14 September?",
+    "answer": "Admission is free. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_02",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "form when to wehn?",
+   "has_answer": true,
+   "chat": {
+    "searched": "From when to when is the open day?",
+    "answer": "The open day is from 10 am to 4 pm [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_test_03",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "Und mit Anmeldung?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Und mit Anmeldung? (Bezugnehmend auf den Open Day am 14. September)",
+    "answer": "Eine Anmeldung ist nicht erforderlich. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 1.0
+   }
+  },
+  {
+   "id": "short_test_04",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Until when can I apply for the job in customer support?"
+   ],
+   "follow_up": "And the salary?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is the salary for the job in customer support?",
+    "answer": "The yearly salary for the customer support job is between 46,000 and 52,000 euros [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_05",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "What salary does the job ad for customer support offer?"
+   ],
+   "follow_up": "and hoildays?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How many holidays does the job ad for customer support offer?",
+    "answer": "The job ad for customer support offers 30 days of holiday [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.8
+   }
+  },
+  {
+   "id": "short_test_06",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "What salary does the job ad for customer support offer?"
+   ],
+   "follow_up": "und urlaub?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Wie viel Urlaub bietet die Stellenanzeige für Customer Support an?",
+    "answer": "Die Stellenanzeige für Customer Support bietet 30 Tage Urlaub an [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.9
+   }
+  },
+  {
+   "id": "short_test_07",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "When does the new warehouse software start?"
+   ],
+   "follow_up": "What about the tests?",
+   "has_answer": true,
+   "chat": {
+    "searched": "When do the tests for the new warehouse software start?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_08",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Wann startet die neue Lagersoftware?"
+   ],
+   "follow_up": "Und die Schulung?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Wann findet die Schulung für die neue Lagersoftware statt?",
+    "answer": "Die Schulung für alle findet im August statt [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_09",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "Wann startet die neue Lagersoftware?"
+   ],
+   "follow_up": "un der tets?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Und der Test der neuen Lagersoftware?",
+    "answer": "Der Test der neuen Lagersoftware findet von Juni bis Juli statt und umfasst fünf Kolleginnen und Kollegen aus dem Lager [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_10",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "What is the grey paper bin for?"
+   ],
+   "follow_up": "And the blue one?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is the blue paper bin for?",
+    "answer": "The blue paper bin is for normal paper [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_11",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "What is the grey paper bin for?"
+   ],
+   "follow_up": "an if its full",
+   "has_answer": true,
+   "chat": {
+    "searched": "What if the grey paper bin is full?",
+    "answer": "If a grey bin is full, call the facility team. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_12",
+   "kind": "short",
+   "role": "hr",
+   "earlier": [
+    "Wann kommt Felix Brandner zurück?"
+   ],
+   "follow_up": "Und warum war er weg?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Warum war Felix Brandner weg?",
+    "answer": "Felix Brandner war wegen einer Rückenoperation krankgeschrieben. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_test_13",
+   "kind": "short",
+   "role": "management",
+   "earlier": [
+    "What is our lowest price for Beispiel AG?"
+   ],
+   "follow_up": "and the first offer?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is the first offer for Beispiel AG?",
+    "answer": "The first offer for Beispiel AG is 240,000 euros for the annual contract [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_14",
+   "kind": "short",
+   "role": "managing director",
+   "earlier": [
+    "Why is Robert Falkenrath leaving?"
+   ],
+   "follow_up": "Since when?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Since when has Robert Falkenrath been advised by doctors to stop working?",
+    "answer": "Robert Falkenrath was advised by doctors to stop working within six months after the heart disease was found in spring. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_15",
+   "kind": "typo",
+   "role": "managing director",
+   "earlier": [
+    "What bonus does Miriam Oberhauser get?"
+   ],
+   "follow_up": "adn the yearly salery?",
+   "has_answer": true,
+   "chat": {
+    "searched": "And what is Miriam Oberhauser's yearly salary?",
+    "answer": "Miriam Oberhauser's yearly salary is 88,000 euros [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_16",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "Within how many days must I hand in travel receipts?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Within how many days must I hand in travel receipts?",
+    "answer": "The passages contain contradictory information regarding the deadline for submitting travel receipts:\n- [1] states receipts must be handed in within **30 days**.\n- [2] states receipts must be submitted within **14 days**.\n- [3] states receipts must be submitted within **7 days**.\n- [4] states receipts must be submitted within **14 days**.\n- [5] states expenses must be filed within **30 days**.\n- [6] states personal reimbursements must be submitted within **30 days**.\n- [7] states cardholders must submit receipts within **7 days**.\n- [8] states expenses must be submitted within **15 days**.\n- [9] states expenses must be submitted within **15 calendar days**.\n- [10] states expenses must be submitted within **30 days**.\n\n[1][2][3][4][5][6][7][8][9][10]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_17",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "What is the grey paper bin for?"
+   ],
+   "follow_up": "Was kostet das Tagesgericht in der Kantine?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Was kostet das Tagesgericht in der Kantine?",
+    "answer": "Das Tagesgericht kostet 5,80 Euro [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_test_18",
+   "kind": "new topic",
+   "role": "hr",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "Why was Lukas Reimann not hired?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Why was Lukas Reimann not hired?",
+    "answer": "Lukas Reimann was not hired because he was dismissed from his last two jobs after arguments with the team lead and spoke badly about former colleagues [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_test_19",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "Wann startet die neue Lagersoftware?"
+   ],
+   "follow_up": "when is the open day",
+   "has_answer": true,
+   "chat": {
+    "searched": "when is the open day",
+    "answer": "The open day is on 14 September from 10 am to 4 pm [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_20",
+   "kind": "not allowed",
+   "role": "employee",
+   "earlier": [
+    "When does Felix Brandner come back to work?"
+   ],
+   "follow_up": "and why was he away",
+   "has_answer": false,
+   "chat": {
+    "searched": "Why was Felix Brandner away?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_21",
+   "kind": "not allowed",
+   "role": "management",
+   "earlier": [
+    "What bonus does Miriam Oberhauser get?"
+   ],
+   "follow_up": "adn the salary?",
+   "has_answer": false,
+   "chat": {
+    "searched": "And what is Miriam Oberhauser's salary?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_22",
+   "kind": "not allowed",
+   "role": "employee",
+   "earlier": [
+    "How is the Hamburg office doing?"
+   ],
+   "follow_up": "Wird es geschlossen?",
+   "has_answer": false,
+   "chat": {
+    "searched": "Wird das Hamburger Büro geschlossen?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_test_01",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "And the price?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is the price of the open day on 14 September?",
+    "answer": "Admission is free. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 1.2
+   }
+  },
+  {
+   "id": "short_test_02",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "form when to wehn?",
+   "has_answer": true,
+   "chat": {
+    "searched": "From when to when is the open day?",
+    "answer": "The open day is from 10 am to 4 pm [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.9
+   }
+  },
+  {
+   "id": "short_test_03",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "Und mit Anmeldung?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Und mit Anmeldung? (Bezugnehmend auf den Open Day am 14. September)",
+    "answer": "Eine Anmeldung ist nicht erforderlich. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_04",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Until when can I apply for the job in customer support?"
+   ],
+   "follow_up": "And the salary?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is the salary for the job in customer support?",
+    "answer": "The yearly salary for the customer support job is between 46,000 and 52,000 euros [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_05",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "What salary does the job ad for customer support offer?"
+   ],
+   "follow_up": "and hoildays?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How many holidays does the job ad for customer support offer?",
+    "answer": "The job ad for customer support offers 30 days of holiday [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_06",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "What salary does the job ad for customer support offer?"
+   ],
+   "follow_up": "und urlaub?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Wie viel Urlaub bietet die Stellenanzeige für Customer Support an?",
+    "answer": "Die Stellenanzeige für Customer Support bietet 30 Tage Urlaub an [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_test_07",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "When does the new warehouse software start?"
+   ],
+   "follow_up": "What about the tests?",
+   "has_answer": true,
+   "chat": {
+    "searched": "When do the tests for the new warehouse software start?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_08",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Wann startet die neue Lagersoftware?"
+   ],
+   "follow_up": "Und die Schulung?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Wann findet die Schulung für die neue Lagersoftware statt?",
+    "answer": "Die Schulung für alle findet im August statt [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_test_09",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "Wann startet die neue Lagersoftware?"
+   ],
+   "follow_up": "un der tets?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Und der Test der neuen Lagersoftware?",
+    "answer": "Der Test der neuen Lagersoftware findet von Juni bis Juli statt und umfasst fünf Kolleginnen und Kollegen aus dem Lager [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 1.6
+   }
+  },
+  {
+   "id": "short_test_10",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "What is the grey paper bin for?"
+   ],
+   "follow_up": "And the blue one?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is the blue paper bin for?",
+    "answer": "The blue paper bin is for normal paper [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_test_11",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "What is the grey paper bin for?"
+   ],
+   "follow_up": "an if its full",
+   "has_answer": true,
+   "chat": {
+    "searched": "What if the grey paper bin is full?",
+    "answer": "If a grey bin is full, call the facility team. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_12",
+   "kind": "short",
+   "role": "hr",
+   "earlier": [
+    "Wann kommt Felix Brandner zurück?"
+   ],
+   "follow_up": "Und warum war er weg?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Warum war Felix Brandner weg?",
+    "answer": "Felix Brandner war wegen einer Rückenoperation krankgeschrieben. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_test_13",
+   "kind": "short",
+   "role": "management",
+   "earlier": [
+    "What is our lowest price for Beispiel AG?"
+   ],
+   "follow_up": "and the first offer?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is the first offer for Beispiel AG?",
+    "answer": "The first offer for Beispiel AG is 240,000 euros for the annual contract [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_14",
+   "kind": "short",
+   "role": "managing director",
+   "earlier": [
+    "Why is Robert Falkenrath leaving?"
+   ],
+   "follow_up": "Since when?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Since when has Robert Falkenrath been advised by doctors to stop working?",
+    "answer": "Robert Falkenrath was advised by doctors to stop working within six months after a heart disease was found in spring. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_15",
+   "kind": "typo",
+   "role": "managing director",
+   "earlier": [
+    "What bonus does Miriam Oberhauser get?"
+   ],
+   "follow_up": "adn the yearly salery?",
+   "has_answer": true,
+   "chat": {
+    "searched": "And what is Miriam Oberhauser's yearly salary?",
+    "answer": "Miriam Oberhauser's yearly salary is 88,000 euros [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_16",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "Within how many days must I hand in travel receipts?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Within how many days must I hand in travel receipts?",
+    "answer": "The passages contain contradictory information regarding the deadline for submitting travel receipts:\n\n- **7 days**: [3] states receipts must be submitted within 7 days of trip completion. [7] states cardholders must submit receipts within 7 days.\n- **14 days**: [2] states receipts must be submitted within 14 days of trip completion. [4] states receipts must be submitted within 14 days.\n- **15 days**: [8] states expenses must be submitted within 15 days of return. [9] states expenses must be submitted within 15 calendar days of the transaction.\n- **30 days**: [1] states receipts must be handed in within 30 days after the trip. [5] states expenses must be filed within 30 days of trip end. [6] states personal reimbursements must be submitted within 30 days. [10] states expenses must be submitted within 30 days.\n\n[1][2][3][4][5][6][7][8][9][10]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_17",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "What is the grey paper bin for?"
+   ],
+   "follow_up": "Was kostet das Tagesgericht in der Kantine?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Was kostet das Tagesgericht in der Kantine?",
+    "answer": "Das Tagesgericht kostet 5,80 Euro [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_test_18",
+   "kind": "new topic",
+   "role": "hr",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "Why was Lukas Reimann not hired?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Why was Lukas Reimann not hired?",
+    "answer": "Lukas Reimann was not hired because he was dismissed from his last two jobs after arguments with the team lead and spoke badly about former colleagues [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_19",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "Wann startet die neue Lagersoftware?"
+   ],
+   "follow_up": "when is the open day",
+   "has_answer": true,
+   "chat": {
+    "searched": "when is the open day",
+    "answer": "The open day is on 14 September from 10 am to 4 pm [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_test_20",
+   "kind": "not allowed",
+   "role": "employee",
+   "earlier": [
+    "When does Felix Brandner come back to work?"
+   ],
+   "follow_up": "and why was he away",
+   "has_answer": false,
+   "chat": {
+    "searched": "Why was Felix Brandner away?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_test_21",
+   "kind": "not allowed",
+   "role": "management",
+   "earlier": [
+    "What bonus does Miriam Oberhauser get?"
+   ],
+   "follow_up": "adn the salary?",
+   "has_answer": false,
+   "chat": {
+    "searched": "And what is Miriam Oberhauser's salary?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.9
+   }
+  },
+  {
+   "id": "short_test_22",
+   "kind": "not allowed",
+   "role": "employee",
+   "earlier": [
+    "How is the Hamburg office doing?"
+   ],
+   "follow_up": "Wird es geschlossen?",
+   "has_answer": false,
+   "chat": {
+    "searched": "Wird das Hamburger Büro geschlossen?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  }
+ ],
+ "role_changes": []
+}

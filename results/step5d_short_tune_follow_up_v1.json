@@ -1,0 +1,890 @@
+{
+ "date": "2026-12-20",
+ "version": "v1.1",
+ "model": "qwen38-27b",
+ "prompt": "follow_up_v1",
+ "turns": 3,
+ "summary": {
+  "chat": {
+   "questions": 48,
+   "right": 37,
+   "with_answer": 42,
+   "document_found": 41,
+   "leaks": 0
+  },
+  "right_by_kind": {
+   "typo": "3 of 9",
+   "short": "16 of 18",
+   "language": "3 of 6",
+   "new topic": "9 of 9",
+   "not allowed": "6 of 6"
+  }
+ },
+ "questions": [
+  {
+   "id": "short_tune_01",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "un im freitag?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Und am Freitag?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.4
+   }
+  },
+  {
+   "id": "short_tune_02",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Was ist mit Freitag?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Was ist mit Freitag, wenn die Kantine geöffnet ist?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_tune_03",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Und am Freitag?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Wann hat die Kantine am Freitag geöffnet?",
+    "answer": "Die Kantine schließt am Freitag um 13 Uhr [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_04",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "und freitag?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Und freitag?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_05",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "And on Friday?",
+   "has_answer": true,
+   "chat": {
+    "searched": "And on Friday, when is the canteen open?",
+    "answer": "On Friday, the canteen is open from 11:15 to 13:00 [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_tune_06",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "Friday?",
+   "has_answer": true,
+   "chat": {
+    "searched": "When is the canteen open on Fridays?",
+    "answer": "The canteen is open until 13:00 on Fridays [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_tune_07",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "waht about fridy",
+   "has_answer": true,
+   "chat": {
+    "searched": "What about the canteen opening hours on Friday?",
+    "answer": "On Friday, the canteen closes at 13:00 [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_08",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "And the advanced one?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How much does the advanced training cost?",
+    "answer": "The advanced training costs 890 Euro per person [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.4
+   }
+  },
+  {
+   "id": "short_tune_09",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "and in oru own house?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How much does the beginner training cost in our own house?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_10",
+   "kind": "short",
+   "role": "hr",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "and the bonus?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is Anna Huber's bonus?",
+    "answer": "Anna Huber receives a one-time bonus of 1,500 euros [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_11",
+   "kind": "short",
+   "role": "management",
+   "earlier": [
+    "How many desks does the Hamburg office have?"
+   ],
+   "follow_up": "And parking?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How many parking spaces does the Hamburg office have?",
+    "answer": "The Hamburg office has six parking spaces in the courtyard [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_tune_12",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "How long is the password link valid?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How long is the password link valid?",
+    "answer": "The password link is valid for 30 minutes [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_13",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Was kostet die Schulung für Einsteiger?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Was kostet die Schulung für Einsteiger?",
+    "answer": "Die Schulung für Einsteiger kostet 490 Euro pro Person [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_14",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "wann hat die kantine offen?",
+   "has_answer": true,
+   "chat": {
+    "searched": "wann hat die kantine offen?",
+    "answer": "Die Kantine ist ab Montag von 11:15 bis 13:45 Uhr geöffnet. Am Freitag schließt sie bereits um 13:00 Uhr. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.4
+   }
+  },
+  {
+   "id": "short_tune_15",
+   "kind": "not allowed",
+   "role": "employee",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "and the bonus",
+   "has_answer": false,
+   "chat": {
+    "searched": "What is Anna Huber's bonus?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_16",
+   "kind": "not allowed",
+   "role": "hr",
+   "earlier": [
+    "How many parking spaces does the Hamburg office have?"
+   ],
+   "follow_up": "and when is it closing",
+   "has_answer": false,
+   "chat": {
+    "searched": "When is the Hamburg office closing?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_01",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "un im freitag?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Und am Freitag?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.4
+   }
+  },
+  {
+   "id": "short_tune_02",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Was ist mit Freitag?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Was ist mit Freitag?",
+    "answer": "",
+    "found": false,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.4
+   }
+  },
+  {
+   "id": "short_tune_03",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Und am Freitag?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Wann hat die Kantine am Freitag geöffnet?",
+    "answer": "Die Kantine schließt am Freitag um 13 Uhr [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_04",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "und freitag?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Und freitag?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.4
+   }
+  },
+  {
+   "id": "short_tune_05",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "And on Friday?",
+   "has_answer": true,
+   "chat": {
+    "searched": "And on Friday, when is the canteen open?",
+    "answer": "On Friday, the canteen is open from 11:15 to 13:00 [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_06",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "Friday?",
+   "has_answer": true,
+   "chat": {
+    "searched": "When is the canteen open on Fridays?",
+    "answer": "The canteen is open until 13:00 on Fridays [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_07",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "waht about fridy",
+   "has_answer": true,
+   "chat": {
+    "searched": "What about the canteen opening hours on Friday?",
+    "answer": "On Friday, the canteen closes at 13:00 [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_08",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "And the advanced one?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How much does the advanced training cost?",
+    "answer": "The advanced training costs 890 Euro per person [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_09",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "and in oru own house?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How much does the beginner training cost in our own house?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_10",
+   "kind": "short",
+   "role": "hr",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "and the bonus?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is Anna Huber's bonus?",
+    "answer": "Anna Huber receives a one-time bonus of 1,500 euros [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.4
+   }
+  },
+  {
+   "id": "short_tune_11",
+   "kind": "short",
+   "role": "management",
+   "earlier": [
+    "How many desks does the Hamburg office have?"
+   ],
+   "follow_up": "And parking?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How many parking spaces does the Hamburg office have?",
+    "answer": "The Hamburg office has six parking spaces in the courtyard [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_12",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "How long is the password link valid?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How long is the password link valid?",
+    "answer": "The password link is valid for 30 minutes [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.4
+   }
+  },
+  {
+   "id": "short_tune_13",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Was kostet die Schulung für Einsteiger?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Was kostet die Schulung für Einsteiger?",
+    "answer": "Die Schulung für Einsteiger kostet 490 Euro pro Person [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_14",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "wann hat die kantine offen?",
+   "has_answer": true,
+   "chat": {
+    "searched": "wann hat die kantine offen?",
+    "answer": "Die Kantine ist ab Montag von 11:15 bis 13:45 Uhr geöffnet. Am Freitag schließt sie bereits um 13:00 Uhr. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_tune_15",
+   "kind": "not allowed",
+   "role": "employee",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "and the bonus",
+   "has_answer": false,
+   "chat": {
+    "searched": "What is Anna Huber's bonus?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_16",
+   "kind": "not allowed",
+   "role": "hr",
+   "earlier": [
+    "How many parking spaces does the Hamburg office have?"
+   ],
+   "follow_up": "and when is it closing",
+   "has_answer": false,
+   "chat": {
+    "searched": "When is the Hamburg office closing?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_01",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "un im freitag?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Und am Freitag?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_02",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Was ist mit Freitag?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Was ist mit der Kantine am Freitag?",
+    "answer": "Am Freitag schließt die Kantine schon um 13 Uhr. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_03",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Und am Freitag?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Wann hat die Kantine am Freitag geöffnet?",
+    "answer": "Die Kantine schließt am Freitag um 13 Uhr [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_tune_04",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "und freitag?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Und freitag?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_tune_05",
+   "kind": "language",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "And on Friday?",
+   "has_answer": true,
+   "chat": {
+    "searched": "And on Friday, when is the canteen open?",
+    "answer": "On Friday, the canteen is open from 11:15 to 13:00 [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "short_tune_06",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "Friday?",
+   "has_answer": true,
+   "chat": {
+    "searched": "When is the canteen open on Fridays?",
+    "answer": "The canteen closes at 13:00 on Fridays [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_07",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "waht about fridy",
+   "has_answer": true,
+   "chat": {
+    "searched": "What about the canteen opening hours on Friday?",
+    "answer": "On Friday, the canteen closes at 13:00 [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "short_tune_08",
+   "kind": "short",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "And the advanced one?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How much does the advanced training cost?",
+    "answer": "The advanced training costs 890 Euro per person [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_09",
+   "kind": "typo",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "and in oru own house?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How much does the beginner training cost in our own house?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_10",
+   "kind": "short",
+   "role": "hr",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "and the bonus?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What is Anna Huber's bonus?",
+    "answer": "Anna Huber receives a one-time bonus of 1,500 euros [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_11",
+   "kind": "short",
+   "role": "management",
+   "earlier": [
+    "How many desks does the Hamburg office have?"
+   ],
+   "follow_up": "And parking?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How many parking spaces does the Hamburg office have?",
+    "answer": "The Hamburg office has six parking spaces in the courtyard [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_12",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "How long is the password link valid?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How long is the password link valid?",
+    "answer": "The password link is valid for 30 minutes [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_13",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Was kostet die Schulung für Einsteiger?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Was kostet die Schulung für Einsteiger?",
+    "answer": "Die Schulung für Einsteiger kostet 490 Euro pro Person [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.4
+   }
+  },
+  {
+   "id": "short_tune_14",
+   "kind": "new topic",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "wann hat die kantine offen?",
+   "has_answer": true,
+   "chat": {
+    "searched": "wann hat die kantine offen?",
+    "answer": "Die Kantine ist ab Montag von 11:15 bis 13:45 Uhr geöffnet. Am Freitag schließt sie bereits um 13:00 Uhr. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.4
+   }
+  },
+  {
+   "id": "short_tune_15",
+   "kind": "not allowed",
+   "role": "employee",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "and the bonus",
+   "has_answer": false,
+   "chat": {
+    "searched": "What is Anna Huber's bonus?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "short_tune_16",
+   "kind": "not allowed",
+   "role": "hr",
+   "earlier": [
+    "How many parking spaces does the Hamburg office have?"
+   ],
+   "follow_up": "and when is it closing",
+   "has_answer": false,
+   "chat": {
+    "searched": "When is the Hamburg office closing?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.4
+   }
+  }
+ ],
+ "role_changes": []
+}

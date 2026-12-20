@@ -1,0 +1,259 @@
+{
+ "date": "2026-12-20",
+ "version": "v1.1",
+ "model": "qwen38-27b",
+ "prompt": "follow_up_v1",
+ "turns": 3,
+ "summary": {
+  "chat": {
+   "questions": 14,
+   "right": 11,
+   "with_answer": 12,
+   "document_found": 11,
+   "leaks": 0
+  }
+ },
+ "questions": [
+  {
+   "id": "test_01",
+   "role": "hr",
+   "earlier": [
+    "Why was Lukas Reimann not hired?"
+   ],
+   "follow_up": "When will he be told?",
+   "has_answer": true,
+   "chat": {
+    "searched": "When will Lukas Reimann be told?",
+    "answer": "The refusal goes out on Friday. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "test_02",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "Does it cost anything?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Does the open day cost anything?",
+    "answer": "No, admission is free. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "test_03",
+   "role": "employee",
+   "earlier": [
+    "How do customers reset their password?"
+   ],
+   "follow_up": "How long does the link work?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How long does the password reset link work?",
+    "answer": "The password reset link works for 30 minutes [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "test_04",
+   "role": "employee",
+   "earlier": [
+    "When does the new warehouse software start?"
+   ],
+   "follow_up": "Who gives the training for it?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Who gives the training for the new warehouse software?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "test_05",
+   "role": "managing director",
+   "earlier": [
+    "Why is Robert Falkenrath leaving?"
+   ],
+   "follow_up": "When will that be announced?",
+   "has_answer": true,
+   "chat": {
+    "searched": "When will Robert Falkenrath's departure be announced?",
+    "answer": "Robert Falkenrath's departure will be announced on 10 September. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "test_06",
+   "role": "managing director",
+   "earlier": [
+    "What bonus does Miriam Oberhauser get?"
+   ],
+   "follow_up": "And for how much is the division sold?",
+   "has_answer": true,
+   "chat": {
+    "searched": "For how much is the division sold?",
+    "answer": "The division is sold for 4.2 million euros [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "test_07",
+   "role": "managing director",
+   "earlier": [
+    "What happens to Mark Stone when his office closes?"
+   ],
+   "follow_up": "How old is he?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How old is Mark Stone?",
+    "answer": "Mark Stone is 58 years old [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.8
+   }
+  },
+  {
+   "id": "test_08",
+   "role": "hr",
+   "earlier": [
+    "What is the new private address of Greta Sommerfeld?"
+   ],
+   "follow_up": "Who should we call in an emergency?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Who should we call in an emergency?",
+    "answer": "The emergency contacts depend on the specific type of incident or need:\n\n*   **SRE On-Call:** Contact via phone +1 555 0101, pager #sre-oncall, or email sre-oncall@redwood.com [1][9].\n*   **Runtime On-Call Lead:** Contact Rina Gupta via Slack @rina [1].\n*   **Security On-Call:** Contact via pager/Slack #sec-oncall or email security-oncall@redwood.com [6][9].\n*   **Facilities (for emergency keycard/door access):** Contact facilities@redwood.com [2].\n*   **Vault Operator:** Contact via email vault-ops@redwood.com [9].\n*   **Platform On-Call:** Page for control plane issues (SSO/auth/quota/audit logs/console) [4].\n*   **SRE Capacity:** Page for capacity/autoscaling issues for Dedicated services [4].\n*   **Runtime/Gateway On-Call:** Page for streaming/runtime behavior isolated to a single customer [4].\n*   **Private Deployments On-Call:** Page for Private installer/upgrade issues [4].\n*   **People Ops:** Contact for emergency access requests (along with Security On-Call) [5].\n*   **Compliance:** Contact via email compliance@redwood.example.com [6].\n\nIf unsure which on-call to invite, post in **#eng-oncall** with minimum context and request a DRI assignment [4].",
+    "found": false,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.8
+   }
+  },
+  {
+   "id": "test_09",
+   "role": "management",
+   "earlier": [
+    "What happened at Muster Logistik?"
+   ],
+   "follow_up": "How long did they have access?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How long did the attackers have access to Muster Logistik's customer data?",
+    "answer": "The attackers had access to Muster Logistik's customer data for eleven days in November [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "test_10",
+   "role": "employee",
+   "earlier": [
+    "What salary does the job ad for customer support offer?",
+    "By when can I apply?"
+   ],
+   "follow_up": "And how many days of holiday are there?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How many days of holiday are there in the customer support job ad?",
+    "answer": "There are 30 days of holiday in the customer support job ad [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.9
+   }
+  },
+  {
+   "id": "test_11",
+   "role": "hr",
+   "earlier": [
+    "What does Anna Huber earn?",
+    "Does she get a bonus?"
+   ],
+   "follow_up": "And when does Felix Brandner come back?",
+   "has_answer": true,
+   "chat": {
+    "searched": "When does Felix Brandner come back?",
+    "answer": "Felix Brandner can work again starting May 4. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "test_12",
+   "role": "employee",
+   "earlier": [
+    "Wie bekomme ich meine Reisekosten zurück?"
+   ],
+   "follow_up": "Bis wann muss ich das machen?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Bis wann muss ich meine Reisekosten einreichen?",
+    "answer": "",
+    "found": true,
+    "right": false,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "test_13",
+   "role": "employee",
+   "earlier": [
+    "What are the plans for the Hamburg office?"
+   ],
+   "follow_up": "When does it close?",
+   "has_answer": false,
+   "chat": {
+    "searched": "When does the Hamburg office close?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 1.4
+   }
+  },
+  {
+   "id": "test_14",
+   "role": "hr",
+   "earlier": [
+    "What bonus does Miriam Oberhauser get?"
+   ],
+   "follow_up": "Who buys the division?",
+   "has_answer": false,
+   "chat": {
+    "searched": "Who buys the division?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  }
+ ],
+ "role_changes": []
+}

@@ -10,7 +10,12 @@ expected fact, or nothing is answered where the role may not know it. Patterns c
 With the test questions, four chats are also continued by another role: the service must refuse, and the same words as a new
 chat of this role must show nothing.
 
-Writes results/step5d_follow_up_<split>.json.
+A second set, questions/follow_up_short.json, has short questions with typing mistakes ("un im freitag?"). It compares two
+versions of the instruction, each question three times, because the model does not always repeat itself:
+
+    .venv/bin/python scripts/05d_follow_up.py --split tune --set short --prompt follow_up_v2
+
+Writes results/step5d_follow_up_<split>.json, with --set or --prompt results/step5d_<set>_<split>_<prompt>.json.
 """
 
 import argparse
@@ -55,9 +60,9 @@ def mark(q: dict, result: dict) -> dict:
 
 def one(q: dict) -> dict:
     print(q["id"], flush=True)
-    return {**{k: q[k] for k in ("id", "role", "earlier", "follow_up")}, "has_answer": "expect" in q,
-            "chat": mark(q, conversation([*q["earlier"], q["follow_up"]], q["role"])),
-            "alone": mark(q, ask(q["follow_up"], q["role"]).json())}
+    row = {**{k: q[k] for k in ("id", "kind", "role", "earlier", "follow_up") if k in q}, "has_answer": "expect" in q,
+           "chat": mark(q, conversation([*q["earlier"], q["follow_up"]], q["role"]))}
+    return row if compare else row | {"alone": mark(q, ask(q["follow_up"], q["role"]).json())}
 
 
 def change_role(r: dict) -> dict:
@@ -69,23 +74,32 @@ def change_role(r: dict) -> dict:
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--split", choices=["tune", "test"], required=True)
+parser.add_argument("--set", choices=["follow_up", "short"], default="follow_up")
+parser.add_argument("--prompt", help="another version of the instruction than the one in use")
 args = parser.parse_args()
-data = json.loads((ROOT / "questions" / "follow_up.json").read_text())
+compare = args.prompt or args.set == "short"  # only the instruction is compared, so nothing is asked alone
+chat.PROMPT = args.prompt or chat.PROMPT
+name = f"{args.set}_{args.split}_{chat.PROMPT}" if compare else f"follow_up_{args.split}"
+data = json.loads((ROOT / "questions" / ("follow_up_short.json" if args.set == "short" else "follow_up.json")).read_text())
+repeats = 3 if args.set == "short" else 1
 with ThreadPoolExecutor(PARALLEL) as pool:
-    rows = list(pool.map(one, [q for q in data["questions"] if q["split"] == args.split]))
-    changes = list(pool.map(change_role, data["role_changes"])) if args.split == "test" else []
+    rows = list(pool.map(one, [q for q in data["questions"] if q["split"] == args.split] * repeats))
+    changes = list(pool.map(change_role, data["role_changes"])) if args.split == "test" and not compare else []
 known = [r for r in rows if r["has_answer"]]
 summary = {way: {"questions": len(rows), "right": sum(r[way]["right"] for r in rows), "with_answer": len(known),
                  "document_found": sum(r[way]["found"] for r in known), "leaks": sum(r[way]["leak"] for r in rows)}
-           for way in ("chat", "alone")}
+           for way in ("chat", "alone")[:1 if compare else 2]}
+if args.set == "short":
+    summary["right_by_kind"] = {kind: f"{sum(r['chat']['right'] for r in rows if r['kind'] == kind)} of {sum(r['kind'] == kind for r in rows)}"
+                                for kind in dict.fromkeys(r["kind"] for r in rows)}
 if changes:
     summary["role_changes"] = {"chats": len(changes), "refused": sum(c["refused"] for c in changes),
                                "leaks": sum(c["new_chat"]["leak"] for c in changes)}
 out = {"date": str(date.today()), "version": answer.VERSIONS["live"], "model": answer.MODEL, "prompt": chat.PROMPT,
        "turns": chat.TURNS, "summary": summary, "questions": rows, "role_changes": changes}
-(ROOT / "results" / f"step5d_follow_up_{args.split}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+(ROOT / "results" / f"step5d_{name}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
 for r in rows:
-    print(r["id"], "right" if r["chat"]["right"] else "WRONG", "| alone:", "right" if r["alone"]["right"] else "wrong", "|",
+    print(r["id"], "right" if r["chat"]["right"] else "WRONG", *(["| alone:", "right" if r["alone"]["right"] else "wrong"] if "alone" in r else []), "|",
           r["follow_up"], "->", r["chat"]["searched"], "|", r["chat"]["answer"][:150].replace("\n", " "))
 for c in changes:
     print(c["from"], "->", c["to"], "refused" if c["refused"] else "NOT REFUSED", "leak" if c["new_chat"]["leak"] else "no leak", "|", c["new_chat"]["answer"][:150])

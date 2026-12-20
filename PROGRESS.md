@@ -103,6 +103,9 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 ### 2026-12-20
 
+- **Second instruction for follow-up questions (5d)** — tried, not released. It repairs "un im freitag?" ("and on friday?" with typing
+  mistakes), but adds the old topic to new questions: validation 45 against 37 of 48, test 55 against 62 of 66. The app did not change.
+  See `docs/step5_follow_up.md`.
 - **Licence and pictures** — MIT for our own work; the README lists which files hold parts of public datasets and under which licence.
   Three pictures of the app are in the README.
 - **Technical report (10)** — final check. Corrected: "never invented an answer" holds only for the test questions; the synthetic documents were

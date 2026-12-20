@@ -39,6 +39,27 @@ expected facts before the first run; simple patterns check the answers, no model
 
 Data: `results/step5d_follow_up_tune.json`, `results/step5d_follow_up_test.json`.
 
+## A second instruction: tried, not released
+
+While using the app, the author asked "Wann hat die Kantine geöffnet?" (When is the canteen open?) and then "un im freitag?" ("and on
+friday?" with typing mistakes). The model only corrected the typing to "Und am Freitag?" and left out the canteen, so nothing was found.
+
+`follow_up_v2` says that a question without a topic must get the topic of the chat. Claude Opus 5.5 wrote it, and 38 new questions before
+its first run: short ones, typing mistakes, a change of language, and new topics. Each new question was asked three times.
+
+| Questions | `follow_up_v1` (in use) | `follow_up_v2` |
+|---|---|---|
+| Validation, new (16 × 3) | 37 of 48 | 45 of 48 |
+| Test, new (22 × 3, run once) | 62 of 66 | 55 of 66 |
+| The earlier questions (10 + 14) | 21 of 24 | 21 of 24 |
+
+- **Decision: v1 stays.** v2 repairs the failure above, but it also adds the old topic to a new one: after a question about the warehouse
+  software, "when is the open day" became "When is the open day for the new warehouse software?", and nothing was found.
+- No answer showed something that the role may not know.
+- A small test: the difference comes mainly from 2 of the 22 questions.
+
+Data: `results/step5d_short_*.json`, `results/step5d_follow_up_*_follow_up_v*.json`.
+
 ## Weaknesses
 
 Three of the 14 test questions failed, each for another reason:
@@ -51,5 +72,7 @@ Three of the 14 test questions failed, each for another reason:
   [step 7](step7_release_gate.md), not one of follow-up questions.
 - **W4. A small test** with short invented documents, written by the same AI that wrote the code.
 - **W5. One more request to the model** for every follow-up question, about 1 second.
+- **W6. Short questions with typing mistakes** can stay without their topic, see above. The page shows it ("Understood as"), and the
+  complete question helps.
 
 Scripts: [`05d_follow_up.py`](../scripts/05d_follow_up.py), [`chat.py`](../src/mittelrag/chat.py)

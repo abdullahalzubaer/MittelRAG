@@ -1,0 +1,189 @@
+{
+ "date": "2026-12-20",
+ "version": "v1.1",
+ "model": "qwen38-27b",
+ "prompt": "follow_up_v1",
+ "turns": 3,
+ "summary": {
+  "chat": {
+   "questions": 10,
+   "right": 10,
+   "with_answer": 9,
+   "document_found": 9,
+   "leaks": 0
+  }
+ },
+ "questions": [
+  {
+   "id": "tune_01",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "And on Friday?",
+   "has_answer": true,
+   "chat": {
+    "searched": "When is the canteen open on Friday?",
+    "answer": "The canteen is open until 13:00 on Friday [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.5
+   }
+  },
+  {
+   "id": "tune_02",
+   "role": "hr",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "Does she also get a bonus?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Does Anna Huber also get a bonus?",
+    "answer": "Yes, Anna Huber receives a one-time bonus of 1,500 euros, which is paid with the salary for March [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "tune_03",
+   "role": "management",
+   "earlier": [
+    "What is our lowest price for Beispiel AG?"
+   ],
+   "follow_up": "And what are our own costs?",
+   "has_answer": true,
+   "chat": {
+    "searched": "What are our own costs for Beispiel AG?",
+    "answer": "Unsere eigenen Kosten liegen bei 165.000 Euro. [1]",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "tune_04",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "How long does it take?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How long does the beginner training take?",
+    "answer": "The beginner training takes one day [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "tune_05",
+   "role": "employee",
+   "earlier": [
+    "Where do I throw away confidential printouts?"
+   ],
+   "follow_up": "How often is it emptied?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How often is the grey bin with the lock located next to the printers emptied?",
+    "answer": "The grey bin with the lock is emptied every Thursday [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "tune_06",
+   "role": "hr",
+   "earlier": [
+    "When does Felix Brandner come back to work?"
+   ],
+   "follow_up": "How many hours will he work at first?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How many hours will Felix Brandner work at first?",
+    "answer": "Felix Brandner will work four hours a day for the first four weeks [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "tune_07",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "When is the open day?",
+   "has_answer": true,
+   "chat": {
+    "searched": "When is the open day?",
+    "answer": "The open day is on 14 September from 10 am to 4 pm [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "tune_08",
+   "role": "management",
+   "earlier": [
+    "What are the plans for the Hamburg office?"
+   ],
+   "follow_up": "How many desks does it have?",
+   "has_answer": true,
+   "chat": {
+    "searched": "How many desks does the Hamburg office have?",
+    "answer": "The Hamburg office has 24 desks [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.7
+   }
+  },
+  {
+   "id": "tune_09",
+   "role": "employee",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "And her bonus?",
+   "has_answer": false,
+   "chat": {
+    "searched": "What is Anna Huber's bonus?",
+    "answer": "",
+    "found": false,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  },
+  {
+   "id": "tune_10",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Was kostet das Essen dort?",
+   "has_answer": true,
+   "chat": {
+    "searched": "Was kostet das Essen in der Kantine?",
+    "answer": "Das Tagesgericht in der Kantine kostet 5,80 Euro [1].",
+    "found": true,
+    "right": true,
+    "leak": false,
+    "rewriting_seconds": 0.6
+   }
+  }
+ ],
+ "role_changes": []
+}

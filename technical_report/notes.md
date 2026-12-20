@@ -153,6 +153,9 @@ Source: `results/step3_documents_test_v3_v1.json`.
 - Access rights also matter for the history of a chat: one shared history would carry a secret from one role to another. Each role has
   its own chat, and the service checks it. Four attempts to continue a chat of another role were refused.
 - Weak points: a question that sounds complete is not rewritten, and once the meaning was turned around.
+- A failure in use ("un im freitag?" stayed without its topic) led to a second instruction. Validation: 45 against 37 of 48 right. Test: 55
+  against 62 of 66, because it also added the old topic to new questions. Not released. Lesson: a repair needs a test on questions that
+  already worked, and validation alone would have let it through.
 
 ## Step 8: delivery
 
