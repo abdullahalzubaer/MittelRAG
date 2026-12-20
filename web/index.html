@@ -227,8 +227,8 @@
 <section id="add" hidden>
   <h2>Add a document</h2>
   <p>The model suggests who may read it and says why. <b>You decide.</b> Until then, nobody can find the document.</p>
-  <label class="drop" id="drop"><input type="file" id="file" accept=".md,.txt,.pdf"><b>Choose a file</b> or drop it here<br>
-    <span class="soft">Text, Markdown or PDF, up to about 25 pages, no scans</span></label>
+  <label class="drop" id="drop"><input type="file" id="file" accept=".md,.txt,.pdf,.docx"><b>Choose a file</b> or drop it here<br>
+    <span class="soft">Text, Markdown, Word (.docx) or PDF, up to about 25 pages, no scans</span></label>
   <p class="notice">Only invented or public documents: the text is sent to the model servers of the universities.</p>
   <div id="progress" class="soft" role="status"></div>
   <div id="uploads"></div>
@@ -256,6 +256,7 @@
     <div class="step end" data-icon="fact"><b>Answer</b><span>only from the passages, with sources, or "I don't know"</span></div>
     <div class="back"><span><b>No:</b> agentic search with new words, at most 2 rounds</span></div>
   </div>
+  <p class="soft" id="slow"></p>
   <p class="soft">The database leaves out what the role may not read. The model never sees it, so it cannot give it away.</p>
   <p class="soft">A follow-up question such as "And on Friday?" is first written as a complete question. You see it above the answer as
     "Understood as". Every role has its own chat, so what HR was told never reaches the question of an employee.</p>
@@ -419,6 +420,7 @@ function show(card, result) {
     card.append(el("p", "label", used.length > 1 ? "Sources" : "Source"));
     used.forEach(([passage, n]) => card.append(boxes[n] = source(passage, n, true)));
   }
+  if (result.not_reranked) card.append(el("p", "soft", "The reranker was too slow, so this answer was found without it."));
   card.append(how(result), rating(result.id));
 }
 
@@ -642,7 +644,7 @@ async function showResults() {
     const methods = [...new Set(all.map(r => r.method))], get = (m, d) => all.find(r => r.method === m && r.dataset === d);
     const best = Object.fromEntries(sets.map(d => [d, Math.max(...methods.map(m => get(m, d).recall))]));
     place.append(el("h2", "", "Which search finds the correct documents?"),
-      el("p", "soft", `Share of the correct documents among the first 10, ${get(methods[0], "all").questions} test questions with known answers (recall@10). BM25 compares words, dense retrieval compares embeddings, hybrid merges both. The line around each dot is the 95 % interval: the true value is probably inside.`),
+      el("p", "soft", `Recall@10: share of the correct documents among the first 10 found, on ${get(methods[0], "all").questions} test questions with known answers. BM25 compares words, dense retrieval compares embeddings, hybrid merges both. The line around each dot is the 95 % interval: the true value is probably inside.`),
       dots(methods.map(m => { const r = get(m, "all"); return {name: SEARCH_NAMES[m] + (m === data.search.chosen ? " (used)" : ""), value: r.recall, low: r.low, high: r.high, used: m === data.search.chosen}; }),
         .7, 1, .1, percent),
       numbers(table(["Search", "Enterprise", "Wix", "German", "All", "Interval"], methods.map(m => [SEARCH_NAMES[m] + (m === data.search.chosen ? " (used)" : ""),
@@ -689,7 +691,9 @@ async function showChoices() {
   const find = (list, key, value) => list.find(row => row[key] === value);
   if (data.search) {
     const get = method => percent(data.search.table.find(r => r.method === method && r.dataset === "all").recall);
-    cards.push(["Search", get(data.search.chosen), "of the correct documents found", `Hybrid search with a reranker. BM25 alone: ${get("words")}`]);
+    $("slow").textContent = `If the reranker does not reply within 3 seconds, the app searches without it for one minute and says so below the answer. ` +
+      `This search is a little worse: recall@10 of ${get("both, Qwen 4B")} instead of ${get(data.search.chosen)}. The access rights stay the same.`;
+    cards.push(["Search", get(data.search.chosen), "recall@10: correct documents among the first 10 found", `Hybrid search with a reranker. BM25 alone: ${get("words")}`]);
   }
   if (data.agentic) {
     const gain = data.agentic.agentic_minus_single[0];

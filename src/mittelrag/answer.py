@@ -145,5 +145,6 @@ def ask(idx: index.Index, question: str, role: str | None, model: str = MODEL, a
         again = write(question, passages, model, second["prompt"], second["reading"], **options)
         result = again | {"reply": result["reply"], "second_reply": again["reply"]}
     return result | {"question": question, "role": role, "passages": passages, "agentic": agentic,
-                     "rounds": rounds, "translation": translation, "last_round": len(rounds) == ROUNDS,
+                     "rounds": rounds, "translation": translation,
+                     "not_reranked": any(p.get("not_reranked") for p in passages), "last_round": len(rounds) == ROUNDS,
                      "seconds": {"search": round(searched - start, 1), "answer": round(time.monotonic() - searched, 1)}}

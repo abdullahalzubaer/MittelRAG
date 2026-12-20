@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pypdf
 
-from mittelrag import index, llm, policy
+from mittelrag import index, llm, policy, word
 
-FILE_TYPES = {".md", ".txt", ".pdf"}
+FILE_TYPES = {".md", ".txt", ".pdf", ".docx"}
 UPLOADS = "uploads/"  # files added in the browser: a person confirms their label, so they are not labelled here
 BATCH = 128      # passages per embedding request
 PARALLEL = 2     # requests at the same time; the university endpoints allow only a few
@@ -49,12 +49,14 @@ def split(text: str, size: int) -> list[str]:
 
 def text_of(raw: bytes, file_type: str) -> str:
     """The text of a file. A scanned PDF has none. ValueError if it cannot be read."""
-    if file_type != ".pdf":
+    if file_type not in (".pdf", ".docx"):
         return raw.decode("utf-8-sig").strip()
     try:
+        if file_type == ".docx":
+            return word.text_of(raw)
         pages = [page.extract_text() for page in pypdf.PdfReader(io.BytesIO(raw)).pages]
-    except Exception as exc:  # a broken PDF can fail in many ways
-        raise ValueError(f"PDF not readable ({type(exc).__name__})") from exc
+    except Exception as exc:  # a broken file can fail in many ways
+        raise ValueError(f"{file_type} file not readable ({type(exc).__name__})") from exc
     return "\n\n".join(pages).replace("\0", "").strip()
 
 

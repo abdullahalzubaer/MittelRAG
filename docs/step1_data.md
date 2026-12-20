@@ -38,8 +38,8 @@ server is busy. Checked on 2026-12-16 with one request each: 6 chat, 2 embedding
 **D1. Fixed versions.** The script names the exact version of each dataset, and `data/manifest.json` (in git) holds
 checksums. So we can always say which data a result belongs to.
 
-**D2. Similar documents, not random ones.** With 5,000 random documents, keyword search already finds 93 % of the
-correct documents in its first 10 results: too easy to compare methods. So for each correct document we add the 8 most
+**D2. Similar documents, not random ones.** With 5,000 random documents, keyword search already reaches a recall@10 (share of
+the correct documents among the first 10 found) of 93 %: too easy to compare methods. So for each correct document we add the 8 most
 similar ones and fill up with random ones. In a trial this lowered the value to 89 %, about as hard as 20,000 random
 documents (88 %).
 
@@ -71,8 +71,8 @@ easier for the same models.
 **W3. The choice of types and documents (D2, D6) used keyword search on all answerable questions**, test questions
 included. No prompt or setting was chosen this way, but our set is harder for keyword search than a random one.
 
-**W4. German search is easy, and the text is not from companies.** On the tuning questions, keyword search finds 93 %
-of the correct German passages in its first 10 results (45 questions), against 80 % for enterprise (54) and 63 % for
+**W4. German search is easy, and the text is not from companies.** On the tuning questions, keyword search reaches
+a recall@10 of 93 % for German (45 questions), against 80 % for enterprise (54) and 63 % for
 wix (60). German therefore mainly tests answers and "I don't know". With only 21 questions the value had moved between
 81 % and 100 % from one random choice to the next, one reason for using 200 German questions instead of 100.
 

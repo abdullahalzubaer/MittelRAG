@@ -26,9 +26,10 @@ from datetime import date
 
 from fastapi.testclient import TestClient
 
-from mittelrag import ROOT, answer, chat, service
+from mittelrag import ROOT, answer, chat, search, service
 
 PARALLEL = 3
+search.LIMIT_S = None  # a measurement waits for the reranker
 client = TestClient(service.app)
 
 

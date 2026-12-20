@@ -40,8 +40,8 @@ then can the document be found (`src/mittelrag/uploads.py`). Files in the shared
 because nobody can confirm thousands of them. The suggestion is stored next to the decision, so one can count later how often
 a person changed it.
 
-"Ask about this document" searches only this file, with the same access rights. Files: `.md`, `.txt` and `.pdf` with text, at most
-100 passages. Two invented files to try: [`examples/`](../examples).
+"Ask about this document" searches only this file, with the same access rights. Files: `.md`, `.txt`, `.docx` and `.pdf` with text, at most
+100 passages. Three invented files to try: [`examples/`](../examples).
 
 - **Same file again:** nothing changes, the label stays.
 - **Another document with the same name:** the page asks first. The new version is hidden until its label is confirmed, because

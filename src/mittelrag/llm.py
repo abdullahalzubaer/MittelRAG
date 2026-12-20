@@ -31,8 +31,8 @@ def get_model(name: str) -> dict:
     return {"name": name, "kind": entry["kind"], "endpoint": entry["endpoint"], **cfg["endpoints"][entry["endpoint"]]}
 
 
-def post(model: str, path: str, body: dict) -> dict:
-    """POST to the model's endpoint; waits and tries again when the server is busy."""
+def post(model: str, path: str, body: dict, limit: float | None = None) -> dict:
+    """POST to the model's endpoint; waits and tries again when the server is busy. With a limit in seconds, there is only one try."""
     load_dotenv(ROOT / ".env")
     m = get_model(model)
     key = os.environ.get(m["token_env"])
@@ -41,13 +41,13 @@ def post(model: str, path: str, body: dict) -> dict:
     for attempt in range(1, MAX_TRIES + 1):
         wait, problem = min(2**attempt, MAX_WAIT_S), "no connection"
         try:
-            r = httpx.post(m["base_url"] + path, json={"model": model, **body}, timeout=httpx.Timeout(TIMEOUT_S, connect=CONNECT_S),
+            r = httpx.post(m["base_url"] + path, json={"model": model, **body}, timeout=limit or httpx.Timeout(TIMEOUT_S, connect=CONNECT_S),
                            headers={"Authorization": f"Bearer {key}"})
         except httpx.TransportError as exc:
-            if attempt >= TRIES_IF_DOWN or isinstance(exc, httpx.ReadTimeout):  # it would take as long again
+            if limit or attempt >= TRIES_IF_DOWN or isinstance(exc, httpx.ReadTimeout):  # it would take as long again
                 raise
         else:
-            if r.status_code not in RETRY_STATUS or attempt >= (MAX_TRIES if r.status_code == 429 else TRIES_IF_DOWN):
+            if limit or r.status_code not in RETRY_STATUS or attempt >= (MAX_TRIES if r.status_code == 429 else TRIES_IF_DOWN):
                 r.raise_for_status()
                 return r.json()
             problem = f"status {r.status_code}"
@@ -85,7 +85,7 @@ def embed(model: str, texts: list[str]) -> list[list[float]]:
     return [d["embedding"] for d in sorted(data, key=lambda d: d["index"])]
 
 
-def rerank(model: str, query: str, texts: list[str]) -> list[float]:
+def rerank(model: str, query: str, texts: list[str], limit: float | None = None) -> list[float]:
     """One relevance score (0 to 1) per text, in the same order."""
-    results = post(model, "/rerank", {"query": query, "documents": texts, **FRESH})["results"]
+    results = post(model, "/rerank", {"query": query, "documents": texts, **FRESH}, limit)["results"]
     return [r["relevance_score"] for r in sorted(results, key=lambda r: r["index"])]

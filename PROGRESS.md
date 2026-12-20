@@ -15,7 +15,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 | 7 | Model update and release gate (RQ3) | done: v1.1 passed both exams and is live, v4 was blocked in the second one |
 | 8 | Docker, automatic checks on GitHub | done: one command starts the app; every upload is checked |
 | 9 | Monitoring | done: a tab shows what went wrong; a person decides what becomes a test question |
-| 10 | Technical report | done: 5 pages and the prompts as an appendix, every statement compared with the results and the code |
+| 10 | Technical report | done: about 5 pages and the prompts as an appendix, every statement compared with the results and the code |
 
 ## What each step is, and why we do it
 
@@ -86,6 +86,9 @@ What is done, what is open, what needs a decision, and why each step exists. Que
   - *What:* people sign in, and the assistant reads their role from the login instead of from the menu on the page.
   - *Why:* today the role is only a claim: anyone can choose "managing director". That is fine for a demo on one laptop
     with invented documents, but not for real ones.
+- **Scanned pages** — *What:* read the text in pictures of pages with OCR (for example Tesseract, with its German language file). *Why:* many
+  older company documents exist only as scans. *To measure first:* how many words and numbers are read wrongly, because a wrong number
+  gives a wrong answer.
 - **The app online, with a login** (to discuss after step 10)
   - *What:* the Docker package runs on a server, so that others can try the assistant with their own login. The models are called with
     the owner's OpenRouter key, which has a spending limit, instead of the university keys.
@@ -103,6 +106,12 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 ### 2026-12-20
 
+- **Slow reranker (4)** — its server needed 19 seconds and more. The page now continues without it after 3 seconds and says so. See D5 in
+  `docs/step4_search.md`.
+- **Word files (2, 3)** — the connector and "Add a document" also read `.docx`: paragraphs, tables, text boxes, footnotes, headers
+  (`src/mittelrag/word.py`). New example: `examples/parking_rules.docx`. Scanned pages are still not read.
+- **Report, second review by the author (10)** — Section 2 starts with an overview and follows the new Figure 1 (seven numbered parts); a
+  picture of the web page; models, exact search, RRF and validation questions explained; recall@10 named everywhere.
 - **Report after a review by the author (10)** — new: the prompts as an appendix, Cohen's kappa of the judges (0.67 with people, 0.51 with each other),
   the length of the documents, a table of the points, and data, ground truth and judges in the captions. The page names the judges.
 - **Second instruction for follow-up questions (5d)** — tried, not released. It repairs "un im freitag?" ("and on friday?" with typing

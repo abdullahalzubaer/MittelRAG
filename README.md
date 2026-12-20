@@ -49,7 +49,7 @@ Also: [`RESEARCH.md`](RESEARCH.md) (questions, data, limitations), [`PROGRESS.md
 
 ## Results so far
 
-Search: share of the correct documents among the first 10 found (recall@10), on the test questions.
+Search: recall@10 (share of the correct documents among the first 10 found) on the test questions.
 
 <!-- results:start (scripts/make_report.py) -->
 | Search | Enterprise | Wix | German | All | 95 % interval |

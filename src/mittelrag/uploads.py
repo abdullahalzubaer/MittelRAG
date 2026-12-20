@@ -35,7 +35,7 @@ def names(name: str) -> tuple[str, str]:
     name = unicodedata.normalize("NFC", Path(name.replace("\\", "/")).name)
     file = Path(name)
     if file.suffix.lower() not in connector.FILE_TYPES:
-        raise Refused("Please choose a text, Markdown or PDF file.")
+        raise Refused("Please choose a text, Markdown, Word (.docx) or PDF file.")
     plain = unicodedata.normalize("NFKD", file.stem).encode("ascii", "ignore").decode().lower()
     plain = re.sub(r"[^a-z0-9]+", "_", plain)[:60].strip("_") or "document"
     return name, f"{UPLOADS}{plain}_{hashlib.sha256(name.encode()).hexdigest()[:6]}{file.suffix.lower()}"
@@ -51,7 +51,7 @@ def add(folder: Path, idx: index.Index, name: str, raw: bytes, replace: bool = F
     try:
         doc = connector.document(path, raw, idx.settings.passage_chars)
     except ValueError as exc:
-        raise Refused("This file cannot be read. Text must be saved as UTF-8, and a PDF must not be protected.") from exc
+        raise Refused("This file cannot be read. Text must be saved as UTF-8, and a Word or PDF file must not be protected.") from exc
     if not doc["passages"]:
         raise Refused("No text found. Scanned pages are only pictures and cannot be read.")
     if len(doc["passages"]) > MAX_PASSAGES:

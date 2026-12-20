@@ -57,6 +57,11 @@ all 84,483 passages. It adds about half a second per question.
 **D4. The choice stays after the test.** If we switched to whatever won the test, the test would no longer be a test. The
 choice also fits the purpose: it is strongest on company documents, which is what this assistant is for.
 
+**D5. Three seconds for the reranker (2026-12-20).** On this day its server needed 19 seconds and more instead of half a second, and one
+answer took a minute. Now the web service waits 3 seconds. Then it keeps the merged list, does not ask the reranker again for
+one minute, and says so below the answer. The price in the benchmark above: recall@10 of 87.2 % instead of 90.0 %. The access
+rights do not change, because the database applies them before. Benchmarks and the release gate still wait for the reranker.
+
 ## Weaknesses
 
 **W1. The choice depends on the documents.** For a collection of help pages, dense retrieval alone could be the
@@ -69,6 +74,6 @@ chosen search finds 69 % of them, on the other Wix questions 88 %.
 
 ## Short version
 
-Hybrid search (BM25 and dense retrieval together) with a reranker finds 90 % of the correct documents.
+Hybrid search (BM25 and dense retrieval together) with a reranker reaches a recall@10 of 90 %.
 That is clearly better than a normal keyword search. Compared with dense retrieval alone, it pays off for
 company documents, but not for every kind of document.

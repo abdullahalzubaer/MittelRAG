@@ -99,7 +99,8 @@ def search() -> str:
     for part, name in {"words": "Words", "qwen": "Qwen", "octen": "Octen", "reranker": "Reranker"}.items():
         text += macro(f"ms{name}", round(1000 * result["median_seconds"][part]))
     chosen = find(result["table"], result["chosen"], "all")
-    text += macro("recallChosen", percent(chosen["recall"])) + macro("chosenSearch", SEARCHES[result["chosen"]])
+    text += macro("recallChosen", percent(chosen["recall"])) + macro("chosenSearch", SEARCHES[result["chosen"]]) + \
+        macro("recallNoReranker", percent(find(result["table"], "both, Qwen 4B", "all")["recall"]))
     others = {"words": "Words", "meaning, Qwen 4B": "Meaning", "both, Qwen 4B": "NoReranker",
               "both, Octen 8B, reranker": "Octen"}
     for d in result["chosen_minus_other"]:  # in points: chosen search minus the other one
@@ -118,7 +119,9 @@ def tagging() -> str:
     write("tagging_table.tex", rows)
     used = models["qwen38-27b, first look at once"]
     first = used["documents"]["first look"]
-    return macro("tagFirstLeaks", first.get("leak", 0) + first.get("wrong group", 0)) + \
+    tune = {m: v["documents"]["second look"] for m, v in load("step3_documents_tune_v3_v1")["models"].items()}
+    return macro("tagTuneCorrect", tune["qwen38-27b, first look at once"]["correct"]) + \
+        macro("tagTuneOther", tune["gpt-oss-120b"]["correct"]) + macro("tagFirstLeaks", first.get("leak", 0) + first.get("wrong group", 0)) + \
         macro("tagFirstSecrets", used["secrets"]["first look"]) + macro("tagCorrect", used["documents"]["second look"]["correct"]) + \
         macro("tagStrict", used["documents"]["second look"]["too strict"]) + \
         macro("tagSecrets", used["secrets"]["second look"]) + macro("tagDocs", 25)

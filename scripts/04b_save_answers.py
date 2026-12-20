@@ -10,9 +10,10 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
-from mittelrag import policy, service
+from mittelrag import policy, search, service
 
 PARALLEL = 4
+search.LIMIT_S = None  # the saved answers come from the full search, however long it takes
 
 
 def complete(job: tuple[str, str]) -> dict:

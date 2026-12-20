@@ -87,7 +87,7 @@ the connector would delete the whole index. `--force` continues if the deletion 
 
 **D4. Passages of at most 800 characters**, cut between paragraphs where possible. The title is put in front of every
 passage, because later passages often do not say what they are about. We compared sizes on the tuning questions
-(`scripts/02a_passage_size.py`, keyword search, share of the correct documents among the first 10):
+(`scripts/02a_passage_size.py`, keyword search, recall@10: share of the correct documents among the first 10 found):
 
 | Passage size | enterprise (54 questions) | wix (60) | german (45) |
 |---|---|---|---|
@@ -131,12 +131,13 @@ much worse. Nothing showed an error; we only noticed because German was far belo
 | none | 74 % | 79 % | 98 % |
 | from the documentation | 75 % | 83 % | 98 % |
 
-Share of the correct documents among the first 10, tuning questions, from `scripts/02c_instruction.py`.
+Recall@10 (share of the correct documents among the first 10 found), tuning questions, from `scripts/02c_instruction.py`.
 
 ## Weaknesses
 
-**W1. Only `.md`, `.txt` and `.pdf`.** Word files and scanned PDFs (only pictures of text) are skipped. Tables in a PDF can lose
-their order.
+**W1. Only `.md`, `.txt`, `.docx` and `.pdf`.** Old Word files (`.doc`) are skipped, and scanned PDFs (only pictures of text) give no
+text. Tables in a PDF can lose their order. From a Word file, pictures, comments and list numbers are not read. Future
+work: read scans with text recognition (OCR, for example Tesseract with its German language file).
 
 **W2. A replaced document is missing for a moment**, between removing the old and storing the new version. An error in
 this moment is repaired by the next run.

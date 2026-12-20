@@ -51,6 +51,7 @@ FEEDBACK = monitoring.FOLDER / "feedback.jsonl"  # stays on this computer (git-i
 RECENT: OrderedDict[str, dict] = OrderedDict()  # the last answers, only in memory, so that they can be rated
 KEEP = 500
 CHATS = chat.Chats()  # for follow-up questions, also only in memory
+search.LIMIT_S = 3  # seconds for the reranker; usually it needs half a second
 llm.TRIES_IF_DOWN = 2  # a person is waiting: the saved answer comes after seconds, not minutes
 lock = Lock()
 log = logging.getLogger("uvicorn.error")
@@ -85,7 +86,7 @@ class NewDocument(BaseModel):
 
 
 class Document(BaseModel):
-    path: str = Field(pattern=r"^uploads/[a-z0-9_]+\.(md|txt|pdf)$")  # never another file
+    path: str = Field(pattern=r"^uploads/[a-z0-9_]+\.(md|txt|pdf|docx)$")  # never another file
 
 
 class Label(Document):
@@ -309,7 +310,7 @@ def health() -> dict:
     """For the automatic checks: is the database reachable, and does it hold documents?"""
     try:
         return {"status": "ok", "passages": collection().client.count(COLLECTION).count, "model": answer.MODEL, "version": answer.VERSIONS["live"],
-                "embedding": collection().settings.embedding_model, "labels": policy.MODEL, "reranker": search.RERANKER,
+                "embedding": collection().settings.embedding_model, "labels": policy.MODEL, "reranker": search.RERANKER, "reranker_limit": search.LIMIT_S,
                 "roles": list(policy.ROLES)}
     except UNAVAILABLE as exc:
         raise HTTPException(503, f"database not reachable ({type(exc).__name__})") from exc

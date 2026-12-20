@@ -89,7 +89,8 @@ def test_question_about_one_document(app):
 
 
 @pytest.mark.parametrize("name, text", [("photo.png", "x"), ("empty.md", " "), ("old.txt", "Gr\xfc\xdfe".encode("latin-1")),
-                                        ("broken.pdf", "this is no PDF"), ("long.txt", "A short line.\n\n" * 3000)])
+                                        ("broken.pdf", "this is no PDF"),
+                                        ("broken.docx", "this is no Word file"), ("old.doc", "x"), ("long.txt", "A short line.\n\n" * 3000)])
 def test_refused_with_a_reason(app, name, text):
     reply = send(name, text)
     assert reply.status_code == 422 and isinstance(reply.json()["detail"], str)

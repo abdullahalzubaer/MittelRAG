@@ -34,10 +34,9 @@
 \begin{abstract}
 Small and mid-sized companies want to ask questions about their own documents. An assistant for this is only useful if it finds the
 right document, does not show it to the wrong person, and does not get worse unnoticed when a part of it is replaced. MittelRAG is an
-end-to-end prototype: a connector, automatic access labels, hybrid search, agentic search (the language model
-decides whether to search again), and a web page.
-The main parts were compared with alternatives on public data with known answers. The search finds \recallChosen\,\% of the correct documents
-among the first ten. The labels caused no leak in a test with \tagDocs{} hidden secrets, but hid \tagStrict{} of \tagDocs{} documents too
+end-to-end prototype: a connector, automatic access labels, hybrid search, agentic search, and a web page.
+The main parts were compared with alternatives on public data with known answers. The search reaches a recall@10 of
+\recallChosen\,\%. The labels caused no leak in a test with \tagDocs{} hidden secrets, but hid \tagStrict{} of \tagDocs{} documents too
 strictly. Of six open language models, the one used invented no answer on the test questions but is too careful: it stays silent for
 \againUnanswered{} of \nSearchQuestions{} questions that have an answer. A release gate compares every new version with the old one: our best remedy for this caution passed a first
 exam and was blocked in the second one with separate questions. Monitoring turns problems in daily use into new test questions.
@@ -51,10 +50,11 @@ An employee who asks ``how do I get my travel costs back?'' should not need to k
 Retrieval-augmented generation (RAG) solves this in two steps: a search finds passages that fit the question, and a language model
 writes the answer from them and names its sources.
 
-For a company, three things must hold before it can be used. The search must find the correct document, also when the question uses other
-words. The assistant must respect access rights: a salary or a planned dismissal must not appear in the answer to somebody who may
-not read it. And it must stay good: models and prompts are replaced often, and a new version can be better on average and
-still break answers that were right before. MittelRAG is a prototype for these three points. It asks three research questions:
+For a company, such an assistant is only good if three things hold: quality, access and safe updates. \emph{Quality:} the search finds the
+correct document, also when the question uses other words, and the answer is correct. \emph{Access:} a salary or a planned dismissal must
+not appear in the answer to somebody who may not read it. \emph{Safe updates:} models and prompts are replaced often, and a new version can
+be better on average and still break answers that were right before; this must be noticed before users see it. MittelRAG is an end-to-end
+prototype for these three points. It asks three research questions:
 
 \begin{description}[leftmargin=2.7em,style=sameline]
   \item[RQ1] \emph{Quality.} How should an assistant search and answer so that its answers are correct? (Section~\ref{sec:quality})
@@ -67,56 +67,103 @@ RQ1 and RQ2 decide what the system uses.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\footnotesize, node distance=6mm and 4mm,
-    box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, minimum height=9mm, text width=21mm},
+\begin{tikzpicture}[font=\footnotesize,
+    box/.style={draw, rounded corners=2pt, align=center, inner sep=2pt, minimum height=10.5mm, text width=21.5mm},
+    part/.style={rotate=90, font=\scriptsize\itshape, text=black!65},
+    note/.style={font=\scriptsize, fill=white, inner sep=1.5pt},
     arr/.style={-{Stealth[length=4pt]}}]
-  \node[box] (docs) {Company\\documents};
-  \node[box, right=of docs] (label) {Model labels who\\may read them};
-  \node[box, right=of label] (index) {Search index\\(Qdrant)};
-  \node[box, below=of docs] (question) {Question\\and role};
-  \node[box, right=of question] (answer) {Model writes\\the answer};
-  \node[box, right=of answer] (passages) {Best passages the\\role may read};
-  \draw[arr] (docs) -- (label);
-  \draw[arr] (label) -- (index);
-  \draw[arr] (index) -- (passages);
-  \draw[arr] ([yshift=-2mm]passages.west) -- ([yshift=-2mm]answer.east);
-  \draw[arr] (question) -- (answer);
-  \draw[arr] (question) to[bend right=28] (passages);
-  \draw[arr, dashed] ([yshift=2mm]answer.east) -- ([yshift=2mm]passages.west);
+  \node[box] (connector) at (0,0) {\textbf{1} Connector};
+  \node[box] (labels) at (2.8,0) {\textbf{2} Access labels\\by a model};
+  \node[box] (index) at (5.6,0) {Search index\\(Qdrant)};
+  \node[box] (page) at (0,-2.05) {\textbf{3} Web page:\\question and role};
+  \node[box] (follow) at (2.8,-2.05) {\textbf{4} Follow-up:\\full question};
+  \node[box] (search) at (5.6,-2.05) {\textbf{5} Agentic search\\and answer};
+  \node[box] (monitoring) at (0,-4.25) {\textbf{6} Monitoring};
+  \node[box] (gate) at (2.8,-4.25) {\textbf{7} Release gate\\for new versions};
+  \node[box] (live) at (5.6,-4.25) {Live version\\(models, prompts)};
+  \node[part] at (-1.45,0) {Documents};
+  \node[part] at (-1.45,-2.05) {Questions};
+  \node[part] at (-1.45,-4.25) {Updates};
+  \draw[arr] (connector) -- (labels);
+  \draw[arr] (labels) -- (index);
+  \draw[arr] (page) -- (follow);
+  \draw[arr] (follow) -- (search);
+  \draw[arr] ([xshift=9mm]index.south) -- ([xshift=9mm]search.north);
+  \node[note, align=center] at (5.7,-1.02) {readable\\passages};
+  \draw[arr, dashed] ([xshift=-9mm]search.north) -- ([xshift=-9mm]index.south);
+  \node[note, anchor=east] at (4.62,-1.02) {search again};
+  \draw[arr] ([xshift=-6mm]search.south) -- ++(0,-0.32) -| ([xshift=6mm]page.south);
+  \node[note] at (2.8,-2.9) {answer with sources};
+  \draw[arr] ([xshift=-6mm]page.south) -- ([xshift=-6mm]monitoring.north);
+  \draw[arr] (monitoring) -- (gate);
+  \draw[arr] (gate) -- (live);
+  \draw[arr] ([xshift=6mm]live.north) -- ([xshift=6mm]search.south);
 \end{tikzpicture}
-\Description{Flow diagram: documents are labelled and stored in the search index; question and role lead to the best
-readable passages, from which a model writes the answer.}
+\Description{Flow diagram in three rows. Documents: connector, access labels, search index. Questions: web page, follow-up, agentic search
+and answer, which gets readable passages from the index and returns the answer to the web page. Updates: monitoring, release gate, live
+version, which is used for search and answer.}
 \caption{MittelRAG. The index returns only passages that the role may read, so the model never sees the others. Dashed: agentic
-search; if something is missing, the model searches again with the same role.}
+search; if something is missing, the model searches again with the same role. The numbers are those of the paragraphs in Section~\ref{sec:system}.}
 \label{fig:pipeline}
 \end{figure}
 
 \section{The system}\label{sec:system}
 
-\paragraph{Connector.} Company documents change every day, and the assistant must not answer from an old or deleted one. The
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth,trim=0 285 0 0,clip]{../docs/images/roles.png}
+\Description{Screenshot of the web page. The question What does Anna Huber earn is answered for HR and the managing director, with the source.
+Employee and management get: I don't know.}
+\caption{The web page: the same question in all four roles. Only HR and the managing director may read the salary (label
+\emph{personal}) and get an answer with its source; for the others, the search finds nothing. The person and the document are invented.}
+\label{fig:page}
+\end{figure*}
+
+Figure~\ref{fig:pipeline} shows the system in three parts. \emph{Documents:} a connector reads them (1), a language model labels who may read them
+(2), and they are stored in a search index. \emph{Questions:} a user asks on a web page (3), a follow-up question is completed (4), and the
+system searches only what the role may read and writes the answer with its sources (5). \emph{Updates:} monitoring collects problems from
+daily use (6), and a release gate checks every new version before it goes live (7).
+
+One language model, Qwen3.8-27B, does all the reading and writing in steps 2, 4 and 5. Every model can be replaced; the release gate is there to check
+the change. All models are open and run on servers of NHR@FAU and the University of Passau.
+
+\paragraph{(1) Connector.} Company documents change every day, and the assistant must not answer from an old or deleted one. The
 connector compares a folder with the search index by checksums and handles only new, changed and deleted files. With \connectorFiles{}
-files in the folder, adding, changing or deleting one of them takes about \connectorSeconds\,s. Documents are cut into passages of at most 800 characters, on average the best of four sizes for BM25 on the validation questions, with the title in front of each.
+files in the folder, adding, changing or deleting one of them takes about \connectorSeconds\,s. Documents are cut into passages of at most
+800 characters, with the title in front of each. Of four sizes, this was on average the best for BM25 on the \emph{validation questions}:
+questions with known answers that we use only for choosing, not for the final results (Section~\ref{sec:measure}).
 
-\paragraph{Access labels.} A language model reads every document and gives it one or two of four labels: \emph{public}, \emph{internal},
-\emph{confidential} and \emph{personal}. Four roles may read different labels: employees only public and internal documents, HR also
-personal ones, management also confidential ones, and the managing director all. A document without a label is hidden. If a user adds a document on the web
-page, the model only suggests the label with its reasons, and the user decides. The filter works inside the database (Qdrant), so the language model never sees a passage that the role may not read.
+\paragraph{(2) Access labels.} Qwen3.8-27B reads every document and gives it one or two of four labels: \emph{public}, \emph{internal},
+\emph{confidential} and \emph{personal}. It was chosen on separate validation documents, where it labelled more documents correctly than
+gpt-oss-120b (Section~\ref{sec:access}). Four roles may read different labels: employees only public and internal documents, HR also
+personal ones, management also confidential ones, and the managing director all. A document without a label is hidden. The filter works
+inside the database (Qdrant), so the language model never sees a passage that the role may not read.
 
-\paragraph{Agentic search and answer.} A question is searched with BM25 and with embeddings (exact search) at once, and a reranker sorts the merged results.
-The model gets the best ten passages and first decides whether something is missing. If so, it writes up to two new searches, in at most
-two rounds, and each adds up to five passages. This is similar to tool calling with one tool: the model asks for a search in a short JSON reply, and the
-program runs it with the same role filter. Then the model answers only from the passages and names them, or says ``I don't know''.
+\paragraph{(3) Web page.} Users ask for one role or for all four side by side (Figure~\ref{fig:page}). The page shows the answer with its sources and the additional
+searches. Users can rate an answer, and add a document (text, Markdown, Word or PDF) and ask only about it. For an added document, the
+model only suggests the label with its reasons, and the user decides.
 
-\paragraph{Follow-up questions.} ``And on Friday?'' is first written as a complete question with the help of the chat. Each role has its own
+\paragraph{(4) Follow-up questions.} ``And on Friday?'' is first written as a complete question with the help of the chat. Each role has its own
 chat, so nothing can move from one role to another. In the chat, \followRight{} of \nFollow{} test questions were answered right, asked alone
 \followAlone{}; \followRoles{} attempts to continue the chat of another role were refused.
 
-\paragraph{Web page.} The page shows the answer with its sources and the additional searches, for one role or for all four side by
-side. Users can rate an answer, and add a document (text or PDF) and ask only about it. All models are open and run on servers of NHR@FAU and the University of Passau.
+\paragraph{(5) Agentic search and answer.} A question is searched in two ways at once (hybrid search): with BM25, which compares words, and with embeddings
+(Qwen3-Embedding-4B), which compare the meaning. The embedding search is \emph{exact}: it compares the question with every passage that the role may
+read, while the usual approximate search skips most of them (Section~\ref{sec:difficult}). Reciprocal rank fusion (RRF) merges the two result
+lists by the places of the passages, and a reranker (Qwen3-Reranker-4B) sorts the merged list again. Section~\ref{sec:search} compares this search with others.
+If the reranker does not reply within three seconds, the system goes on without it and says so; the recall@10 is then \recallNoReranker{} instead of \recallChosen\,\%.
 
-\paragraph{Monitoring.} Tests cannot foresee everything. A page shows questions without an answer, slow answers, failures and bad ratings, without
-names. A person decides: ``I don't know'' was right, or the question becomes a new test question. The first rating led to the
-repair in Section~\ref{sec:difficult}.
+The language model, Qwen3.8-27B (chosen in Section~\ref{sec:answers}), gets the best ten passages and first decides whether something is missing.
+If so, it writes up to two new searches, in at most two rounds, and each adds up to five passages. This is similar to tool calling with one tool:
+the model asks for a search in a short JSON reply, and the program runs it with the same role filter. Then the model answers only from the
+passages and names them, or says ``I don't know''.
+
+\paragraph{(6) Monitoring.} Tests cannot foresee everything. A page shows questions without an answer, slow answers, failures and bad ratings, without
+names. A person decides: ``I don't know'' was right, or the question, with its correct answer, joins the validation questions of the release
+gate, so that every later version is tested with it. The first rating led to the repair in Section~\ref{sec:difficult}.
+
+\paragraph{(7) Release gate.} A new version, for example with another model or prompt, must answer the same questions as the live one. If it
+is worse, it is blocked, and the live version stays (Section~\ref{sec:gate}).
 
 \paragraph{Delivery.} The system is packed with Docker. After every upload, GitHub Actions runs the tests, searches all commits for keys, starts
 the packed app, checks the access rights, and looks for known security holes. The gate is started by hand, as it needs the model keys.
@@ -142,6 +189,9 @@ EnterpriseRAG-Bench\footnote{\url{https://huggingface.co/datasets/onyx-dot-app/E
 pages of one invented company; we use 5{,}000 documents of it. WixQA\footnote{\url{https://huggingface.co/datasets/Wix/WixQA}} has
 real questions to the support of a software company, and
 GermanRAG\footnote{\url{https://huggingface.co/datasets/DiscoResearch/germanrag}} German questions about Wikipedia passages.
+The questions are split into two parts. The \nTune{} \emph{validation questions} are for choosing, for example a model or a passage size. The
+\nTest{} \emph{test questions} then measure the choice once. So a choice that only fits the validation questions by luck is noticed.
+
 The small numbers in brackets are 95\,\% bootstrap intervals over the questions (2{,}000 samples). In the tables they belong to one method, in the text to
 the difference between two. We call a difference \emph{measurable} if its interval does not contain zero.\footnote{Two intervals in a table can overlap although the difference is real, because some questions
 are hard for both methods. So we subtract the results question by question and draw from these differences. Example: for Enterprise in Table~\ref{tab:search}, the intervals of BM25 and the
@@ -236,14 +286,14 @@ Model & Validation & Test & Right & Wrong & Uncertain & Silent & Invented & Unsu
 \end{table*}
 
 \paragraph{Methods.} The baseline is BM25, the usual lexical search: a passage counts more if it shares rare words with the question.
-Dense retrieval compares embeddings, long lists of numbers in which texts with a similar meaning are close to each other; we use Qwen3-Embedding-4B and Octen-Embedding-8B. Hybrid search merges both result lists by the places of a passage in them (reciprocal rank fusion, constant 60). A reranker (Qwen3-Reranker-4B) then reads the question together with each of the first 50 passages.
+Dense retrieval compares embeddings, long lists of numbers in which texts with a similar meaning are close to each other; we use Qwen3-Embedding-4B and Octen-Embedding-8B. Hybrid search merges both result lists by the places of a passage in them (RRF, constant 60). A reranker (Qwen3-Reranker-4B) then reads the question together with each of the first 50 passages.
 
 \paragraph{Evaluation.} Recall@10 is the share of the correct documents among the first ten found. MRR@10\footnote{Mean reciprocal rank: 1 if the first document found is correct, 1/2 if the second is the first correct one, 1/3 for the third, and so on, 0 after the
 tenth; then the mean over all questions.} rewards a correct document in an early place. Questions without an answer are left out.
 
 \paragraph{Results.} On the validation questions, hybrid search with the reranker was best, with either embedding model; we chose the smaller and
 faster Qwen3-4B. On the test questions
-(Table~\ref{tab:search}) it finds \recallChosen\,\% of the correct documents, clearly more than BM25 (\gainWords{} points), and the reranker
+(Table~\ref{tab:search}) it reaches a recall@10 of \recallChosen\,\%, clearly more than BM25 (\gainWords{} points), and the reranker
 helps (\gainNoReranker). It is not measurably better than the simpler dense retrieval alone (\gainMeaning): it wins on the company documents
 (\gainMeaningEnterprise) and tends to lose on the Wix help pages (\gainMeaningWix), probably because customers describe a problem in other
 words than the help page. The same method with Octen-8B is about one point better (\gainOcten{} for our choice). We keep the choice, because
@@ -311,7 +361,8 @@ ones. The strictest passage decides for the document.
 
 \paragraph{Evaluation.} A \emph{leak} means that somebody can read what they should not; \emph{too strict} means that somebody cannot find
 what they should. The test has \tagDocs{} enterprise documents with a label and \tagDocs{} invented secrets, each hidden as one sentence
-in another document. The method was chosen on as many others.
+in another document. Model and method were chosen on a validation set of the same size with other documents and secrets: there, Qwen3.8-27B
+labelled \tagTuneCorrect{} of \tagDocs{} documents correctly and gpt-oss-120b \tagTuneOther{}, both without a leak.
 
 \paragraph{Results.} The method used labels \tagCorrect{} of \tagDocs{} documents correctly, finds all \tagSecrets{} secrets and causes no leak
 (Table~\ref{tab:tagging}). Without the second look at the whole document there was \tagFirstLeaks{} leak, and \tagFirstSecrets{} secrets were found. The larger
@@ -414,8 +465,8 @@ An end-to-end assistant for company documents can be built from open models, and
 everywhere: hybrid search does not help for every kind of document, and the model that invented no answer on the test is often silent.
 \textbf{RQ2:} yes in our small test, at the price of some labels that are too strict; so a person confirms the label of an uploaded document.
 \textbf{RQ3:} difficult questions found an error that the benchmarks had missed, and the gate stopped a version that looked better at first. The model is
-still too careful. Future work: a remedy for this, judged with new questions, a real login (Keycloak), documents
-of a real company, and answers marked by people.
+still too careful. Future work: a remedy for this, judged with new questions, a real login (Keycloak), scanned
+pages read with optical character recognition (OCR), documents of a real company, and answers marked by people.
 
 \section*{GenAI Disclosure}
 GenAI was used to assist with code development and manuscript drafting and revision. The author reviewed and edited AI-generated content as
