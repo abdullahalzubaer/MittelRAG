@@ -1,15 +1,16 @@
 # MittelRAG: company document search that blocks its own bad updates
 
 *Mittelstand* (German small and mid-sized companies) + *RAG*. An end-to-end prototype: a search assistant for company
-documents, its evaluation, and a release gate that blocks worse versions. All documents shown are invented or public.
+documents with agentic search (the language model decides whether to search again), its evaluation, and a release gate
+that blocks worse versions. All documents shown are invented or public.
 
 ![One question, asked in four roles: only HR and the managing director see the salary](docs/images/roles.png)
 
 *The same question in four roles. Only HR and the managing director may read the salary; the others get "I don't know".*
 
 ```
-documents ─► connector ─► policy tag ─► search ─► answer with source ─► evaluation ─► release or block ─► monitoring
-             step 2       step 3        step 4                          steps 5, 6    steps 7, 8          step 9
+documents ─► connector ─► policy tag ─► agentic search ─► answer with source ─► evaluation ─► release or block ─► monitoring
+             step 2       step 3        steps 4, 5c                             steps 5, 6    steps 7, 8          step 9
 ```
 
 <details><summary><b>More pictures: release gate and monitoring</b></summary>

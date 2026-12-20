@@ -34,7 +34,8 @@
 \begin{abstract}
 Small and mid-sized companies want to ask questions about their own documents. An assistant for this is only useful if it finds the
 right document, does not show it to the wrong person, and does not get worse unnoticed when a part of it is replaced. MittelRAG is an
-end-to-end prototype: a connector, automatic access labels, hybrid search, a language model that may search again, and a web page.
+end-to-end prototype: a connector, automatic access labels, hybrid search, agentic search (the language model
+decides whether to search again), and a web page.
 The main parts were compared with alternatives on public data with known answers. The search finds \recallChosen\,\% of the correct documents
 among the first ten. The labels caused no leak in a test with \tagDocs{} hidden secrets, but hid \tagStrict{} of \tagDocs{} documents too
 strictly. Of six open language models, the one used invented no answer on the test questions but is too careful: it stays silent for
@@ -85,8 +86,8 @@ RQ1 and RQ2 decide what the system uses.
 \end{tikzpicture}
 \Description{Flow diagram: documents are labelled and stored in the search index; question and role lead to the best
 readable passages, from which a model writes the answer.}
-\caption{MittelRAG. The index returns only passages that the role may read, so the model never sees the others. Dashed: if
-something is missing, the model searches again with the same role.}
+\caption{MittelRAG. The index returns only passages that the role may read, so the model never sees the others. Dashed: agentic
+search; if something is missing, the model searches again with the same role.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -101,9 +102,10 @@ files in the folder, adding, changing or deleting one of them takes about \conne
 personal ones, management also confidential ones, and the managing director all. A document without a label is hidden. If a user adds a document on the web
 page, the model only suggests the label with its reasons, and the user decides. The filter works inside the database (Qdrant), so the language model never sees a passage that the role may not read.
 
-\paragraph{Search and answer.} A question is searched with BM25 and with embeddings (exact search) at once, and a reranker sorts the merged results.
+\paragraph{Agentic search and answer.} A question is searched with BM25 and with embeddings (exact search) at once, and a reranker sorts the merged results.
 The model gets the best ten passages and first decides whether something is missing. If so, it writes up to two new searches, in at most
-two rounds, with the same role filter, and each adds up to five passages. Then it answers only from the passages and names them, or says ``I don't know''.
+two rounds, and each adds up to five passages. This is similar to tool calling with one tool: the model asks for a search in a short JSON reply, and the
+program runs it with the same role filter. Then the model answers only from the passages and names them, or says ``I don't know''.
 
 \paragraph{Follow-up questions.} ``And on Friday?'' is first written as a complete question with the help of the chat. Each role has its own
 chat, so nothing can move from one role to another. In the chat, \followRight{} of \nFollow{} test questions were answered right, asked alone
@@ -261,10 +263,10 @@ validation, and try to repair the caution (RQ3). Two candidates are also judges;
 \paragraph{Errors.} ``I don't know'' has two causes that look the same. Sometimes the answer stands in the first passage, and the model is still too
 careful. Sometimes the search has not found the document (Section~\ref{sec:difficult}).
 
-\subsection{Should the model search again?}\label{sec:agentic}
+\subsection{Does agentic search help?}\label{sec:agentic}
 
 \begin{table}[t]
-\caption{RQ1, searching again: one search and agentic search on the \nAnswerQuestions{} test questions. Points [95\,\% interval]. Docs: correct documents among the passages (\%); the
+\caption{RQ1, agentic search compared with one search on the \nAnswerQuestions{} test questions. Points [95\,\% interval]. Docs: correct documents among the passages (\%); the
 other columns, data, ground truth and judges as in Table~\ref{tab:answers}.}
 \label{tab:agentic}
 \small
@@ -285,7 +287,7 @@ Rule: agentic search is used if it gains at least two points on validation.
 \paragraph{Results.} On validation it gained \againTuneGain{} points: \againTuneBetter{} questions got better and \againTuneWorse{} worse. So the system uses it. On
 the \nAnswerQuestions{} test questions (Table~\ref{tab:agentic}) the gain is smaller, \againGain{} points: the model searched again for \againSearched{}
 questions, \againBetter{} got better and \againWorse{} worse. Again no answer was invented.
-No German question changed. So searching again helps a little, but it does not cure the caution: the model still stays silent too often.
+No German question changed. So agentic search helps a little, but it does not cure the caution: the model still stays silent too often.
 
 \section{RQ2: Access}\label{sec:access}
 
@@ -408,7 +410,7 @@ one, and was blocked. The invented answer is a borderline case: it gives a part 
 \section{Conclusion and future work}\label{sec:conclusion}
 
 An end-to-end assistant for company documents can be built from open models, and targeted benchmarks help to choose its parts.
-\textbf{RQ1:} hybrid search with a reranker, a model that rarely guesses, and further searches if something is missing. But no part is best
+\textbf{RQ1:} hybrid search with a reranker, a model that rarely guesses, and agentic search if something is missing. But no part is best
 everywhere: hybrid search does not help for every kind of document, and the model that invented no answer on the test is often silent.
 \textbf{RQ2:} yes in our small test, at the price of some labels that are too strict; so a person confirms the label of an uploaded document.
 \textbf{RQ3:} difficult questions found an error that the benchmarks had missed, and the gate stopped a version that looked better at first. The model is
@@ -428,7 +430,7 @@ replaced by the program. Earlier versions and the prompts that wrote the difficu
 
 \subsection{The assistant (Qwen3.8-27B)}
 \prompt{Answer}{Writes the answer from the passages}{answer_v1}
-\prompt{Search again}{Decides whether something is missing}{search_again_v1}
+\prompt{Agentic search}{Decides whether something is missing}{search_again_v1}
 \prompt{Follow-up question}{Makes the question complete before the search}{follow_up_v1}
 \prompt{Second try}{Only in the version that the gate blocked, after ``I don't know''}{answer_v3}
 

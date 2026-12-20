@@ -254,7 +254,7 @@
     <div class="step" data-icon="sort"><b>Sort</b><span>a reranker puts the best 10 passages on top</span></div>
     <div class="step" data-icon="none"><b>Enough found?</b><span>the model checks the passages</span></div>
     <div class="step end" data-icon="fact"><b>Answer</b><span>only from the passages, with sources, or "I don't know"</span></div>
-    <div class="back"><span><b>No:</b> search again with other words, at most 2 rounds</span></div>
+    <div class="back"><span><b>No:</b> agentic search with new words, at most 2 rounds</span></div>
   </div>
   <p class="soft">The database leaves out what the role may not read. The model never sees it, so it cannot give it away.</p>
   <p class="soft">A follow-up question such as "And on Friday?" is first written as a complete question. You see it above the answer as
@@ -693,7 +693,7 @@ async function showChoices() {
   }
   if (data.agentic) {
     const gain = data.agentic.agentic_minus_single[0];
-    cards.push(["Searching again", `${gain.better} better, ${gain.worse} worse`, `of ${data.agentic.questions} questions`, "Agentic search, compared with one search"]);
+    cards.push(["Agentic search", `${gain.better} better, ${gain.worse} worse`, `of ${data.agentic.questions} questions`, "The model may search again, compared with one search"]);
   }
   if (data.answers) {
     const used = find(data.answers.table, "model", data.answers.chosen);
@@ -925,7 +925,7 @@ for (const kind of ["dragover", "dragleave", "drop"]) $("drop").addEventListener
 call("/health").then(({model, labels, embedding, reranker}) => {
   $("model").textContent = `Model: ${model}`;
   const short = name => name.split("/").pop(), box = table(["Task", "Model"], [
-    ["Writes the answer, decides whether to search again, translates German", short(model)],
+    ["Writes the answer, decides whether to search again (agentic search), translates German", short(model)],
     ["Labels the documents", short(labels)],
     ["Dense retrieval (embeddings)", short(embedding)], ["Sorts the passages again (reranker)", short(reranker)]]);
   box.classList.add("words");

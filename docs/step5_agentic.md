@@ -5,6 +5,10 @@
 **Status:** done. Agentic search was chosen on the validation questions, checked once on the test questions, and is used by the
 service.
 
+**Agentic search** means here: the language model decides whether something is missing and writes its own new searches. It is
+similar to tool calling with one tool, but the model asks in a short JSON reply and our program runs the search. The first
+search always runs.
+
 **Why:** some answers are spread over several documents, and one search can miss one of them. Searching again costs time, so
 it should only be used if the answers really get better.
 
