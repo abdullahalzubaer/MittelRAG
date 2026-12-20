@@ -1,0 +1,14 @@
+# Nothing goes to Docker except the files listed here. So a key or a document cannot end up in the package by accident.
+*
+!requirements.lock
+!pyproject.toml
+!versions.yaml
+!endpoints.yaml
+!src
+!prompts
+!questions
+!results
+!web
+**/__pycache__
+**/*.egg-info
+**/.env*

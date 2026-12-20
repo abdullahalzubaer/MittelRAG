@@ -11,8 +11,12 @@ from dotenv import load_dotenv
 from mittelrag import ROOT
 
 TIMEOUT_S = 300  # some models reason before they answer
+CONNECT_S = 5  # but the connection itself is there quickly, or not at all
 RETRY_STATUS = {429, 500, 502, 503, 504}  # busy or temporarily down: worth another try
 MAX_TRIES = 7
+# Tries if there is no connection or the server is down. A long run waits about two minutes; the web service sets this lower,
+# because a person is waiting for the saved answer. A busy server (429) says how long to wait, so there all tries are used.
+TRIES_IF_DOWN = MAX_TRIES
 MAX_WAIT_S = 60
 # The university servers keep answers and send them again for the same request. Then a repeated run is not a new measurement.
 FRESH = {"cache": {"no-cache": True}}
@@ -37,13 +41,13 @@ def post(model: str, path: str, body: dict) -> dict:
     for attempt in range(1, MAX_TRIES + 1):
         wait, problem = min(2**attempt, MAX_WAIT_S), "no connection"
         try:
-            r = httpx.post(m["base_url"] + path, json={"model": model, **body}, timeout=TIMEOUT_S,
+            r = httpx.post(m["base_url"] + path, json={"model": model, **body}, timeout=httpx.Timeout(TIMEOUT_S, connect=CONNECT_S),
                            headers={"Authorization": f"Bearer {key}"})
         except httpx.TransportError as exc:
-            if attempt == MAX_TRIES or isinstance(exc, httpx.ReadTimeout):  # it would take as long again
+            if attempt >= TRIES_IF_DOWN or isinstance(exc, httpx.ReadTimeout):  # it would take as long again
                 raise
         else:
-            if r.status_code not in RETRY_STATUS or attempt == MAX_TRIES:
+            if r.status_code not in RETRY_STATUS or attempt >= (MAX_TRIES if r.status_code == 429 else TRIES_IF_DOWN):
                 r.raise_for_status()
                 return r.json()
             problem = f"status {r.status_code}"

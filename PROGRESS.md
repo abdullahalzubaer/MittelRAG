@@ -13,7 +13,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 | 5 | Evaluation: 5a check of the LLM judge, 5b answer benchmark, choose the model (RQ1), 5c single or agentic (RQ1), 5d follow-up questions | done: `qwen38-27b`, agentic search and follow-up questions are used |
 | 6 | Agentic testing: difficult questions (RQ3) | done: 166 questions; exact search repairs a search error |
 | 7 | Model update and release gate (RQ3) | done: v1.1 passed both exams and is live, v4 was blocked in the second one |
-| 8 | Docker, automatic tests, GitLab pipeline | open |
+| 8 | Docker, automatic tests, GitLab pipeline | Docker done and tested; pipeline open |
 | 9 | Monitoring | ratings of answers are saved (thumbs up and down); the rest is open |
 | 10 | Technical report | complete for steps 1 to 7; open parts are marked "not done yet" (none may be left in the end) |
 
@@ -85,6 +85,14 @@ What is done, what is open, what needs a decision, and why each step exists. Que
   - *What:* people sign in, and the assistant reads their role from the login instead of from the menu on the page.
   - *Why:* today the role is only a claim: anyone can choose "managing director". That is fine for a demo on one laptop
     with invented documents, but not for real ones.
+- **The app online, with a login** (to discuss after step 10)
+  - *What:* the Docker package runs on a server, so that others can try the assistant with their own login. The models are called with
+    the owner's OpenRouter key, which has a spending limit, instead of the university keys.
+  - *Why:* today the app can only be seen on one laptop.
+  - *To decide first:* where it can run for free and securely; which login (Keycloak or a simpler one); a limit of questions per person, so
+    that nobody uses up the key; only public and invented documents online, and no adding of documents by strangers.
+  - *To check first:* does OpenRouter offer the same models for answers, embeddings and reranking? Another answer model must pass the
+    release gate, and another embedding model means building the search index again.
 
 ## Decisions waiting on you
 
@@ -96,6 +104,8 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 - **Second exam of the release gate (7)** — 513 test questions, run once. v1.1 passed. v4 was blocked: 1 invented answer against 0. It is a
   borderline case, but the rule was not changed, as the result was known. See `docs/step7_release_gate.md`.
+- **Docker (8)** — one command starts app and database, and they start again by themselves. A test without internet found that the saved
+  answer came only after 122 seconds; now after 2. See `docs/step8_delivery.md`.
 - **v1.1 is live (7)** — released after the owner agreed. It no longer deletes partial answers. The release command refused v4.
 - **Measurement of chance corrected (7)** — the servers keep results for about 10 minutes, found by the author. All requests now ask for
   fresh results, all versions were judged again, and the rules stayed the same.

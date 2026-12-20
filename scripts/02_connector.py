@@ -1,6 +1,6 @@
 """Step 2: bring the search index up to date with a folder of documents.
 
-    docker compose up -d                                     # starts the database (Qdrant)
+    docker compose up -d qdrant                              # starts the database (Qdrant)
     .venv/bin/python scripts/02_connector.py                 # all three datasets; the first run takes the longest
     .venv/bin/python scripts/02_connector.py german          # only one
     .venv/bin/python scripts/02_connector.py german --force  # also if more than half of the files are gone

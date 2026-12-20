@@ -159,7 +159,7 @@ def release(name: str):
             raise SystemExit(f"{name} is not released: the gate has not let it through on the {split} questions")
     text, live = VERSIONS.read_text(), answer.VERSIONS["live"]
     VERSIONS.write_text(text.replace(f"\nlive: {live}\n", f"\nlive: {name}\n"))
-    print(f"{name} is live instead of {live}. Restart the web service.")
+    print(f"{name} is live instead of {live}. Now pack and start it: docker compose up -d --build")
 
 
 def main():

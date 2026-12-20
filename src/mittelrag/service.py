@@ -48,6 +48,7 @@ FEEDBACK = ROOT / "runs" / "09_monitoring" / "feedback.jsonl"  # stays on this c
 RECENT: OrderedDict[str, dict] = OrderedDict()  # the last answers, only in memory, so that they can be rated
 KEEP = 500
 CHATS = chat.Chats()  # for follow-up questions, also only in memory
+llm.TRIES_IF_DOWN = 2  # a person is waiting: the saved answer comes after seconds, not minutes
 lock = Lock()
 app = FastAPI(title="MittelRAG")
 

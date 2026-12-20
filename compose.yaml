@@ -1,5 +1,34 @@
-# Services the prototype needs. Start: docker compose up -d     Stop: docker compose down (the data stays)
+# The whole prototype. Start: docker compose up -d --build     Stop: docker compose down (the data stays)
+# Both parts start again by themselves after an error or a restart of the computer.
+# The language models are not here: they run on university servers, see endpoints.yaml.
 services:
+  app:
+    build: .
+    image: mittelrag:local
+    ports: ["127.0.0.1:8000:8000"]              # only reachable from this computer: the demo has no login
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      TZ: Europe/Berlin
+      nhr_fau_api: ${nhr_fau_api:-}             # keys from .env, given at the start and not stored in the package;
+      innkube_api: ${innkube_api:-}             # the paid key is left out, the service does not need it
+    volumes:                                    # what the service writes stays on this computer
+      - ./data/share:/app/data/share
+      - ./runs/03_policy_tagging:/app/runs/03_policy_tagging
+      - ./runs/09_monitoring:/app/runs/09_monitoring
+    depends_on:
+      qdrant: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+    user: "${APP_USER:-1000:1000}"              # no root rights; the owner of the folders above
+    read_only: true                             # the program cannot change itself
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    restart: unless-stopped
+
   qdrant:
     image: qdrant/qdrant:v1.20.4-unprivileged   # fixed version, runs without root rights
     ports: ["127.0.0.1:6333:6333"]              # only reachable from this computer: there is no password

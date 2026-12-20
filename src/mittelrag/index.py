@@ -6,6 +6,7 @@
 Both are in the same point, so a deleted document disappears from both searches at once.
 """
 
+import os
 import re
 import uuid
 import zlib
@@ -19,7 +20,7 @@ from qdrant_client import models as m
 
 from mittelrag import llm, policy
 
-URL = "http://localhost:6333"
+URL = os.environ.get("QDRANT_URL", "http://localhost:6333")  # in Docker, the database has another address
 FILLER = {"english": set(STOPWORDS_EN), "german": set(STOPWORDS_GERMAN)}
 K1, B = 1.2, 0.75  # BM25's usual values: how much repeated words and the passage length count
 POINTS_PER_REQUEST = 256

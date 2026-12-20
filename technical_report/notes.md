@@ -153,3 +153,8 @@ Source: `results/step3_documents_test_v3_v1.json`.
 - Access rights also matter for the history of a chat: one shared history would carry a secret from one role to another. Each role has
   its own chat, and the service checks it. Four attempts to continue a chat of another role were refused.
 - Weak points: a question that sounds complete is not rewritten, and once the meaning was turned around.
+
+## Step 8: delivery
+
+- Without internet, the saved answer came only after 122 seconds: 7 tries with growing pauses, made for long benchmark runs. With 2 tries
+  for the web page: 2 seconds. Found only because the failure was really tested.

@@ -1,4 +1,4 @@
-← [Step 6: difficult questions](step6_difficult.md) · [README](../README.md) · Step 8: Docker, tests, GitLab (next) →
+← [Step 6: difficult questions](step6_difficult.md) · [README](../README.md) · [Step 8: delivery](step8_delivery.md) →
 
 # Step 7: release gate
 
