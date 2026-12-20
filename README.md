@@ -14,7 +14,7 @@ documents ─► connector ─► policy tag ─► search ─► answer with so
 
 <details><summary><b>More pictures: release gate and monitoring</b></summary>
 
-![Release gate: eight versions in the first exam, two in the second, with the decision for each](docs/images/gate.png)
+![Release gate: eight versions in the first exam, two in the second, with the decision for each](docs/images/gate_two_exams.png)
 
 *The release gate: a new version must pass two exams. v4 passed the first one but was blocked in the second, because it invented an
 answer. So v1.1 stays live.*
