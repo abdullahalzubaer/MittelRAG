@@ -1,4 +1,4 @@
-← [Step 5c: agentic search](step5_agentic.md) · [README](../README.md) · Step 7: release gate (next) →
+← [Step 5d: follow-up questions](step5_follow_up.md) · [README](../README.md) · [Step 7: release gate](step7_release_gate.md) →
 
 # Step 6: difficult questions
 

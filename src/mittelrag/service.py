@@ -3,7 +3,8 @@
     .venv/bin/uvicorn mittelrag.service:app          # then open http://localhost:8000
 
     POST /ask        {"question": ..., "role": ...}   answer, sources, additional searches, seconds; "agentic": false for one
-                     search, "document": path to ask only about this document
+                     search, "document": path to ask only about this document, "previous": id of the last answer of this
+                     chat for a follow-up question; 409 if that chat belongs to another role
     POST /feedback   {"id": ..., "good": ...}         rates an answer; only rated answers are written to a file
     GET  /documents            the documents added in the browser
     POST /documents            {"name": ..., "content": base64}   adds one, hidden until a person confirms its label;
@@ -25,6 +26,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from functools import lru_cache
 from threading import Lock
+from time import monotonic
 from typing import Literal
 from uuid import uuid4
 
@@ -34,7 +36,7 @@ from fastapi.responses import FileResponse
 from pydantic import Base64Bytes, BaseModel, Field
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
-from mittelrag import ROOT, answer, index, llm, policy, search, uploads
+from mittelrag import ROOT, answer, chat, index, llm, policy, search, uploads
 from mittelrag.data import DATA
 
 COLLECTION = "enterprise"
@@ -45,6 +47,7 @@ UNAVAILABLE = (httpx.HTTPError, ResponseHandlingException, UnexpectedResponse, K
 FEEDBACK = ROOT / "runs" / "09_monitoring" / "feedback.jsonl"  # stays on this computer (git-ignored)
 RECENT: OrderedDict[str, dict] = OrderedDict()  # the last answers, only in memory, so that they can be rated
 KEEP = 500
+CHATS = chat.Chats()  # for follow-up questions, also only in memory
 lock = Lock()
 app = FastAPI(title="MittelRAG")
 
@@ -54,6 +57,7 @@ class Question(BaseModel):
     role: Literal["employee", "hr", "management", "managing director"]
     agentic: bool = True  # chosen in step 5c
     document: str | None = Field(None, max_length=300)  # ask only about this document
+    previous: str | None = Field(None, max_length=40)  # a follow-up question: the id of the last answer
 
 
 class Feedback(BaseModel):
@@ -103,25 +107,37 @@ def page():
 
 @app.post("/ask")
 def ask(q: Question) -> dict:
-    """The answer for this role. Without the models or the database: the saved answer, if there is one."""
+    """The answer for this role. A follow-up question is first made complete; from then on it is like any other question.
+    Without the models or the database: the saved answer, if there is one."""
     try:
-        result = answer.ask(collection(), q.question, q.role, agentic=q.agentic, path=q.document, second=answer.SECOND)
+        turns = CHATS.turns(q.previous, q.role, q.document) if q.previous else []
+    except chat.OtherChat as exc:
+        raise HTTPException(409, str(exc)) from exc
+    start = monotonic()
+    try:
+        question = chat.complete(q.question, turns, answer.MODEL)
+        rewriting = round(monotonic() - start, 1)
+        result = answer.ask(collection(), question, q.role, agentic=q.agentic, path=q.document, second=answer.SECOND)
     except UNAVAILABLE as exc:
         stored = saved()
         for old in stored["answers"] if not q.document else []:  # saved answers are about all documents
             if (old["question"].lower(), old["role"]) == (q.question.strip().lower(), q.role):
-                return rateable(old | {"saved": stored["date"]})
+                return remembered(old | {"saved": stored["date"], "typed": q.question, "follow_up": False}, q, turns)
         raise HTTPException(503, f"No answer possible right now ({type(exc).__name__}).") from exc
     result["second_try"] = "second_reply" in result
     for raw in ("reply", "second_reply"):  # only for the release gate
         result.pop(raw, None)
-    return rateable(result | {"passages": [p | {"german": is_german(p["text"])} for p in result["passages"]],
-                              "german": is_german(result["text"]), "saved": None, "document": q.document})
+    result["seconds"] |= {"rewriting": rewriting} if turns else {}
+    return remembered(result | {"passages": [p | {"german": is_german(p["text"])} for p in result["passages"]],
+                                "german": is_german(result["text"]), "saved": None, "document": q.document,
+                                "typed": q.question, "follow_up": bool(turns)}, q, turns)
 
 
-def rateable(result: dict) -> dict:
-    """The answer with an id. Remembered in memory, so a rating needs only the id and cannot change the answer."""
+def remembered(result: dict, q: Question, turns: list[dict]) -> dict:
+    """The answer with an id. Kept in memory for two things: a rating needs only the id and cannot change the answer, and a
+    follow-up question can refer to it."""
     result = result | {"id": uuid4().hex}
+    CHATS.add(result["id"], q.role, q.document, [*turns, {"question": result["question"], "answer": result["text"]}])
     with lock:
         RECENT[result["id"]] = result
         while len(RECENT) > KEEP:
@@ -137,7 +153,7 @@ def feedback(f: Feedback) -> dict:
         if a is None:
             raise HTTPException(404, "This answer can no longer be rated. Please ask again.")
         row = {"time": datetime.now().isoformat(timespec="seconds"), "good": f.good, "reason": f.reason,
-               "question": a["question"], "document": a.get("document"), "role": a["role"], "answered": a["answered"], "answer": a["text"],
+               "question": a["question"], "typed": a["typed"], "document": a.get("document"), "role": a["role"], "answered": a["answered"], "answer": a["text"],
                "sources": [a["passages"][n - 1]["path"] for n in a["cited"]], "model": a["model"], "prompt": a.get("prompt", "answer_v1"),
                "rounds": a.get("rounds", []), "from_saved_answers": bool(a["saved"])}
         FEEDBACK.parent.mkdir(parents=True, exist_ok=True)

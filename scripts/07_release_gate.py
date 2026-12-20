@@ -7,7 +7,7 @@
 
 The versions are in versions.yaml. Both answer the same questions, from the search to the answer, as in the web service:
 the normal questions of step 5, the difficult ones of step 6 and, on validation, those that went wrong in use
-(questions/from_use.json). The live version answers them twice, to measure chance. Judges and points are those of step 5;
+(questions/from_use.json). The live version answers them twice, at different times, to measure chance. Judges and points are those of step 5;
 the same answer to the same question always gets the same mark. The rules are in src/mittelrag/gate.py.
 
 Every answer and mark is saved at once in runs/07_gate/, so a stopped run continues where it was. The model's reply is kept as
@@ -29,6 +29,9 @@ from mittelrag.data import read_jsonl
 RUNS, RESULTS, VERSIONS = ROOT / "runs" / "07_gate", ROOT / "results", ROOT / "versions.yaml"
 DIFFICULT = "enterprise_difficult"  # the copy of the knowledge base from step 6
 PARALLEL = 4
+# The run of the old version that shows chance. It must be from another time than run 1: run 2 on validation was made in the same
+# minutes and was too similar (corrected on 2026-12-20, see docs/step7_release_gate.md).
+CHANCE_RUN = {"tune": 3, "test": 2}
 
 
 def questions(split: str) -> dict[str, dict]:
@@ -125,7 +128,7 @@ def summary(rows: list[dict]) -> dict:
 
 def compare(split: str, old: str, new: str):
     asked, versions = questions(split), answer.VERSIONS["versions"]
-    live, again, after = (marked(asked, answers(asked, split, versions[name], run), split) for name, run in ((old, 1), (old, 2), (new, 1)))
+    live, again, after = (marked(asked, answers(asked, split, versions[name], run), split) for name, run in ((old, 1), (old, CHANCE_RUN[split]), (new, 1)))
     rules = gate.decide(live, again, after)
     decision = "blocked" if any(r["blocked"] for r in rules) else "passed"
     groups = {"all": list(asked), "normal": [i for i, q in asked.items() if q["group"] == "normal"],
@@ -164,7 +167,7 @@ def main():
     parser.add_argument("--old", default=answer.VERSIONS["live"], choices=list(answer.VERSIONS["versions"]))
     parser.add_argument("--new", choices=list(answer.VERSIONS["versions"]))
     parser.add_argument("--split", choices=["tune", "test"], default="tune")
-    parser.add_argument("--answers", type=int, choices=[1, 2], help="only collect the answers of --new, first or second run; "
+    parser.add_argument("--answers", type=int, choices=[1, 2, 3], help="only collect the answers of --new, for this run; "
                         "several versions can do this at the same time")
     parser.add_argument("--release", choices=list(answer.VERSIONS["versions"]), help="after a person agreed")
     args = parser.parse_args()

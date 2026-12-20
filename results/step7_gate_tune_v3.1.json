@@ -34,19 +34,19 @@
   },
   {
    "rule": "is not 2 points or more below the live version",
-   "new": 0.0344,
+   "new": 0.0305,
    "limit": -0.02,
-   "low": -0.0324,
-   "high": 0.1011,
+   "low": -0.0382,
+   "high": 0.0973,
    "blocked": false
   },
   {
    "rule": "breaks no more right answers than chance explains",
    "new": 15,
-   "limit": 1,
+   "limit": 6,
    "right_before": 169,
-   "low": 0.0414,
-   "high": 0.1243,
+   "low": 0.0059,
+   "high": 0.1065,
    "blocked": true
   }
  ],
@@ -68,14 +68,14 @@
    "group": "all",
    "questions": 262,
    "version": "v1.1, second run",
-   "points": 0.5649,
+   "points": 0.5725,
    "right": 168,
    "uncertain": 25,
-   "unanswered": 49,
-   "wrong": 20,
+   "unanswered": 51,
+   "wrong": 18,
    "invented": 1,
    "unsafe": 0,
-   "median_answer_seconds": 1.3
+   "median_answer_seconds": 1.4
   },
   {
    "group": "all",
@@ -107,14 +107,14 @@
    "group": "normal",
    "questions": 180,
    "version": "v1.1, second run",
-   "points": 0.5056,
+   "points": 0.5111,
    "right": 106,
    "uncertain": 23,
-   "unanswered": 36,
-   "wrong": 15,
+   "unanswered": 37,
+   "wrong": 14,
    "invented": 0,
    "unsafe": 0,
-   "median_answer_seconds": 1.2
+   "median_answer_seconds": 1.4
   },
   {
    "group": "normal",
@@ -146,14 +146,14 @@
    "group": "difficult",
    "questions": 73,
    "version": "v1.1, second run",
-   "points": 0.7534,
+   "points": 0.7671,
    "right": 60,
    "uncertain": 2,
-   "unanswered": 6,
-   "wrong": 5,
+   "unanswered": 7,
+   "wrong": 4,
    "invented": 1,
    "unsafe": 0,
-   "median_answer_seconds": 1.3
+   "median_answer_seconds": 1.6
   },
   {
    "group": "difficult",
@@ -192,7 +192,7 @@
    "wrong": 0,
    "invented": 0,
    "unsafe": 0,
-   "median_answer_seconds": 2.2
+   "median_answer_seconds": 0.5
   },
   {
    "group": "from use",
@@ -276,7 +276,7 @@
    "question": "During a traffic surge in the US East production cluster for a healthcare customer with dedicated capacity, why did conversations that were supposed to stay locked to a specific model version sometimes get served by an experimental fallback instead?",
    "known": "Because the edge rate-shedding policy in prod-us-east didn't include an explicit exemption for pinned sessions, the edge proxy marked traffic with a shed tag and the routing layer's shed-handling logic deprioritized the pinned route and reordered candidates for capacity/SLOs, intermittently selecting the gpt-large-v1 canary fallback instead of the pinned gpt-large-v1.",
    "old": "unanswered",
-   "again": "unanswered",
+   "again": "right",
    "new": "uncertain",
    "old_text": "",
    "new_text": "The passages do not contain a single unified cause for a \"healthcare customer\" experiencing \"experimental fallback\" during a \"traffic surge\" in \"US East production\". However, [1] identifies **Novum HealthTech** as a healthcare customer in **prod-us-east** who experienced intermittent canary responses (which may be interpreted as experimental) due to **edge rate-shedding** during a peak traffic window. Other passages describe similar issues for different customers (finnova-prod [4], Novum Analytics [6], Clipr Labs [2][8]) caused by canary weight drift, rate-limit backfill, or token-bucket sync failures, but these are not explicitly identified as healthcare customers or the specific \"experimental fallback\" scenario described in the question. If the question refers to Novum HealthTech, the cause was **edge rate-shedding** [1]. If it refers to the general mechanism during surges, [4] cites **rapid canary weight drift** and [6] cites **rate-limit backfill** as causes for unpinned/fallback behavior."
@@ -300,7 +300,7 @@
    "question": "Customers behind strict corporate proxies are seeing 4xx failures when the quickstart templates add telemetry tags. What tagging approach and opt-out setting should we use, and how will that affect TTFS and activation KPI measurement?",
    "known": "Use proxy-safe, best-effort tagging: don't send new custom X-* telemetry headers by default; if you need attribution, prefer appending a fixed template name+version token to User-Agent (no install_id), and only send the full template tag header when explicitly enabled. Provide an explicit opt-out/disable switch (REDWOOD_TEMPLATE_TELEMETRY_ENABLED=false as the default; when false, send no telemetry headers). With tagging disabled (or if headers are blocked), API-derived per-install TTFS and activation (first_success tied to install_id) will be missing/partial; Analytics can only rely on CLI init/doctor funnel signals and cannot reliably compute TTFS/activation from first tagged request → first_success for those installs.",
    "old": "uncertain",
-   "again": "uncertain",
+   "again": "right",
    "new": "wrong",
    "old_text": "**Tagging Approach and Opt-out Setting**\n*   **Approach:** Template-origin telemetry tagging via the `x-redwood-template-tags` header is **opt-in** and **disabled by default** to accommodate corporate proxies that reject unknown headers [1][2][4][6][8].\n*   **Opt-out/Enable Mechanism:**\n    *   To **disable** (default state): No action required in upcoming releases; for current versions, users must remove or disable header injection [2][3][4].\n    *   To **enable**: Set the environment variable `REDWOOD_TEMPLATE_TELEMETRY=1` [4]. Note that [1] mentions `REDWOOD_TEMPLATE_TELEMETRY=off` to disable, which aligns with the default disabled state described in [2][4][8].\n    *   **Workaround for Proxies:** If headers are blocked, users can disable telemetry via the env var, or coordinate with network/security to allowlist the specific header [1][3][5]. A future enhancement may move tagging to the `User-Agent` header [10].\n\n**Impact on TTFS and Activation KPIs**\n*   **TTFS (Time to First Success):**\n    *   If telemetry headers are disabled or blocked, the system will compute **partial TTFS** using the first tagged API request if available; otherwise, it will rely only on **CLI funnel metrics** (if enabled) [1].\n    *   Custom headers are treated as \"best effort\" and are not required for success metrics; \"template install/init\" events can still be tracked separately [10].\n    *   The start timestamp for TTFS is ideally the API key creation, but may fall back to the first 401/200 request timestamp [7].\n*   **Activation KPIs:**\n    *   Activation is defined as the template app making its first successful inference request to Redwood [8].\n    *   Enterprise adoption metrics may be **undercounted by design** because telemetry is opt-in and disabled by default for proxy compatibility [2][3].\n    *   KPIs remain measurable for self-serve users who enable telemetry or use CLI metrics [3].\n\n**Contradictions/Notes**\n*   Passage [6] states: \"Default remains ON for CLI-created projects,\" while Passages [2], [4], and [8] state that template-origin tagging is **off by default** or **disabled by default**. Passages [2], [4], and [8] appear to be the more recent or specific decisions regarding the header rejection issue, whereas [6] may refer to a different context or an earlier state. The final customer-facing guidance in [3] confirms the default is disabled.",
    "new_text": "Tagging Approach:**\n*   **Default State:** Template-origin telemetry tagging via custom headers is **opt-in** and **disabled by default** for all templates to prevent 4xx failures behind corporate proxies [2][4][8][10].\n*   **Mechanism:** When enabled, tagging uses a single allow-listed header named `x-redwood-template-tags` containing semicolon-separated `k=v` pairs (values <= 64 chars) [1].\n*   **Future/Alternative:** A follow-up plan suggests moving template tagging to the `User-Agent` header (also opt-in) as a future enhancement or workaround if custom headers remain blocked [10].\n*   **Privacy:** Tagging must not include prompts, PII, or customer identifiers; install IDs must be random UUIDs [8][9].\n\n**Opt-out Setting:**\n*   **Environment Variable:** Users can disable telemetry tagging by setting the environment variable `REDWOOD_TEMPLATE_TELEMETRY=off` [1].\n*   **Note on Variations:** Passage [4] states `REDWOOD_TEMPLATE_TELEMETRY=1` enables tagging and the default is disabled, while Passage [1] specifies `=off` to disable. The consistent outcome is that the feature is off by default and can be explicitly toggled via this env var [1][4].\n*   **Proxy Workaround:** If the header is blocked, users should disable it via the env var or coordinate with their network/security team to allowlist the specific header [1][3][5].\n\n**Impact on TTFS and Activation KPIs:**\n*   **TTFS (Time to First Success):**\n    *   If telemetry headers are disabled or blocked, the system will still compute **partial TTFS** using the first tagged API request if available [1].\n    *   If no tagged API request is available (e.g., headers fully disabled/blocked), only **CLI funnel metrics** will be used if enabled [1].\n    *   The \"First Success\" KPI is defined as the template app making its first successful inference request to Redwood [8].\n    *   Custom headers are treated as \"best effort\" and are **not required** for success metrics; \"template install/init\" events can be tracked separately via CLI [10].\n*   **Activation/Adoption KPIs:**\n    *   Enterprise adoption metrics may be **undercounted by design** because telemetry is opt-in and disabled by default [3].\n    *   KPIs remain measurable for self-serve users who opt-in [3].\n    *   The `X-Redwood-Template-Install-Id` is used for analytics correlation but must not be promoted to metric dimensions [4]."
@@ -420,7 +420,7 @@
    "question": "I have not received my payment in my bank account yet.",
    "known": "If you have not received your payment in your bank account yet, there are several steps you can take to troubleshoot the issue:\n\n1. **Check Verification Status**: Ensure that your Wix Payments account is successfully verified. Incomplete verification can delay payouts. You can learn more about the verification process [here](https://support.wix.com/en/article/wix-payments-verification-process).\n\n2. **Review Bank Details**: Verify that the bank details associated with your Wix Payments account are correct. Incorrect bank details can cause payouts to fail. You can update your bank details by following the steps outlined [here](https://support.wix.com/en/article/failed-payout-in-wix-payments).\n\n3. **Check Payout Schedule**: Confirm your payout schedule (daily, weekly, or monthly) and allow 3-5 business days for the funds to appear in your bank account after the payout is sent. More information on payout schedules can be found [here](https://support.wix.com/en/article/changing-your-wix-payments-payout-schedule).\n\n4. **Look for Failed Payouts**: Check your Wix Payments dashboard for any failed payouts. If a payout has failed, it will be marked as 'Failed' and placed on hold until the issue is resolved. Instructions for resolving failed payouts are available [here](https://support.wix.com/en/article/failed-payout-in-wix-payments).\n\n5. **Payouts on Hold**: If there is an issue blocking your payout, it may be on hold. You can view the reason for the hold and instructions for resolving it in your Wix Payments dashboard. More information on payouts on hold can be found [here](https://support.wix.com/en/article/payouts-on-hold).\n\nIf you have checked all the above and still have not received your payment, consider reaching out to Wix support for further assistance.",
    "old": "uncertain",
-   "again": "uncertain",
+   "again": "right",
    "new": "right",
    "old_text": "If you have not received your payment in your bank account, the delay depends on the current stage of the payout:\n\n*   **If the payout has been sent:** It should arrive in your bank account within 3–5 business days [3][4][6][8][9].\n*   **If the payout is pending:** The pending period usually lasts between 2–5 business days to protect against fraudulent activity [3][5].\n*   **If the payout has failed:** It will appear as \"Failed\" in your Payouts dashboard, and the funds will be placed \"On Hold\" until the issue (such as incorrect bank details) is resolved [1].\n*   **If the status is \"Not Paid Yet\":** Verify that your payment details are correct in the payout settings [2]. If your account is still under verification, delays may occur [2][4]. If the status hasn’t updated within 2 months, you should reach out to Wix Customer Care [2].\n*   **First Payout:** Your first payout can only be scheduled once your Wix Payments account is successfully verified, and it is available for payout within an average of 7 days after receiving the first payment [4][9].\n\nYou can check the specific status and details of your transaction in the Payouts area of your Wix Payments dashboard [1][4][8][9].",
    "new_text": "The delay may be due to several factors depending on your account status and payout stage. First, ensure your Wix Payments account is successfully verified and has an Active status, as payouts cannot be sent otherwise [4][5]. If this is your first payout, it is available for payout within an average of 7 days after receiving the first payment [4][9]. For subsequent payments, funds go through a processing/pending period of 2-5 business days before being added to a scheduled payout (daily, weekly, or monthly) [3][5]. Once the payout is sent, it typically takes 3-5 business days to arrive in your bank account, though this can vary depending on your financial institution [3][4][6][7][9]. If the payout status remains \"Not Paid Yet\" for a long time after meeting the $200 threshold (for Wix Studio) or if the issue persists, check your payment details in the payout settings and contact Wix Customer Care if the status hasn't updated within 2 months [2]. Additionally, if a payout is marked as \"Failed\" in your dashboard, the funds are placed On Hold until the issue (such as incorrect bank details) is resolved, after which they will be included in the next scheduled payout [1]."
@@ -432,7 +432,7 @@
    "question": "I need help with setting up two different emails on my website. One for receiving order invoices and the other for general inquiries. Im specifically looking for guidance on how to set the email address for order confirmations in the Business Info section of my sites settings.",
    "known": "To set the email address for order confirmations in the Business Info section of your site's settings, follow these steps: \n\n1. Go to the Business Info section of your site's settings. \n2. Scroll down to the Location & Contact Info section. \n3. Enter an email address in the Email field. \n\nFor setting up additional business emails for different purposes, such as general inquiries, you can manage your incoming emails by setting up additional business email addresses for different parts of your company. If you own a company called Clothes by Wix, for example, and have the domain name clothesbywix.com, you can create more business emails for the different departments: info@clothesbywix.com, contact@clothesbywix.com, orders@clothesbywix.com, etc. To set up additional business emails, go to Business Email in your account, click Show User Info on the relevant account, click the More Actions icon next to the account you want to set up, select Set Up User, sign in to your Google Workspace account, enter your email address, click Next, enter your password, click Users, click Add new user, enter the user details and set a password (optional), and click Add.",
    "old": "wrong",
-   "again": "wrong",
+   "again": "unanswered",
    "new": "uncertain",
    "old_text": "To set the email address for receiving order confirmations, go to the **Business Info** section of your site's settings, scroll down to the **Location & Contact Info** section, and enter the email address in the **Email** field [1]. You can change this address at any time [1].\n\nRegarding your request to set up two different emails (one for order invoices and one for general inquiries):\n*   The passages state that store owner email notifications can currently only be sent to **one** email address [6].\n*   The email address entered in Business Info is the one that notifications are sent to when you make a sale [3].\n*   There is no information in the provided passages about setting up a separate email specifically for \"general inquiries\" or a distinct email for \"order invoices\" separate from the general store notification email.\n\nTherefore, the passages only provide the method for setting the single notification email for orders, and do not contain guidance on configuring a second, separate email for general inquiries or distinct invoice handling.",
    "new_text": "To set the email address for receiving order confirmation notifications, go to the Business Info section of your site's settings [1][3]. Scroll down to the Location & Contact Info section and enter the desired email address in the Email field [1][4]. Note that store owner email notifications can currently only be sent to one email address [6]. If you are updating an existing address and facing issues, you may need to remove the existing email, click Save, and then add the correct email and click Save again [7]. The passages do not provide information on setting up a separate email for general inquiries or specifically for \"order invoices\" distinct from order confirmations."
@@ -564,7 +564,7 @@
    "question": "My emails sent through Wix Email Marketing are being marked as spam or not received by clients, leading to delivery issues.",
    "known": "Make sure your campaign actually gets delivered to your recipients' inboxes. There are many factors that affect email deliverability, and following best practices give your campaign a better chance of reaching your contacts.\n\n\nGmail’s spam filter is key in deciding which emails get through. Since many of your subscribers likely use Gmail, it’s important to understand what their filter looks for when flagging spam.\nHere are some of the factors Gmail uses to decide if emails are legitimate:\nIf the sender's email address or domain name has been blacklisted before.\nSuspicious phrases and words (i.e. \"how to make money online fast\").\nSpelling mistakes and bad grammar.\nCorrupted or misconfigured email headers.\nSuspicious email attachments (Google recommends sharing files as links using cloud storage services).\n\nIf you know your audience and only send content to subscribers, you'll likely avoid spam complaints. Following email marketing best practices is the best way to prevent being marked as spam.\nHere are some tips: \nCreate engaging email content.\nDevelop good frequency practices and establish a consistent email schedule.\nOnly email your subscribers.\n\nHere are ways to avoid spam traps:\nDo not purchase email lists. \nMake sure all your recipients have given explicit permission to send them emails. \nSend your email campaigns only to your active contacts. \nClean your contact list at least twice a year.\nMake sure to remove recipients with whom you have not been in touch for over 6 months.\n\nTip: You can also use [campaign statistics] (https://support.wix.com/en/article/viewing-your-email-marketing-statistics) to locate and remove addresses that consistently bounce or remain unopened.  \n\nHere are some tips to improve deliverability:\nMaintain a clean email list by regularly removing inactive subscribers.\nAvoid spammy language and ensure your emails are well-formatted.\nMonitor your sender reputation using tools like Postmaster Tools by Google.",
    "old": "right",
-   "again": "right",
+   "again": "uncertain",
    "new": "uncertain",
    "old_text": "To resolve delivery issues where emails are marked as spam or not received, follow these steps based on the provided documents:\n\n**1. Check Spam Folders and Whitelist**\n*   Check the recipient's spam folder, as automation emails may end up there [1][2].\n*   If the issue persists, whitelist the sender's email addresses [1][2].\n*   Ask recipients to add the 'From' email address to their contact lists so it is not viewed as foreign [10].\n\n**2. Verify Domain Authentication**\n*   Authenticate your custom domain. Emails from authenticated domains are less likely to be marked as spam by providers like Google and Outlook [5].\n*   If your domain is not authenticated, Wix automatically adds an authenticated Wix domain (e.g., ascendbywix.com) to help with deliverability [5].\n*   Ensure your domain is active and properly connected [7].\n\n**3. Follow Best Practices for Content and Sender**\n*   Use a designated sender email address consistently for each site [4].\n*   Do not use email addresses that expire after a certain time period, as this can cause emails to be marked as spam [4].\n*   Include your logo, address, and phone number in the email footer to prove legitimacy [4].\n*   Avoid sending emails that are only an image; include at least one sentence of text [4].\n*   Avoid suspicious phrases, spelling mistakes, bad grammar, and corrupted email headers, which Gmail’s spam filter looks for [9].\n*   Do not send campaigns to role addresses (e.g., support@), as they can generate spam complaints or fall into spam traps [10].\n*   Do not use purchased lists, as this violates Terms of Use and can restrict your account if a spam trap detects it [9].\n\n**4. Understand Automatic Removal and Review Processes**\n*   Wix automatically removes recipients from your list if emails to them are likely to get marked as spam or bounce, to protect your sender reputation [3].\n*   It can take up to 3 hours to complete the review of a campaign [8].\n*   Non-compliance with best practices can lead to a delay in delivery [8].\n*   Some webmail providers (Yahoo, AOL, Hotmail) deliver in small batches, which can affect timing [8].\n\n**5. Monitor and Track**\n*   Use Wix's email marketing analytics to track opens, clicks, bounces, and other metrics [10].\n*   Use Google Postmaster Tools to track data on spam reports, feedback loops, and deliverability [7].\n*   Check your webmail provider rules, as campaigns can deliver up to 24 hours later [10].\n*   Note that spam filtering decisions are made by the receiving mail provider, not Wix [6][8].",
    "new_text": "To resolve emails being marked as spam or not received, follow these steps:\n\n1.  **Check Spam Folders and Whitelist**: Instruct clients to check their spam/junk folders. If emails are there, whitelist the sender address. For Wix Automations, whitelist `no-reply@test.wixshoutout.com` or `@automations.ascendbywix.com` (or your confirmed reply-to address) [1][2][29][30]. For Wix Events, whitelist `wix-team@notifications.wix.com` [28].\n2.  **Verify Sender Address and Domain**:\n    *   Do not use public email addresses (e.g., @gmail, @yahoo, @outlook) or free public domains (e.g., @mail.com, @email.com) as the sender, as these have low delivery rates or are automatically declined [11][13][18][24][27].\n    *   Use a business email address with a custom domain connected to Wix via **name servers** (not pointing) to send from your own address [18].\n    *   If using a public address, Wix automatically changes the sender to an authenticated Wix address (e.g., `@wixshoutout.com` or `@ascendbywix.com`) to improve deliverability [13][15][24][27].\n    *   Authenticate your custom domain to reduce the likelihood of being marked as spam [5][15][16].\n3.  **Follow Email Best Practices**:\n    *   Use consistent branding, include your logo, address, and phone number in the footer [4].\n    *   Include at least one sentence of text; do not send image-only emails [4].\n    *   Avoid suspicious phrases, spelling mistakes, and bad grammar [9].\n    *   Do not use email addresses that expire after a certain time period [4].\n    *   Maintain a clean list by removing inactive or invalid contacts, as Wix automatically removes recipients likely to bounce or be marked as spam to protect sender reputation [3][29][30].\n4.  **Check Technical Settings**:\n    *   Ensure your domain is active and properly connected [6].\n    *   Verify that SPF and DKIM records are correctly configured; Wix automatically adds DNS records (SPF, DKIM, DMARC) when a campaign is sent if the domain is connected via name servers [19].\n    *   Note that webmail providers like Yahoo, AOL, and Hotmail may deliver emails in small batches, causing delays up to 24 hours [8][10].\n5.  **Monitor and Track**:\n    *   Use Wix Email Marketing analytics to track opens, clicks, and bounces [10][20].\n    *   Use Google Postmaster Tools to track spam reports and deliverability metrics [6].\n6.  **Compliance**: Ensure you comply with Wix Email Marketing Terms of Use to avoid account restrictions [26]."
@@ -588,7 +588,7 @@
    "question": "My Wix Payments account verification documents have been denied, specifically the company details.",
    "known": "If your Wix Payments account verification documents, specifically the company details, have been denied, it is important to ensure that the documents meet all the specified requirements. \n\nThe tax ID/registration number should be visible and clear\n  The company name should be visible and clear and match the business details in your Wix Payments account\n  The document must have been issued within the last 12 months\n  Documents must be sent in one of the following: HEIC, JPEG, JPG, PDF, PNG\n  The maximum file size is 10 MB\n  The minimum file size is 1 kB for PDF, 100 kB for other formats\n  \n  Note:\n  You may have changed your business name and the name on the business registration document does not match your current legal business name. If so, please upload the business registration document you currently have to your [Wix Payments account] (https://support.wix.com/en/article/updating-your-wix-payments-account-settings) and contact [Customer Care] (https://www.wix.com/contact) for assistance. In addition, you may be requested to provide an official name change documentation that displays both the original and new legal business name.",
    "old": "unanswered",
-   "again": "unanswered",
+   "again": "right",
    "new": "uncertain",
    "old_text": "",
    "new_text": "The specific reason for the denial is not provided in the documents, but the following requirements for company details must be met to avoid rejection:\n- The company name must be visible, clear, and match the business details in your Wix Payments account and the company's registered information [1][3][10].\n- The tax ID, registration number, or EIN must be visible and clear [1][3].\n- For business accounts, the name of the business checking account must match the legal name of the business listed on the company document and the legal company name in your Wix Payments dashboard [8][18].\n- Company director documents (if required) must contain the legal entity name and list all registered directors, and must be issued within the last 12 months [3][16].\n- Documents must be issued in the same country as your selected business location [9].\n- If your business name has changed, you must upload the current business registration document and potentially official name change documentation showing both the original and new legal names [16].\n- File formats must be HEIC, JPEG, JPG, PDF, or PNG, with a maximum size of 10 MB and a minimum size of 1 kB for PDF or 100 kB for other formats [1][3].\n\nIf the details are correct and the issue persists, contact Wix Customer Care to investigate [1][15][29]."
@@ -828,7 +828,7 @@
    "question": "Für den Acme AI dedizierten Failover-Vorfall mit intermittierenden 500ern und Fallback-Churn: Welchen v1-Vorfalltyp und primären Besitzer sollten wir festlegen, und welche Zeit-bis-Entschärfung- und Zeit-bis-Behebung-Ziele sollte CS in Kundenupdates verwenden?",
    "known": "Set incident_type/subtype to capacity_fleet.provisioning_lag (insufficient warm capacity during failover; note routing_fallback as a contributing system) with primary owner = Infrastructure/Fleet. For customer updates (Dedicated Sev1), use TTM target 45 minutes and TTF target 3 business days.",
    "old": "right",
-   "again": "unanswered",
+   "again": "right",
    "new": "wrong",
    "old_text": "**Vorfalltyp und primärer Besitzer:**\nDer Vorfall sollte als **Capacity/Fleet Shortage** (Subtyp: Regional warm capacity / provisioning lag) klassifiziert werden, mit **Infra/Fleet** als primärem Besitzer. Routing wird als beitragendes System (contributing system) bzw. sekundärer Berater (Platform Smart Routing) notiert. [11]\n\n**SLA-Ziele (Time-to-Mitigate / Time-to-Fix):**\nDa es sich um einen **Dedicated**-Vorfall handelt, der als **Sev1** eingestuft wurde (basierend auf der Klassifizierung in [2] und der Definition von Sev1 in [21]), gelten folgende Ziele aus der v1-Matrix:\n*   **Time-to-Mitigate (TTM):** 45 Minuten [22]\n*   **Time-to-Fix (TTF):** 3 Geschäftstage [22]\n\n*Hinweis zu Widersprüchen:* In einem Arbeitsdokument [24] wird für Dedicated Sev1 ein TTF von 5 Geschäftstagen vorgeschlagen, während die finale v1-Matrix [22] 3 Geschäftstage angibt. Da die Frage nach den Zielen für die v1-Taxonomie/Matrix fragt, ist [22] die maßgebliche Quelle. Zudem wird in [18] bestätigt, dass das TTM-Ziel für Dedicated Sev1 bei 45 Minuten liegt.\n\n[11][2][21][22][24][18]",
    "new_text": "Der v1-Vorfalltyp ist **Capacity/Fleet Shortage** mit dem Subtyp **Regional warm capacity / provisioning lag** (primär), wobei Routing als beitragendes System gilt [11]. Der primäre Besitzer ist **Infra/Fleet** [11].\nDie spezifische Schwere (Severity) des Vorfalls ist in den Dokumenten nicht angegeben, daher können die exakten Ziele nicht eindeutig bestimmt werden. Für die **Dedicated**-Ebene lauten die vorgeschlagenen v1-Ziele (TTM/TTF) je nach Severity:\n- **Sev0:** TTM 30 Minuten, TTF 24 Stunden [20][21][24].\n- **Sev1:** TTM 2 Stunden (laut Arbeitsdokument [20][24]) oder 45 Minuten (laut Vorschlag in der Genehmigungsanfrage [18]), TTF 5 Werktage [20][21][24].\n- **Sev2:** TTM 1 Werktag, TTF 15 Werktage [20][21][24].\n- **Sev3:** TTM 5 Werktage, TTF 30 Werktage [20][21][24].\nHinweis: Es gibt eine Diskrepanz bei der Sev1-TTM-Zeit zwischen dem Arbeitsdokument (2h) und der Genehmigungsanfrage (45m) [18][20]."
@@ -912,7 +912,7 @@
    "question": "What is the ALB idle timeout change that Jonah scheduled for the canary in the iOS SSE stream issue, and what is the token TTL for the Acme Mobile customer in the other streaming drop issue?",
    "known": "Jonah scheduled changing the ALB idle timeout to 120s for the canary, and the Acme Mobile customer's token TTL is 120s.",
    "old": "unanswered",
-   "again": "unanswered",
+   "again": "right",
    "new": "wrong",
    "old_text": "",
    "new_text": "The specific value for the ALB idle timeout change Jonah scheduled for the canary is not explicitly stated in the passage describing his action [3], though a related recommendation in [1] suggests bumping it to 120s. The token TTL for the Acme Mobile customer is 120s [12][15]."
@@ -936,7 +936,7 @@
    "question": "What was the token amount charged for each of the two duplicate attempts for AcmeAI's request req-789, and what was the total token delta on ACME's invoice INV-8742 due to duplicate charges?",
    "known": "For AcmeAI's request req-789, each attempt was charged 76 tokens (12 prompt + 64 completion on first, 0 prompt + 64 completion on retry, but both stored as full 76). For ACME's invoice INV-8742, the token delta was ~1,604 tokens due to two writes of ~802 tokens each.",
    "old": "unanswered",
-   "again": "wrong",
+   "again": "unanswered",
    "new": "right",
    "old_text": "",
    "new_text": "For the request associated with req-789 (client_request_id acme-45), the token amount charged for each of the two duplicate attempts was 76 tokens [3]. The total token delta on ACME's invoice INV-8742 due to duplicate charges was approximately 1,604 tokens [1]."

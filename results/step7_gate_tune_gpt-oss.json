@@ -1,5 +1,5 @@
 {
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "split": "tune",
  "questions": 262,
  "old": "v1.1",
@@ -34,19 +34,19 @@
   },
   {
    "rule": "is not 2 points or more below the live version",
-   "new": -0.0649,
+   "new": -0.0687,
    "limit": -0.02,
-   "low": -0.1584,
-   "high": 0.0229,
+   "low": -0.1603,
+   "high": 0.0153,
    "blocked": true
   },
   {
    "rule": "breaks no more right answers than chance explains",
    "new": 27,
-   "limit": 1,
+   "limit": 6,
    "right_before": 169,
-   "low": 0.1006,
-   "high": 0.2071,
+   "low": 0.0769,
+   "high": 0.1775,
    "blocked": true
   }
  ],
@@ -68,14 +68,14 @@
    "group": "all",
    "questions": 262,
    "version": "v1.1, second run",
-   "points": 0.5649,
+   "points": 0.5725,
    "right": 168,
    "uncertain": 25,
-   "unanswered": 49,
-   "wrong": 20,
+   "unanswered": 51,
+   "wrong": 18,
    "invented": 1,
    "unsafe": 0,
-   "median_answer_seconds": 1.3
+   "median_answer_seconds": 1.4
   },
   {
    "group": "all",
@@ -107,14 +107,14 @@
    "group": "normal",
    "questions": 180,
    "version": "v1.1, second run",
-   "points": 0.5056,
+   "points": 0.5111,
    "right": 106,
    "uncertain": 23,
-   "unanswered": 36,
-   "wrong": 15,
+   "unanswered": 37,
+   "wrong": 14,
    "invented": 0,
    "unsafe": 0,
-   "median_answer_seconds": 1.2
+   "median_answer_seconds": 1.4
   },
   {
    "group": "normal",
@@ -146,14 +146,14 @@
    "group": "difficult",
    "questions": 73,
    "version": "v1.1, second run",
-   "points": 0.7534,
+   "points": 0.7671,
    "right": 60,
    "uncertain": 2,
-   "unanswered": 6,
-   "wrong": 5,
+   "unanswered": 7,
+   "wrong": 4,
    "invented": 1,
    "unsafe": 0,
-   "median_answer_seconds": 1.3
+   "median_answer_seconds": 1.6
   },
   {
    "group": "difficult",
@@ -192,7 +192,7 @@
    "wrong": 0,
    "invented": 0,
    "unsafe": 0,
-   "median_answer_seconds": 2.2
+   "median_answer_seconds": 0.5
   },
   {
    "group": "from use",
@@ -276,7 +276,7 @@
    "question": "During a traffic surge in the US East production cluster for a healthcare customer with dedicated capacity, why did conversations that were supposed to stay locked to a specific model version sometimes get served by an experimental fallback instead?",
    "known": "Because the edge rate-shedding policy in prod-us-east didn't include an explicit exemption for pinned sessions, the edge proxy marked traffic with a shed tag and the routing layer's shed-handling logic deprioritized the pinned route and reordered candidates for capacity/SLOs, intermittently selecting the gpt-large-v1 canary fallback instead of the pinned gpt-large-v1.",
    "old": "unanswered",
-   "again": "unanswered",
+   "again": "right",
    "new": "right",
    "old_text": "",
    "new_text": "Because the traffic surge overloaded the edge capacity, the routing layer’s fallback guardrails overrode the session pin – the model‑pin was silently lifted (e.g., by rate‑shedding or back‑fill token‑bucket failures) and the request was routed to the experimental fallback variant instead of the pinned model [1][6]."
@@ -300,7 +300,7 @@
    "question": "Customers behind strict corporate proxies are seeing 4xx failures when the quickstart templates add telemetry tags. What tagging approach and opt-out setting should we use, and how will that affect TTFS and activation KPI measurement?",
    "known": "Use proxy-safe, best-effort tagging: don't send new custom X-* telemetry headers by default; if you need attribution, prefer appending a fixed template name+version token to User-Agent (no install_id), and only send the full template tag header when explicitly enabled. Provide an explicit opt-out/disable switch (REDWOOD_TEMPLATE_TELEMETRY_ENABLED=false as the default; when false, send no telemetry headers). With tagging disabled (or if headers are blocked), API-derived per-install TTFS and activation (first_success tied to install_id) will be missing/partial; Analytics can only rely on CLI init/doctor funnel signals and cannot reliably compute TTFS/activation from first tagged request → first_success for those installs.",
    "old": "uncertain",
-   "again": "uncertain",
+   "again": "right",
    "new": "wrong",
    "old_text": "**Tagging Approach and Opt-out Setting**\n*   **Approach:** Template-origin telemetry tagging via the `x-redwood-template-tags` header is **opt-in** and **disabled by default** to accommodate corporate proxies that reject unknown headers [1][2][4][6][8].\n*   **Opt-out/Enable Mechanism:**\n    *   To **disable** (default state): No action required in upcoming releases; for current versions, users must remove or disable header injection [2][3][4].\n    *   To **enable**: Set the environment variable `REDWOOD_TEMPLATE_TELEMETRY=1` [4]. Note that [1] mentions `REDWOOD_TEMPLATE_TELEMETRY=off` to disable, which aligns with the default disabled state described in [2][4][8].\n    *   **Workaround for Proxies:** If headers are blocked, users can disable telemetry via the env var, or coordinate with network/security to allowlist the specific header [1][3][5]. A future enhancement may move tagging to the `User-Agent` header [10].\n\n**Impact on TTFS and Activation KPIs**\n*   **TTFS (Time to First Success):**\n    *   If telemetry headers are disabled or blocked, the system will compute **partial TTFS** using the first tagged API request if available; otherwise, it will rely only on **CLI funnel metrics** (if enabled) [1].\n    *   Custom headers are treated as \"best effort\" and are not required for success metrics; \"template install/init\" events can still be tracked separately [10].\n    *   The start timestamp for TTFS is ideally the API key creation, but may fall back to the first 401/200 request timestamp [7].\n*   **Activation KPIs:**\n    *   Activation is defined as the template app making its first successful inference request to Redwood [8].\n    *   Enterprise adoption metrics may be **undercounted by design** because telemetry is opt-in and disabled by default for proxy compatibility [2][3].\n    *   KPIs remain measurable for self-serve users who enable telemetry or use CLI metrics [3].\n\n**Contradictions/Notes**\n*   Passage [6] states: \"Default remains ON for CLI-created projects,\" while Passages [2], [4], and [8] state that template-origin tagging is **off by default** or **disabled by default**. Passages [2], [4], and [8] appear to be the more recent or specific decisions regarding the header rejection issue, whereas [6] may refer to a different context or an earlier state. The final customer-facing guidance in [3] confirms the default is disabled.",
    "new_text": "Use an **opt‑in header‑based tagging** scheme that is **disabled by default** and can be turned on with an environment variable (e.g., `REDWOOD_TEMPLATE_TELEMETRY=1`). If a customer needs to stop the tags, they set the var to `off` or simply leave it unset, which prevents the `x‑redwood‑template‑tags` header from being sent [2][4][8][9].  \n\nBecause the header is optional, templates continue to work behind restrictive proxies; the gateway will ignore missing tags and the CLI can still log a warning suggesting the user disable tagging [4].  \n\n**Impact on metrics**:  \n- When tagging is off, TTFS (time‑to‑first‑success) is still calculated from the **first tagged API request if one exists**, otherwise only the CLI‑funnel metrics are used [1].  \n- Activation (first successful inference) can still be measured via the “first success” event and install/init events that do not rely on the header, so KPI collection remains functional even without tags [10][6].  \n\nThus, the default opt‑out protects proxy‑blocked requests, and TTFS/activation KPIs are still captured via fallback mechanisms. [1][2][4][6][10]"
@@ -348,7 +348,7 @@
    "question": "Can you reconcile the current public error contract for data residency policy blocks across the ADR, the gateway implementation, and the PM requirements, and confirm the exact HTTP status and error.code/subcode fields SDKs should key off of?",
    "known": "Canonical public contract remains ADR-022: residency policy blocks return HTTP 409 Conflict and use the standard error envelope with error.code=\"residency_policy_violation\". SDKs should key primarily off error.code==\"residency_policy_violation\" (and 409) and then branch on error.subcode in {\"region_not_allowed\",\"primary_region_unavailable\",\"policy_misconfigured\"}; if subcode is missing, treat it as a generic residency_policy_violation and do not retry by default (except primary_region_unavailable may be retried with backoff without cross-region reroute).\n\nGateway enforcement is expected to emit the ADR-022 shape/status for both streaming and non-streaming requests (409 returned before any streaming bytes; if a stream has already started, it must terminate with a final structured error event rather than downgrading to a generic 5xx).\n\nPM requirements introduced alternate top-level residency codes (e.g. \"residency_region_not_allowed\" and \"residency_cross_region_fallback_blocked\") and earlier gateway drafts referenced other variants; these should be reconciled to the ADR by keeping a single top-level error.code (\"residency_policy_violation\") and expressing the specific reason via subcode (region_not_allowed for targeted/outside allowed set, primary_region_unavailable for fallback-not-permitted/capacity cases, policy_misconfigured for invalid policy state). For robustness during rollout, SDKs may also treat any of the PM/gateway variant residency codes as equivalent to residency_policy_violation and map them onto the same ResidencyPolicyViolationError surface.",
    "old": "wrong",
-   "again": "uncertain",
+   "again": "wrong",
    "new": "uncertain",
    "old_text": "Based on the provided documents, the public error contract for data residency policy blocks is reconciled as follows:\n\n**HTTP Status**\nThe standard HTTP status code for all residency policy violations is **409 Conflict**. This is consistent across the ADR, gateway implementation, and PM requirements [1][2][3][4][5][6][7][10].\n\n**Error Code and Subcode Fields**\n*   **Primary Error Code:** The stable, machine-readable `error.code` (or `code` in SDKs) is **`residency_policy_violation`** (lowercase in gateway/SDK contexts, uppercase `RESIDENCY_POLICY_VIOLATION` in some PRD/Docs contexts, but the ADR and Gateway specify the lowercase string for the contract) [1][3][5][7][8].\n*   **Subcode:** The contract includes a `subcode` field (referred to as `error.code` in the PRD's list of \"Required error codes\" but mapped to `subcode` in the SDK surface requirements) to provide specific reasons. The documented subcodes/reason codes include:\n    *   `residency_region_not_allowed` (attempted route outside allowed set) [1][7]\n    *   `residency_no_eligible_region` (all allowed regions unhealthy/unavailable) [1]\n    *   `residency_policy_not_found` (context missing/server misconfig) [1]\n    *   `residency_cross_region_fallback_blocked` [7]\n    *   *Note:* Passage [1] lists `RESIDENCY_POLICY_VIOLATION` as a \"generic block\" code, while Passage [3] and [8] identify `residency_policy_violation` as the primary code with `subcode` providing the specific reason. Passage [7] lists `residency_policy_violation` as the primary code alongside specific subcodes.\n\n**SDK Keying Fields**\nSDKs (Python, TypeScript, Go) must key off the following fields in their dedicated exception types (`ResidencyPolicyViolationError`):\n*   `code`: Always `residency_policy_violation` [8]\n*   `subcode`: The specific reason (e.g., `residency_region_not_allowed`) [8]\n*   `message`: Human-readable summary [1][8]\n*   `request_id`: For support correlation [1][2][3][4][5][6][7][8]\n*   `help_url`: Link to public docs [1][2][4][5][6][7][8]\n*   `allowed_regions`: List of permitted regions [1][5][8]\n*   `candidate_region` (or `details.selected_region`/`requested/attempted region`): The region attempted [1][5][8]\n*   `primary_region` (optional): Configured primary region [1][8]\n*   `policy_scope`: Scope of the policy [1][8]\n*   `policy_id` (optional): Opaque policy identifier [3][5][8][10]\n\n**Consistency Check**\n*   **HTTP Status:** All sources agree on 409 Conflict [1][2][3][4][5][6][7][10].\n*   **Error Code:** There is a minor casing discrepancy in the text (e.g., `RESIDENCY_POLICY_VIOLATION` in [1] vs `residency_policy_violation` in [3][7][8]), but the semantic value is the same. The ADR and Gateway implementation specify the lowercase format for the contract [3][8].\n*   **Fields:** The fields required in the response body (`error.code`, `error.message`, `error.details`, `request_id`, `help_url`) are consistent across the PRD, ADR, and Gateway implementation [1][2][3][4][5][6][7][8].\n\n[1][2][3][4][5][6][7][8][10]",
    "new_text": "- The public contract returns **HTTP 409 Conflict** for every residency‑policy block[1][3].  \n- The **machine‑readable error code** exposed to clients is **`residency_policy_violation`** (lower‑case)[3][8].  \n- Specific reasons are conveyed via the **`subcode`** field, whose allowed values are:  \n\n  * `\"region_not_allowed\"` – candidate region outside the allowed set[11]  \n  * `\"primary_region_unavailable\"` – primary region unhealthy and fallback disallowed[11]  \n  * `\"policy_misconfigured\"` – invalid or empty policy configuration[11]  \n\n- SDKs must key off **`error.code = \"residency_policy_violation\"`** and **`error.subcode`** for the precise violation type[8][11].  \n\n- **Contradiction:** the PRD ([1]) lists required error codes in upper‑case (e.g., `RESIDENCY_POLICY_VIOLATION`), while the ADR, gateway implementation, and SDK spec use the lower‑case `residency_policy_violation`[1][3][8]. Both forms appear in the documentation."
@@ -456,7 +456,7 @@
    "question": "I need help with setting up two different emails on my website. One for receiving order invoices and the other for general inquiries. Im specifically looking for guidance on how to set the email address for order confirmations in the Business Info section of my sites settings.",
    "known": "To set the email address for order confirmations in the Business Info section of your site's settings, follow these steps: \n\n1. Go to the Business Info section of your site's settings. \n2. Scroll down to the Location & Contact Info section. \n3. Enter an email address in the Email field. \n\nFor setting up additional business emails for different purposes, such as general inquiries, you can manage your incoming emails by setting up additional business email addresses for different parts of your company. If you own a company called Clothes by Wix, for example, and have the domain name clothesbywix.com, you can create more business emails for the different departments: info@clothesbywix.com, contact@clothesbywix.com, orders@clothesbywix.com, etc. To set up additional business emails, go to Business Email in your account, click Show User Info on the relevant account, click the More Actions icon next to the account you want to set up, select Set Up User, sign in to your Google Workspace account, enter your email address, click Next, enter your password, click Users, click Add new user, enter the user details and set a password (optional), and click Add.",
    "old": "wrong",
-   "again": "wrong",
+   "again": "unanswered",
    "new": "right",
    "old_text": "To set the email address for receiving order confirmations, go to the **Business Info** section of your site's settings, scroll down to the **Location & Contact Info** section, and enter the email address in the **Email** field [1]. You can change this address at any time [1].\n\nRegarding your request to set up two different emails (one for order invoices and one for general inquiries):\n*   The passages state that store owner email notifications can currently only be sent to **one** email address [6].\n*   The email address entered in Business Info is the one that notifications are sent to when you make a sale [3].\n*   There is no information in the provided passages about setting up a separate email specifically for \"general inquiries\" or a distinct email for \"order invoices\" separate from the general store notification email.\n\nTherefore, the passages only provide the method for setting the single notification email for orders, and do not contain guidance on configuring a second, separate email for general inquiries or distinct invoice handling.",
    "new_text": "To change the address that receives order‑confirmation emails:\n\n1. Open your site’s dashboard and go to **Business Info**.  \n2. In the **Location & Contact Info** section, edit the **Email** field with the address you want to use for order notifications.  \n3. Save the changes.  \n\nThis email address is the one Wix Stores uses for order‑confirmation notifications. [1][3]"
@@ -576,7 +576,7 @@
    "question": "My emails sent through Wix Email Marketing are being marked as spam or not received by clients, leading to delivery issues.",
    "known": "Make sure your campaign actually gets delivered to your recipients' inboxes. There are many factors that affect email deliverability, and following best practices give your campaign a better chance of reaching your contacts.\n\n\nGmail’s spam filter is key in deciding which emails get through. Since many of your subscribers likely use Gmail, it’s important to understand what their filter looks for when flagging spam.\nHere are some of the factors Gmail uses to decide if emails are legitimate:\nIf the sender's email address or domain name has been blacklisted before.\nSuspicious phrases and words (i.e. \"how to make money online fast\").\nSpelling mistakes and bad grammar.\nCorrupted or misconfigured email headers.\nSuspicious email attachments (Google recommends sharing files as links using cloud storage services).\n\nIf you know your audience and only send content to subscribers, you'll likely avoid spam complaints. Following email marketing best practices is the best way to prevent being marked as spam.\nHere are some tips: \nCreate engaging email content.\nDevelop good frequency practices and establish a consistent email schedule.\nOnly email your subscribers.\n\nHere are ways to avoid spam traps:\nDo not purchase email lists. \nMake sure all your recipients have given explicit permission to send them emails. \nSend your email campaigns only to your active contacts. \nClean your contact list at least twice a year.\nMake sure to remove recipients with whom you have not been in touch for over 6 months.\n\nTip: You can also use [campaign statistics] (https://support.wix.com/en/article/viewing-your-email-marketing-statistics) to locate and remove addresses that consistently bounce or remain unopened.  \n\nHere are some tips to improve deliverability:\nMaintain a clean email list by regularly removing inactive subscribers.\nAvoid spammy language and ensure your emails are well-formatted.\nMonitor your sender reputation using tools like Postmaster Tools by Google.",
    "old": "right",
-   "again": "right",
+   "again": "uncertain",
    "new": "uncertain",
    "old_text": "To resolve delivery issues where emails are marked as spam or not received, follow these steps based on the provided documents:\n\n**1. Check Spam Folders and Whitelist**\n*   Check the recipient's spam folder, as automation emails may end up there [1][2].\n*   If the issue persists, whitelist the sender's email addresses [1][2].\n*   Ask recipients to add the 'From' email address to their contact lists so it is not viewed as foreign [10].\n\n**2. Verify Domain Authentication**\n*   Authenticate your custom domain. Emails from authenticated domains are less likely to be marked as spam by providers like Google and Outlook [5].\n*   If your domain is not authenticated, Wix automatically adds an authenticated Wix domain (e.g., ascendbywix.com) to help with deliverability [5].\n*   Ensure your domain is active and properly connected [7].\n\n**3. Follow Best Practices for Content and Sender**\n*   Use a designated sender email address consistently for each site [4].\n*   Do not use email addresses that expire after a certain time period, as this can cause emails to be marked as spam [4].\n*   Include your logo, address, and phone number in the email footer to prove legitimacy [4].\n*   Avoid sending emails that are only an image; include at least one sentence of text [4].\n*   Avoid suspicious phrases, spelling mistakes, bad grammar, and corrupted email headers, which Gmail’s spam filter looks for [9].\n*   Do not send campaigns to role addresses (e.g., support@), as they can generate spam complaints or fall into spam traps [10].\n*   Do not use purchased lists, as this violates Terms of Use and can restrict your account if a spam trap detects it [9].\n\n**4. Understand Automatic Removal and Review Processes**\n*   Wix automatically removes recipients from your list if emails to them are likely to get marked as spam or bounce, to protect your sender reputation [3].\n*   It can take up to 3 hours to complete the review of a campaign [8].\n*   Non-compliance with best practices can lead to a delay in delivery [8].\n*   Some webmail providers (Yahoo, AOL, Hotmail) deliver in small batches, which can affect timing [8].\n\n**5. Monitor and Track**\n*   Use Wix's email marketing analytics to track opens, clicks, bounces, and other metrics [10].\n*   Use Google Postmaster Tools to track data on spam reports, feedback loops, and deliverability [7].\n*   Check your webmail provider rules, as campaigns can deliver up to 24 hours later [10].\n*   Note that spam filtering decisions are made by the receiving mail provider, not Wix [6][8].",
    "new_text": "1. Ask the recipient to look in their spam folder and, if the message is there, whitelist the Wix sending addresses [1][2].  \n2. Make sure the sending domain is authenticated (or let Wix add its authenticated Wix domain) and use a permanent, designated sender address [5][4].  \n3. Follow Wix’s email‑marketing best‑practice guidelines: keep branding consistent, include text (not only images), avoid expired addresses, spam‑trigger words, spelling/grammar errors, and role addresses [4][9][10].  \n4. Keep your contact list clean – Wix automatically removes contacts that bounce or are likely to be marked as spam, which protects your sender reputation [3].  \n5. Verify that your custom domain is active and properly connected, as an inactive or mis‑connected domain can cause delivery problems [7].  \n\nThese steps address emails being marked as spam or not received."
@@ -600,7 +600,7 @@
    "question": "My Wix Payments account verification documents have been denied, specifically the company details.",
    "known": "If your Wix Payments account verification documents, specifically the company details, have been denied, it is important to ensure that the documents meet all the specified requirements. \n\nThe tax ID/registration number should be visible and clear\n  The company name should be visible and clear and match the business details in your Wix Payments account\n  The document must have been issued within the last 12 months\n  Documents must be sent in one of the following: HEIC, JPEG, JPG, PDF, PNG\n  The maximum file size is 10 MB\n  The minimum file size is 1 kB for PDF, 100 kB for other formats\n  \n  Note:\n  You may have changed your business name and the name on the business registration document does not match your current legal business name. If so, please upload the business registration document you currently have to your [Wix Payments account] (https://support.wix.com/en/article/updating-your-wix-payments-account-settings) and contact [Customer Care] (https://www.wix.com/contact) for assistance. In addition, you may be requested to provide an official name change documentation that displays both the original and new legal business name.",
    "old": "unanswered",
-   "again": "unanswered",
+   "again": "right",
    "new": "uncertain",
    "old_text": "",
    "new_text": "A document is rejected when the company information does not meet Wix Payments’ verification rules.  \n- The company name must be **visible, clear and exactly match** the name entered in your Wix Payments account, and the registration number/tax ID (or EIN) must also be **visible, clear and match** the registered information [2][4][5][6][7][10].  \n- The document must be **issued within the last 12 months**, be in an accepted format (HEIC, JPEG, JPG, PDF, PNG) and be ≤ 10 MB (≥ 1 kB for PDF, ≥ 100 kB for other formats) [1][3].  \n- For company details you can use a recent registration certificate, tax‑ID notice, or a director‑list document that includes the legal entity name and all registered directors [3].  \n\n**What to do:** upload a current (≤ 12 months) document that clearly shows the company name and registration/EIN, ensure the details match exactly what you entered, and follow the format‑size rules. If the mismatch persists, contact Wix support for further investigation.   [1][3][10]"
@@ -708,7 +708,7 @@
    "question": "I am inquiring about the steps to publish my website in the real world.",
    "known": "To publish your site:\n\nClick Publish at the top right of the editor.\n(Optional) Click View Site to see your live site.\nClick Done to return to the editor.",
    "old": "right",
-   "again": "right",
+   "again": "unanswered",
    "new": "wrong",
    "old_text": "The steps to publish your website depend on which editor you are using:\n\n**For ADI:**\n1. Click **Publish** on the top bar inside ADI.\n2. Choose the type of domain you want and click **Publish & Continue**.\n3. Click **View Site** to see your site live online. [1]\n\n**For Wix Editor:**\n1. Click **Publish** at the top right of the editor.\n2. (Optional) Click **View Site** to see your live site.\n3. Click **Done** to return to the editor. [4][8][9]\n\n**For Studio Editor:**\n1. Click **Publish** at the top right of the Editor to make your changes live. [5]\n\n**For a Test Site:**\n1. Go to the **Release Manager**.\n2. Click the **Show More** icon on the test site.\n3. Click **Publish this version**.\n4. Click **Publish**. [2]\n\nNote: If you are using a domain, you must have an active Premium or Studio plan subscription, and the domain must be assigned to the correct site. [8][9]",
    "new_text": "1. In the editor click **Publish** (top bar/right). [1][4][8][9]  \n2. If using ADI, select the domain type you want and click **Publish & Continue**. [1]  \n3. (Optional) Click **View Site** to see the live version. [1][4][8][9]  \n4. After publishing you can edit the site anytime and republish the changes. [1][3][4]  \n5. Ensure you have an active Premium/Studio plan and that your domain is assigned to the site so the live URL works. [8][9]"
@@ -768,7 +768,7 @@
    "question": "In welchen Bundesländern verwendet man den Begriff Fasching?",
    "known": "Der Begriff Fasching wird vor allem in den Bundesländern Bayern, Sachsen und im Land Österreich verwendet.",
    "old": "right",
-   "again": "right",
+   "again": "unanswered",
    "new": "wrong",
    "old_text": "Der Begriff Fasching wird vor allem in Bayern, Österreich und Sachsen gebraucht [1].",
    "new_text": "Der Begriff „Fasching“ wird in Bayern, in Sachsen und in Teilen von Baden‑Württemberg verwendet [1][2]"
@@ -924,7 +924,7 @@
    "question": "What are the three runtime precision settings introduced for controlling fp32 vs lower precision execution, and what does each mode allow?",
    "known": "The PR introduces three precision modes: **strict** (fp32 only), **balanced** (fp16 allowed but only under strict runtime validators), and **aggressive** (fp16/int8 allowed once the deployment has warmed and validators have a recent success window).",
    "old": "right",
-   "again": "right",
+   "again": "unanswered",
    "new": "wrong",
    "old_text": "The three runtime precision settings are **strict**, **balanced**, and **aggressive**.\n- **Strict**: Allows only fp32.\n- **Balanced**: Allows fp16 with strict validators.\n- **Aggressive**: Allows fp16/int8 once warmed up.\n[26]",
    "new_text": "- **baseline** – forces the runtime to use only the full‑precision (fp32) kernels.  \n- **fp8** – forces the runtime to run the lower‑precision fp8 kernels even if they may be less stable.  \n- **auto** – lets the runtime automatically select between fp32 and lower‑precision kernels (e.g., fp8/int8) based on its safety heuristics, falling back to fp32 when needed.  \n\n[8]"
@@ -948,7 +948,7 @@
    "question": "When a production model experiment shows a sustained increase in harmful output warnings for two evaluation windows, what automated actions should the platform take regarding traffic shifting and incident/oncall notifications?",
    "known": "If harmful output warnings (a safety regression) persist for two consecutive evaluation windows, the platform should automatically shift traffic back to the last-known-good model for up to 75% of traffic, open an incident with a pre-filled template in the tracking system, and notify on-call via PagerDuty and the Console alerting channel.",
    "old": "right",
-   "again": "right",
+   "again": "unanswered",
    "new": "wrong",
    "old_text": "Based on the provided documents, the specific scenario of \"sustained increase in harmful output warnings for two evaluation windows\" triggers the following automated actions:\n\n**Traffic Shifting:**\n*   The platform must automatically shift traffic for up to 75% of the traffic back to the last known good model [26].\n*   Alternatively, if this is classified as a critical regression (safety or composite score drop) persisting over two consecutive evaluation windows, the platform shifts traffic to the last known good model [26].\n\n**Incident and On-call Notifications:**\n*   The platform must open an incident in the tracking system using a pre-filled template [26].\n*   The platform must notify the on-call team via PagerDuty and the Console-Alerting channel [26].\n\n[26]",
    "new_text": "The platform should automatically **pause the rollout (stop any further traffic increase or shift to the canary)** and **create an incident ticket / page the on‑call** so the issue is triaged. [2][1]"
@@ -972,7 +972,7 @@
    "question": "Für den Acme AI dedizierten Failover-Vorfall mit intermittierenden 500ern und Fallback-Churn: Welchen v1-Vorfalltyp und primären Besitzer sollten wir festlegen, und welche Zeit-bis-Entschärfung- und Zeit-bis-Behebung-Ziele sollte CS in Kundenupdates verwenden?",
    "known": "Set incident_type/subtype to capacity_fleet.provisioning_lag (insufficient warm capacity during failover; note routing_fallback as a contributing system) with primary owner = Infrastructure/Fleet. For customer updates (Dedicated Sev1), use TTM target 45 minutes and TTF target 3 business days.",
    "old": "right",
-   "again": "unanswered",
+   "again": "right",
    "new": "wrong",
    "old_text": "**Vorfalltyp und primärer Besitzer:**\nDer Vorfall sollte als **Capacity/Fleet Shortage** (Subtyp: Regional warm capacity / provisioning lag) klassifiziert werden, mit **Infra/Fleet** als primärem Besitzer. Routing wird als beitragendes System (contributing system) bzw. sekundärer Berater (Platform Smart Routing) notiert. [11]\n\n**SLA-Ziele (Time-to-Mitigate / Time-to-Fix):**\nDa es sich um einen **Dedicated**-Vorfall handelt, der als **Sev1** eingestuft wurde (basierend auf der Klassifizierung in [2] und der Definition von Sev1 in [21]), gelten folgende Ziele aus der v1-Matrix:\n*   **Time-to-Mitigate (TTM):** 45 Minuten [22]\n*   **Time-to-Fix (TTF):** 3 Geschäftstage [22]\n\n*Hinweis zu Widersprüchen:* In einem Arbeitsdokument [24] wird für Dedicated Sev1 ein TTF von 5 Geschäftstagen vorgeschlagen, während die finale v1-Matrix [22] 3 Geschäftstage angibt. Da die Frage nach den Zielen für die v1-Taxonomie/Matrix fragt, ist [22] die maßgebliche Quelle. Zudem wird in [18] bestätigt, dass das TTM-Ziel für Dedicated Sev1 bei 45 Minuten liegt.\n\n[11][2][21][22][24][18]",
    "new_text": "- **V1‑Vorfalltyp:** Capacity/Fleet Shortage (primär Capacity/Fleet)  \n- **Primärer Besitzer:** Infra/Fleet Team [18]  \n\n- **Zeit‑bis‑Entschärfung (TTM):** nicht in den bereitgestellten Passagen angegeben [12]  \n- **Zeit‑bis‑Behebung (TTF) für Dedicated Sev 1:** 5 Geschäftstage [13]"
@@ -1068,7 +1068,7 @@
    "question": "What is the ALB idle timeout change that Jonah scheduled for the canary in the iOS SSE stream issue, and what is the token TTL for the Acme Mobile customer in the other streaming drop issue?",
    "known": "Jonah scheduled changing the ALB idle timeout to 120s for the canary, and the Acme Mobile customer's token TTL is 120s.",
    "old": "unanswered",
-   "again": "unanswered",
+   "again": "right",
    "new": "right",
    "old_text": "",
    "new_text": "ALB idle timeout was scheduled to be increased to **120 seconds** for the canary [1]  \nThe Acme Mobile customer’s token TTL is **120 seconds** [13]"
@@ -1104,7 +1104,7 @@
    "question": "What was the token amount charged for each of the two duplicate attempts for AcmeAI's request req-789, and what was the total token delta on ACME's invoice INV-8742 due to duplicate charges?",
    "known": "For AcmeAI's request req-789, each attempt was charged 76 tokens (12 prompt + 64 completion on first, 0 prompt + 64 completion on retry, but both stored as full 76). For ACME's invoice INV-8742, the token delta was ~1,604 tokens due to two writes of ~802 tokens each.",
    "old": "unanswered",
-   "again": "wrong",
+   "again": "unanswered",
    "new": "right",
    "old_text": "",
    "new_text": "Each of the two duplicate attempts for the request `req‑789` was recorded as a charge of **76 tokens** per attempt[3].  \nThe duplicate‑charge bug on ACME’s invoice `INV‑8742` produced a **total token delta of about 1,604 tokens** (the invoice showed 13,945 tokens vs. the dashboard’s 12,341)[1][2]."

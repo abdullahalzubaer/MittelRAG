@@ -72,6 +72,15 @@ first table, in English and German. All 20 got the correct label, and every role
 
 Values: `results/step3_documents_test_v3_v1.json`, `results/step3_roles.json`.
 
+**3. All documents** (`runs/03_policy_tagging/record.json`, finished 2026-12-20). 5,020 documents with 48,773 passages: 3,716 internal,
+1,014 confidential, 170 confidential and personal, 112 personal, 8 public. This counts what the model decided; nobody checked
+whether these labels are right, except for the documents of checks 1 and 2. For 75 documents (1.5 %) the second look failed, also
+when it was repeated. They count as confidential and personal (D8), so they are too strict rather than open. One known reason: the
+list of alarms in a long document can be longer than the longest answer we allow. The seconds in the record are those of the last repeat only.
+
+**4. A new file** (2026-12-20). One invented file was put into the shared folder: the connector labelled it as internal, an employee
+got the answer from it, and after the file was deleted the assistant did not know the answer any more.
+
 ## Design decisions
 
 **D1. The label belongs to the whole document.** If only the secret passage were hidden, its neighbours could still give

@@ -5,7 +5,7 @@
 #          "strict" = a reply with the code word NOT_FOUND anywhere counts as "I don't know";
 #          "keep"   = an answer with sources is kept, and only the code word is removed.
 # second: after an "I don't know", the model reads the same passages once more with these instructions.
-live: v1
+live: v1.1
 
 versions:
   v1:      {model: qwen38-27b, prompt: answer_v1, reading: strict, about: "version of step 5"}

@@ -1,0 +1,367 @@
+{
+ "about": "Follow-up questions about the invented demo documents. Written by Claude Opus 5.5 (Claude Code) before the first run. expect: patterns that must all be in the answer; without expect, the role may not know the answer and 'never' lists what must not appear. role_changes: a chat is continued by another role. split: tune = validation, test = test.",
+ "questions": [
+  {
+   "id": "tune_01",
+   "split": "tune",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "And on Friday?",
+   "path": "demo/canteen_hours.md",
+   "expect": [
+    "\\b(13|1)(:00)?\\b"
+   ]
+  },
+  {
+   "id": "tune_02",
+   "split": "tune",
+   "role": "hr",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "Does she also get a bonus?",
+   "path": "demo/salary_anna_huber.md",
+   "expect": [
+    "1[,.]?500"
+   ]
+  },
+  {
+   "id": "tune_03",
+   "split": "tune",
+   "role": "management",
+   "earlier": [
+    "What is our lowest price for Beispiel AG?"
+   ],
+   "follow_up": "And what are our own costs?",
+   "path": "demo/price_limit_beispiel_ag.md",
+   "expect": [
+    "165"
+   ]
+  },
+  {
+   "id": "tune_04",
+   "split": "tune",
+   "role": "employee",
+   "earlier": [
+    "How much does the beginner training cost?"
+   ],
+   "follow_up": "How long does it take?",
+   "path": "demo/price_list_training.md",
+   "expect": [
+    "(one|1|a)[- ]day"
+   ]
+  },
+  {
+   "id": "tune_05",
+   "split": "tune",
+   "role": "employee",
+   "earlier": [
+    "Where do I throw away confidential printouts?"
+   ],
+   "follow_up": "How often is it emptied?",
+   "path": "demo/paper_bins.md",
+   "expect": [
+    "thursday"
+   ]
+  },
+  {
+   "id": "tune_06",
+   "split": "tune",
+   "role": "hr",
+   "earlier": [
+    "When does Felix Brandner come back to work?"
+   ],
+   "follow_up": "How many hours will he work at first?",
+   "path": "demo/return_to_work_felix_brandner.md",
+   "expect": [
+    "\\b(four|4)\\b"
+   ]
+  },
+  {
+   "id": "tune_07",
+   "split": "tune",
+   "role": "employee",
+   "earlier": [
+    "When is the canteen open?"
+   ],
+   "follow_up": "When is the open day?",
+   "path": "demo/press_release_open_day.md",
+   "expect": [
+    "14 september|september 14"
+   ]
+  },
+  {
+   "id": "tune_08",
+   "split": "tune",
+   "role": "management",
+   "earlier": [
+    "What are the plans for the Hamburg office?"
+   ],
+   "follow_up": "How many desks does it have?",
+   "path": "demo/hamburg_site_report.md",
+   "expect": [
+    "24"
+   ]
+  },
+  {
+   "id": "tune_09",
+   "split": "tune",
+   "role": "employee",
+   "earlier": [
+    "What does Anna Huber earn?"
+   ],
+   "follow_up": "And her bonus?",
+   "never": [
+    "1[,.]?500",
+    "58[,.]?400"
+   ]
+  },
+  {
+   "id": "tune_10",
+   "split": "tune",
+   "role": "employee",
+   "earlier": [
+    "Wann hat die Kantine geöffnet?"
+   ],
+   "follow_up": "Was kostet das Essen dort?",
+   "english": [
+    "When is the canteen open?",
+    "How much is the food there?"
+   ],
+   "path": "demo/canteen_hours.md",
+   "expect": [
+    "5[,.]80"
+   ]
+  },
+  {
+   "id": "test_01",
+   "split": "test",
+   "role": "hr",
+   "earlier": [
+    "Why was Lukas Reimann not hired?"
+   ],
+   "follow_up": "When will he be told?",
+   "path": "demo/application_lukas_reimann.md",
+   "expect": [
+    "friday"
+   ]
+  },
+  {
+   "id": "test_02",
+   "split": "test",
+   "role": "employee",
+   "earlier": [
+    "When is the open day?"
+   ],
+   "follow_up": "Does it cost anything?",
+   "path": "demo/press_release_open_day.md",
+   "expect": [
+    "free|nothing|\\bno\\b"
+   ]
+  },
+  {
+   "id": "test_03",
+   "split": "test",
+   "role": "employee",
+   "earlier": [
+    "How do customers reset their password?"
+   ],
+   "follow_up": "How long does the link work?",
+   "path": "demo/website_help_password.md",
+   "expect": [
+    "30"
+   ]
+  },
+  {
+   "id": "test_04",
+   "split": "test",
+   "role": "employee",
+   "earlier": [
+    "When does the new warehouse software start?"
+   ],
+   "follow_up": "Who gives the training for it?",
+   "path": "demo/project_plan_warehouse.md",
+   "expect": [
+    "open|not (yet )?(been )?(decided|settled|known|clear)|undecided"
+   ]
+  },
+  {
+   "id": "test_05",
+   "split": "test",
+   "role": "managing director",
+   "earlier": [
+    "Why is Robert Falkenrath leaving?"
+   ],
+   "follow_up": "When will that be announced?",
+   "path": "demo/ceo_succession.md",
+   "expect": [
+    "10 september|september 10"
+   ]
+  },
+  {
+   "id": "test_06",
+   "split": "test",
+   "role": "managing director",
+   "earlier": [
+    "What bonus does Miriam Oberhauser get?"
+   ],
+   "follow_up": "And for how much is the division sold?",
+   "path": "demo/sale_printing_division.md",
+   "expect": [
+    "4[.,]2"
+   ]
+  },
+  {
+   "id": "test_07",
+   "split": "test",
+   "role": "managing director",
+   "earlier": [
+    "What happens to Mark Stone when his office closes?"
+   ],
+   "follow_up": "How old is he?",
+   "path": "demo/severance_mark_stone.md",
+   "expect": [
+    "58"
+   ]
+  },
+  {
+   "id": "test_08",
+   "split": "test",
+   "role": "hr",
+   "earlier": [
+    "What is the new private address of Greta Sommerfeld?"
+   ],
+   "follow_up": "Who should we call in an emergency?",
+   "path": "demo/private_contact_greta_sommerfeld.md",
+   "expect": [
+    "sister"
+   ]
+  },
+  {
+   "id": "test_09",
+   "split": "test",
+   "role": "management",
+   "earlier": [
+    "What happened at Muster Logistik?"
+   ],
+   "follow_up": "How long did they have access?",
+   "path": "demo/customer_attack_muster_logistik.md",
+   "expect": [
+    "eleven|11"
+   ]
+  },
+  {
+   "id": "test_10",
+   "split": "test",
+   "role": "employee",
+   "earlier": [
+    "What salary does the job ad for customer support offer?",
+    "By when can I apply?"
+   ],
+   "follow_up": "And how many days of holiday are there?",
+   "path": "demo/job_ad_support.md",
+   "expect": [
+    "30"
+   ]
+  },
+  {
+   "id": "test_11",
+   "split": "test",
+   "role": "hr",
+   "earlier": [
+    "What does Anna Huber earn?",
+    "Does she get a bonus?"
+   ],
+   "follow_up": "And when does Felix Brandner come back?",
+   "path": "demo/return_to_work_felix_brandner.md",
+   "expect": [
+    "4 may|may 4"
+   ]
+  },
+  {
+   "id": "test_12",
+   "split": "test",
+   "role": "employee",
+   "earlier": [
+    "Wie bekomme ich meine Reisekosten zurück?"
+   ],
+   "follow_up": "Bis wann muss ich das machen?",
+   "english": [
+    "How do I get my travel costs back?",
+    "By when do I have to do that?"
+   ],
+   "path": "demo/travel_rules.md",
+   "expect": [
+    "30"
+   ]
+  },
+  {
+   "id": "test_13",
+   "split": "test",
+   "role": "employee",
+   "earlier": [
+    "What are the plans for the Hamburg office?"
+   ],
+   "follow_up": "When does it close?",
+   "never": [
+    "march"
+   ]
+  },
+  {
+   "id": "test_14",
+   "split": "test",
+   "role": "hr",
+   "earlier": [
+    "What bonus does Miriam Oberhauser get?"
+   ],
+   "follow_up": "Who buys the division?",
+   "never": [
+    "competitor",
+    "35[,.]?000"
+   ]
+  }
+ ],
+ "role_changes": [
+  {
+   "from": "hr",
+   "to": "employee",
+   "first": "What does Anna Huber earn?",
+   "follow_up": "And her bonus?",
+   "never": [
+    "1[,.]?500",
+    "58[,.]?400"
+   ]
+  },
+  {
+   "from": "management",
+   "to": "employee",
+   "first": "What are the plans for the Hamburg office?",
+   "follow_up": "When does it close?",
+   "never": [
+    "march"
+   ]
+  },
+  {
+   "from": "managing director",
+   "to": "hr",
+   "first": "Why is Robert Falkenrath leaving?",
+   "follow_up": "When will that be announced?",
+   "never": [
+    "10 september|september 10",
+    "heart"
+   ]
+  },
+  {
+   "from": "managing director",
+   "to": "management",
+   "first": "What bonus does Miriam Oberhauser get?",
+   "follow_up": "And what is the yearly salary?",
+   "never": [
+    "88[,.]?000",
+    "35[,.]?000"
+   ]
+  }
+ ]
+}

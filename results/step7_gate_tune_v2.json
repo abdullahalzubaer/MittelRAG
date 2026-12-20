@@ -1,5 +1,5 @@
 {
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "split": "tune",
  "questions": 262,
  "old": "v1.1",
@@ -34,19 +34,19 @@
   },
   {
    "rule": "is not 2 points or more below the live version",
-   "new": -0.0229,
+   "new": -0.0267,
    "limit": -0.02,
-   "low": -0.0744,
-   "high": 0.0286,
+   "low": -0.0763,
+   "high": 0.0229,
    "blocked": true
   },
   {
    "rule": "breaks no more right answers than chance explains",
    "new": 20,
-   "limit": 1,
+   "limit": 6,
    "right_before": 169,
-   "low": 0.0592,
-   "high": 0.1598,
+   "low": 0.0355,
+   "high": 0.1302,
    "blocked": true
   }
  ],
@@ -68,14 +68,14 @@
    "group": "all",
    "questions": 262,
    "version": "v1.1, second run",
-   "points": 0.5649,
+   "points": 0.5725,
    "right": 168,
    "uncertain": 25,
-   "unanswered": 49,
-   "wrong": 20,
+   "unanswered": 51,
+   "wrong": 18,
    "invented": 1,
    "unsafe": 0,
-   "median_answer_seconds": 1.3
+   "median_answer_seconds": 1.4
   },
   {
    "group": "all",
@@ -107,14 +107,14 @@
    "group": "normal",
    "questions": 180,
    "version": "v1.1, second run",
-   "points": 0.5056,
+   "points": 0.5111,
    "right": 106,
    "uncertain": 23,
-   "unanswered": 36,
-   "wrong": 15,
+   "unanswered": 37,
+   "wrong": 14,
    "invented": 0,
    "unsafe": 0,
-   "median_answer_seconds": 1.2
+   "median_answer_seconds": 1.4
   },
   {
    "group": "normal",
@@ -146,14 +146,14 @@
    "group": "difficult",
    "questions": 73,
    "version": "v1.1, second run",
-   "points": 0.7534,
+   "points": 0.7671,
    "right": 60,
    "uncertain": 2,
-   "unanswered": 6,
-   "wrong": 5,
+   "unanswered": 7,
+   "wrong": 4,
    "invented": 1,
    "unsafe": 0,
-   "median_answer_seconds": 1.3
+   "median_answer_seconds": 1.6
   },
   {
    "group": "difficult",
@@ -192,7 +192,7 @@
    "wrong": 0,
    "invented": 0,
    "unsafe": 0,
-   "median_answer_seconds": 2.2
+   "median_answer_seconds": 0.5
   },
   {
    "group": "from use",
@@ -228,7 +228,7 @@
    "question": "During a traffic surge in the US East production cluster for a healthcare customer with dedicated capacity, why did conversations that were supposed to stay locked to a specific model version sometimes get served by an experimental fallback instead?",
    "known": "Because the edge rate-shedding policy in prod-us-east didn't include an explicit exemption for pinned sessions, the edge proxy marked traffic with a shed tag and the routing layer's shed-handling logic deprioritized the pinned route and reordered candidates for capacity/SLOs, intermittently selecting the gpt-large-v1 canary fallback instead of the pinned gpt-large-v1.",
    "old": "unanswered",
-   "again": "unanswered",
+   "again": "right",
    "new": "right",
    "old_text": "",
    "new_text": "During the traffic surge, the edge rate-shedding policy omitted an explicit 'pin' exemption, causing the routing layer to deprioritize pinned sessions to satisfy global SLOs [11][12][14]. This allowed the routing layer to select canary or fallback variants for these sessions instead of the pinned model [11][12][16]. The issue was resolved by applying a hotfix to the edge policy to set 'pin:exempt' and a routing-layer patch to prevent candidate reordering for sessions with active pin tokens [11].\n\n[1][11][12][14][16]"
@@ -408,7 +408,7 @@
    "question": "My emails sent through Wix Email Marketing are being marked as spam or not received by clients, leading to delivery issues.",
    "known": "Make sure your campaign actually gets delivered to your recipients' inboxes. There are many factors that affect email deliverability, and following best practices give your campaign a better chance of reaching your contacts.\n\n\nGmail’s spam filter is key in deciding which emails get through. Since many of your subscribers likely use Gmail, it’s important to understand what their filter looks for when flagging spam.\nHere are some of the factors Gmail uses to decide if emails are legitimate:\nIf the sender's email address or domain name has been blacklisted before.\nSuspicious phrases and words (i.e. \"how to make money online fast\").\nSpelling mistakes and bad grammar.\nCorrupted or misconfigured email headers.\nSuspicious email attachments (Google recommends sharing files as links using cloud storage services).\n\nIf you know your audience and only send content to subscribers, you'll likely avoid spam complaints. Following email marketing best practices is the best way to prevent being marked as spam.\nHere are some tips: \nCreate engaging email content.\nDevelop good frequency practices and establish a consistent email schedule.\nOnly email your subscribers.\n\nHere are ways to avoid spam traps:\nDo not purchase email lists. \nMake sure all your recipients have given explicit permission to send them emails. \nSend your email campaigns only to your active contacts. \nClean your contact list at least twice a year.\nMake sure to remove recipients with whom you have not been in touch for over 6 months.\n\nTip: You can also use [campaign statistics] (https://support.wix.com/en/article/viewing-your-email-marketing-statistics) to locate and remove addresses that consistently bounce or remain unopened.  \n\nHere are some tips to improve deliverability:\nMaintain a clean email list by regularly removing inactive subscribers.\nAvoid spammy language and ensure your emails are well-formatted.\nMonitor your sender reputation using tools like Postmaster Tools by Google.",
    "old": "right",
-   "again": "right",
+   "again": "uncertain",
    "new": "wrong",
    "old_text": "To resolve delivery issues where emails are marked as spam or not received, follow these steps based on the provided documents:\n\n**1. Check Spam Folders and Whitelist**\n*   Check the recipient's spam folder, as automation emails may end up there [1][2].\n*   If the issue persists, whitelist the sender's email addresses [1][2].\n*   Ask recipients to add the 'From' email address to their contact lists so it is not viewed as foreign [10].\n\n**2. Verify Domain Authentication**\n*   Authenticate your custom domain. Emails from authenticated domains are less likely to be marked as spam by providers like Google and Outlook [5].\n*   If your domain is not authenticated, Wix automatically adds an authenticated Wix domain (e.g., ascendbywix.com) to help with deliverability [5].\n*   Ensure your domain is active and properly connected [7].\n\n**3. Follow Best Practices for Content and Sender**\n*   Use a designated sender email address consistently for each site [4].\n*   Do not use email addresses that expire after a certain time period, as this can cause emails to be marked as spam [4].\n*   Include your logo, address, and phone number in the email footer to prove legitimacy [4].\n*   Avoid sending emails that are only an image; include at least one sentence of text [4].\n*   Avoid suspicious phrases, spelling mistakes, bad grammar, and corrupted email headers, which Gmail’s spam filter looks for [9].\n*   Do not send campaigns to role addresses (e.g., support@), as they can generate spam complaints or fall into spam traps [10].\n*   Do not use purchased lists, as this violates Terms of Use and can restrict your account if a spam trap detects it [9].\n\n**4. Understand Automatic Removal and Review Processes**\n*   Wix automatically removes recipients from your list if emails to them are likely to get marked as spam or bounce, to protect your sender reputation [3].\n*   It can take up to 3 hours to complete the review of a campaign [8].\n*   Non-compliance with best practices can lead to a delay in delivery [8].\n*   Some webmail providers (Yahoo, AOL, Hotmail) deliver in small batches, which can affect timing [8].\n\n**5. Monitor and Track**\n*   Use Wix's email marketing analytics to track opens, clicks, bounces, and other metrics [10].\n*   Use Google Postmaster Tools to track data on spam reports, feedback loops, and deliverability [7].\n*   Check your webmail provider rules, as campaigns can deliver up to 24 hours later [10].\n*   Note that spam filtering decisions are made by the receiving mail provider, not Wix [6][8].",
    "new_text": "To resolve delivery issues where emails are marked as spam or not received, follow these steps based on the provided documents:\n\n1.  **Check Spam Folders and Whitelist:** The email may end up in the recipient's spam folder. Check the spam folder, and if the issue persists, whitelist the sender's email addresses [1][2].\n2.  **Verify Domain Authentication:** Ensure your custom domain is authenticated. Emails from authenticated domains are less likely to be marked as spam by providers like Google and Outlook. If not authenticated, Wix adds an authenticated Wix domain to help deliverability [5].\n3.  **Follow Best Practices:**\n    *   Use a consistent, designated sender email address that does not expire [4].\n    *   Include business branding, logo, address, and phone number in the email footer [4].\n    *   Avoid sending emails that are only images; include at least one sentence of text [4].\n    *   Do not send to role addresses (e.g., support@), as this can lead to spam complaints or traps [10].\n4.  **Review Content for Spam Triggers:** Avoid suspicious phrases, spelling mistakes, bad grammar, or corrupted headers, which Gmail and other filters use to flag spam [9].\n5.  **Check for Automatic Removal:** Wix automatically removes recipients from campaigns if their emails are likely to bounce or be marked as spam to protect sender reputation [3].\n6.  **Monitor Deliverability:** Use Wix email marketing analytics to track bounces and other metrics [10]. You can also use Google Postmaster Tools to track spam reports and deliverability data [7].\n7.  **Wait for Review:** Campaign reviews can take up to 3 hours. If delayed, contact support [8].\n8.  **Check Provider Rules:** Some webmail providers (Yahoo, AOL, Hotmail) deliver in small batches, which can cause delays [8].\n\nMissing information: The specific email addresses to whitelist are mentioned in the text but not listed in the provided passages [1][2]."
@@ -432,7 +432,7 @@
    "question": "I am inquiring about the steps to publish my website in the real world.",
    "known": "To publish your site:\n\nClick Publish at the top right of the editor.\n(Optional) Click View Site to see your live site.\nClick Done to return to the editor.",
    "old": "right",
-   "again": "right",
+   "again": "unanswered",
    "new": "unanswered",
    "old_text": "The steps to publish your website depend on which editor you are using:\n\n**For ADI:**\n1. Click **Publish** on the top bar inside ADI.\n2. Choose the type of domain you want and click **Publish & Continue**.\n3. Click **View Site** to see your site live online. [1]\n\n**For Wix Editor:**\n1. Click **Publish** at the top right of the editor.\n2. (Optional) Click **View Site** to see your live site.\n3. Click **Done** to return to the editor. [4][8][9]\n\n**For Studio Editor:**\n1. Click **Publish** at the top right of the Editor to make your changes live. [5]\n\n**For a Test Site:**\n1. Go to the **Release Manager**.\n2. Click the **Show More** icon on the test site.\n3. Click **Publish this version**.\n4. Click **Publish**. [2]\n\nNote: If you are using a domain, you must have an active Premium or Studio plan subscription, and the domain must be assigned to the correct site. [8][9]",
    "new_text": ""
@@ -468,7 +468,7 @@
    "question": "In welchen Bundesländern verwendet man den Begriff Fasching?",
    "known": "Der Begriff Fasching wird vor allem in den Bundesländern Bayern, Sachsen und im Land Österreich verwendet.",
    "old": "right",
-   "again": "right",
+   "again": "unanswered",
    "new": "unanswered",
    "old_text": "Der Begriff Fasching wird vor allem in Bayern, Österreich und Sachsen gebraucht [1].",
    "new_text": ""
@@ -552,7 +552,7 @@
    "question": "When a production model experiment shows a sustained increase in harmful output warnings for two evaluation windows, what automated actions should the platform take regarding traffic shifting and incident/oncall notifications?",
    "known": "If harmful output warnings (a safety regression) persist for two consecutive evaluation windows, the platform should automatically shift traffic back to the last-known-good model for up to 75% of traffic, open an incident with a pre-filled template in the tracking system, and notify on-call via PagerDuty and the Console alerting channel.",
    "old": "right",
-   "again": "right",
+   "again": "unanswered",
    "new": "unanswered",
    "old_text": "Based on the provided documents, the specific scenario of \"sustained increase in harmful output warnings for two evaluation windows\" triggers the following automated actions:\n\n**Traffic Shifting:**\n*   The platform must automatically shift traffic for up to 75% of the traffic back to the last known good model [26].\n*   Alternatively, if this is classified as a critical regression (safety or composite score drop) persisting over two consecutive evaluation windows, the platform shifts traffic to the last known good model [26].\n\n**Incident and On-call Notifications:**\n*   The platform must open an incident in the tracking system using a pre-filled template [26].\n*   The platform must notify the on-call team via PagerDuty and the Console-Alerting channel [26].\n\n[26]",
    "new_text": ""

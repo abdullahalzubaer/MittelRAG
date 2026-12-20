@@ -1,6 +1,6 @@
 """The release gate: may a new version replace the live one? Four rules, fixed before the first run (step 7).
 
-The live version answers all questions twice. What changes between these two runs is chance, not a worse version.
+The live version answers all questions twice, at different times. What changes between these two runs is chance, not a worse version.
 """
 
 from mittelrag import judge, metrics

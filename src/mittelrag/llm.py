@@ -14,6 +14,8 @@ TIMEOUT_S = 300  # some models reason before they answer
 RETRY_STATUS = {429, 500, 502, 503, 504}  # busy or temporarily down: worth another try
 MAX_TRIES = 7
 MAX_WAIT_S = 60
+# The university servers keep answers and send them again for the same request. Then a repeated run is not a new measurement.
+FRESH = {"cache": {"no-cache": True}}
 
 
 def get_model(name: str) -> dict:
@@ -55,7 +57,7 @@ def post(model: str, path: str, body: dict) -> dict:
 def chat(model: str, messages: list[dict], **options) -> dict:
     """One answer: text, token counts, seconds and the model name that the server reports."""
     start = time.monotonic()
-    fixed = {} if get_model(model).get("plain") else {"temperature": 0, "cache": {"no-cache": True}}  # no stored answer
+    fixed = {} if get_model(model).get("plain") else {"temperature": 0, **FRESH}
     body = {"messages": messages, **fixed, **options}
     r = post(model, "/chat/completions", body)
     usage = r.get("usage") or {}
@@ -75,11 +77,11 @@ def no_thinking(model: str) -> dict:
 
 def embed(model: str, texts: list[str]) -> list[list[float]]:
     """One vector per text, in the same order."""
-    data = post(model, "/embeddings", {"input": texts})["data"]
+    data = post(model, "/embeddings", {"input": texts, **FRESH})["data"]
     return [d["embedding"] for d in sorted(data, key=lambda d: d["index"])]
 
 
 def rerank(model: str, query: str, texts: list[str]) -> list[float]:
     """One relevance score (0 to 1) per text, in the same order."""
-    results = post(model, "/rerank", {"query": query, "documents": texts})["results"]
+    results = post(model, "/rerank", {"query": query, "documents": texts, **FRESH})["results"]
     return [r["relevance_score"] for r in sorted(results, key=lambda r: r["index"])]

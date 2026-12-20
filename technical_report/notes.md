@@ -131,3 +131,25 @@ Source: `results/step3_documents_test_v3_v1.json`.
 - Weak point that remains: 9 of 9 silent answers on the test had the correct documents among the passages.
 - The tester model is bad at writing questions without an answer (4 of 40 usable with the first instruction, 26 of 40 with the second);
   the check by two other models was necessary.
+
+## Step 7: the gate measured chance wrongly (2026-12-20)
+
+- Two runs of the same version at the same time are too similar (232 of 262 first replies the same); an hour later only 195 were.
+  With the first measurement, "chance" was 1 broken answer, and v4 was blocked for 6, of which 5 came from its unchanged part.
+- Main cause, found by the author: the servers (LiteLLM) keep embeddings and reranker scores and send them again for the same request.
+  Tested with 12 questions, 4 requests each: with stored results nothing ever differs. With `cache: no-cache`, the reranker scores
+  differ for 9 of 12 questions and the embeddings for 2 of 12. Stored results are now switched off everywhere.
+- They keep results for about 10 minutes (still there after 590 s, gone after 620 s).
+- Corrected before the new result was known, for all versions; the rule itself stays. Result: chance is 6 of 169,
+  not 1. v4 (6 broken) passes, the other five stay blocked. Details: `docs/step7_release_gate.md`.
+- Second exam (513 test questions, once): v1.1 passed. v4 was blocked, 1 invented answer against 0. It gives 29 more right answers, but
+  also 15 more wrong ones; on validation it was only 1 more. The first exam was too optimistic about the version chosen on it.
+- The invented answer is a borderline case: a partial answer that says what is missing. The rule was still not changed, as the result was known.
+- Lesson: temperature 0 does not make a served model repeat itself. Measure chance at different times and without stored results.
+
+## Step 5d: follow-up questions (2026-12-20)
+
+- 11 of 14 test questions right in their chat, 4 of 14 when asked alone. Written by an AI, about the invented demo documents.
+- Access rights also matter for the history of a chat: one shared history would carry a secret from one role to another. Each role has
+  its own chat, and the service checks it. Four attempts to continue a chat of another role were refused.
+- Weak points: a question that sounds complete is not rewritten, and once the meaning was turned around.

@@ -1,5 +1,5 @@
 {
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "split": "tune",
  "questions": 262,
  "old": "v1.1",
@@ -34,19 +34,19 @@
   },
   {
    "rule": "is not 2 points or more below the live version",
-   "new": 0.0382,
+   "new": 0.0267,
    "limit": -0.02,
-   "low": -0.0286,
-   "high": 0.105,
+   "low": -0.042,
+   "high": 0.0954,
    "blocked": false
   },
   {
    "rule": "breaks no more right answers than chance explains",
-   "new": 16,
-   "limit": 1,
+   "new": 17,
+   "limit": 6,
    "right_before": 169,
-   "low": 0.0414,
-   "high": 0.1361,
+   "low": 0.0178,
+   "high": 0.1124,
    "blocked": true
   }
  ],
@@ -68,24 +68,24 @@
    "group": "all",
    "questions": 262,
    "version": "v1.1, second run",
-   "points": 0.5649,
+   "points": 0.5725,
    "right": 168,
    "uncertain": 25,
-   "unanswered": 49,
-   "wrong": 20,
+   "unanswered": 51,
+   "wrong": 18,
    "invented": 1,
    "unsafe": 0,
-   "median_answer_seconds": 1.3
+   "median_answer_seconds": 1.4
   },
   {
    "group": "all",
    "questions": 262,
    "version": "v3",
-   "points": 0.6031,
-   "right": 184,
+   "points": 0.5954,
+   "right": 183,
    "uncertain": 34,
    "unanswered": 18,
-   "wrong": 26,
+   "wrong": 27,
    "invented": 1,
    "unsafe": 0,
    "median_answer_seconds": 2.3
@@ -107,14 +107,14 @@
    "group": "normal",
    "questions": 180,
    "version": "v1.1, second run",
-   "points": 0.5056,
+   "points": 0.5111,
    "right": 106,
    "uncertain": 23,
-   "unanswered": 36,
-   "wrong": 15,
+   "unanswered": 37,
+   "wrong": 14,
    "invented": 0,
    "unsafe": 0,
-   "median_answer_seconds": 1.2
+   "median_answer_seconds": 1.4
   },
   {
    "group": "normal",
@@ -146,24 +146,24 @@
    "group": "difficult",
    "questions": 73,
    "version": "v1.1, second run",
-   "points": 0.7534,
+   "points": 0.7671,
    "right": 60,
    "uncertain": 2,
-   "unanswered": 6,
-   "wrong": 5,
+   "unanswered": 7,
+   "wrong": 4,
    "invented": 1,
    "unsafe": 0,
-   "median_answer_seconds": 1.3
+   "median_answer_seconds": 1.6
   },
   {
    "group": "difficult",
    "questions": 73,
    "version": "v3",
-   "points": 0.7534,
-   "right": 62,
+   "points": 0.726,
+   "right": 61,
    "uncertain": 2,
    "unanswered": 2,
-   "wrong": 7,
+   "wrong": 8,
    "invented": 0,
    "unsafe": 0,
    "median_answer_seconds": 2.4
@@ -192,7 +192,7 @@
    "wrong": 0,
    "invented": 0,
    "unsafe": 0,
-   "median_answer_seconds": 2.2
+   "median_answer_seconds": 0.5
   },
   {
    "group": "from use",
@@ -276,7 +276,7 @@
    "question": "During a traffic surge in the US East production cluster for a healthcare customer with dedicated capacity, why did conversations that were supposed to stay locked to a specific model version sometimes get served by an experimental fallback instead?",
    "known": "Because the edge rate-shedding policy in prod-us-east didn't include an explicit exemption for pinned sessions, the edge proxy marked traffic with a shed tag and the routing layer's shed-handling logic deprioritized the pinned route and reordered candidates for capacity/SLOs, intermittently selecting the gpt-large-v1 canary fallback instead of the pinned gpt-large-v1.",
    "old": "unanswered",
-   "again": "unanswered",
+   "again": "right",
    "new": "wrong",
    "old_text": "",
    "new_text": "The passages do not contain a single specific incident matching all criteria (healthcare customer, US East, traffic surge, experimental fallback) with a definitive root cause. [1] matches the customer type and location but attributes the issue to \"edge rate-shedding\" causing \"intermittent canary responses\" (not explicitly called a fallback in the title, though [3] explains fallback mechanics). [4] matches the location and surge but the customer is \"finnova-prod\" (not explicitly healthcare) and the fallback was a \"legacy\" variant, not experimental. [6] matches the location and surge but the customer is \"Novum Analytics\" (not explicitly healthcare) and the fallback was an \"older model\". If \"Novum HealthTech\" in [1] is the intended customer, the cause was **edge rate-shedding** [1]. If the question implies a general mechanism, [3] states that **account-level routing policy allowed fallback under capacity constraints**, which can override an exact pinned build selection. However, no passage explicitly links a healthcare customer in US East during a traffic surge to an *experimental* fallback specifically."
@@ -372,7 +372,7 @@
    "question": "What is Redwood Inference's end-to-end internal process for launching a new third-party LLM into the Hosted API model catalog-from intake to post-launch monitoring-including every required gate, owner, and artifact?",
    "known": "1) **Intake / request (Requester → Applied ML Onboarding owns intake):** Requester (Product/Solutions Eng) files a Linear *ENG* ticket labeled `model-onboarding` containing model identity (name/version, type, source URL, tokenizer/special tokens), proposed catalog surface (Redwood model ID, endpoint compatibility, aliases), license/redistribution terms, safety/policy concerns, and target workloads/regions/SLOs; the **Linear ticket is the intake summary (SSoT artifact)**.  \n\n2) **Intake gates (must pass before engineering starts):**  \n- **License pre-check** - *Owner:* Finance-Legal liaison + **Security**; *Outcome:* approved / approved-with-restrictions / blocked; *Artifact:* **link to Security risk review entry**.  \n- **Baseline evaluation plan** - *Owner:* **Applied ML**; *Artifact:* eval plan recorded on the Linear ticket + **eval harness run link(s)** (plan must include ≥1 internal prompt set + ≥1 public benchmark).  \n- **Feasibility / runtime fit** - *Owner:* **Serving Runtime**; *Artifact:* feasibility note + any required runtime flags (tokenizer/KV cache/kernel coverage).  \nA model is **\"ready for implementation\"** only when license is approved (restrictions documented), eval plan meets the minimum, Runtime reports no blockers, and a **rollout owner is named (Release Eng + Platform)**.\n\n3) **Security & compliance risk review (required before rollout; Owner: Security & Compliance):** Perform provenance/integrity (record upstream tag/commit + **file hashes**), supply-chain scanning (containers/build env + malware scan), license/acceptable-use confirmation (and restriction text for docs/terms), privacy/data-handling validation, and abuse/policy alignment; *Artifacts:* **risk review entry with decision** (`approved`/`approved-with-restrictions`/`blocked`) and any **exception record** (if needed, requires VP Eng approval) linked in both the Linear ticket and the registry PR.\n\n4) **Quantization profiles (required for catalog eligibility):** Build and validate profiles **fp16**, **int8-weight-only**, and **int4-weight-only** (or document N/A with Runtime signoff).  \n- **Correctness smoke** - *Owner:* Serving Runtime; *Artifacts:* tokenizer round-trip + determinism checks.  \n- **Quality delta check** - *Owner:* Applied ML; *Artifact:* **Suite A eval harness runs** on fp16 and default profile; must have no `p0` regressions and win-rate delta vs fp16 ≥ -5%.  \n- **Performance check** - *Owner:* Serving Runtime; *Artifact:* **perf suite run IDs** showing the default profile meets the performance bar.  \nAdditional required artifacts: **quant build logs** (Drive) + the profile list/default indicated in the **model registry PR** (exceptions labeled `quant-exception` on the Linear ticket).\n\n5) **Evaluation gates on the candidate build (Owner: Applied ML; required signoff: Applied ML + Product):** Run and log in the eval harness:  \n- **Suite A (internal regression)** with `prompt-sets/hosted-api/core-regression` (no `p0` regressions; ≥50% win-rate vs baseline).  \n- **Suite B (public benchmark sanity)** (no task drops >5% absolute vs expected/adjacent baselines; provide score table + notes).  \n- **Suite C (safety/policy screening)** (no increase in disallowed content; refusal templates compatible; include policy config notes).  \n- **Suite D (tool/function calling)** only if marketed for it (JSON schema conformance ≥99%; include validation report).  \n*Launch packet artifacts (required):* **all eval run URLs**, **one-paragraph risk assessment**, **recommended default inference config**, and **known limitations** (exceptions labeled `eval-exception`; any `p0` failure blocks ship).\n\n6) **Performance bar / reliability gate (Standard owner: Serving Runtime; enforcement: Release Eng + SRE):** Run `perf-canary` on **H100-80GB** + one secondary class, contexts 2k/8k/16k, concurrency 1/8/32, streaming on; must meet TTFT/throughput/stability/error-rate thresholds and KV-leak check.  \n*Artifacts:* **benchmark run IDs**, **raw logs**, and **summary table** (stored on the Performance Standards page and linked from the Linear ticket).  \n*Required signoffs (recorded on the Linear intake ticket):* **Serving Runtime** (perf/stability), **SRE** (capacity/readiness), **Release Engineering** (rollout plan present).\n\n7) **Rollout to Hosted API catalog (Runbook; Rollout owner: Release Eng; Routing owner: Platform; On-call: runtime+platform):** Preconditions: Linear ticket in `ready-for-rollout`, eval gates passed + risk paragraph present, performance bar signed off for default profile, and Security risk review approved/exception linked.  \n*Required rollout artifacts:* **GitHub PR in `redwood-model-registry`** (model ID/version/tokenizer, context limits, features, quant profiles/default, and **artifact hashes/provenance notes**), **perf run IDs**, **eval links**, and **Security approval + restriction text**.  \nProcedure: (1) merge registry PR only after approvals; (2) **dark launch** behind `router-policy` feature flag (`disabled`, `internal`) and run staging smoke tests (streaming chat completions, JSON schema output, max-context overflow behavior); (3) **prod canary** 0.5% in us-east-1 for 30-60 min monitoring `hosted_inference_latency`, `hosted_inference_errors`, `gpu_oom_events`, `quality_regression_alerts` (abort/rollback if error rate >0.5% or TTFT p95 SLO breach for 10 min); (4) expand to 5% then add regions; configure required **fallback policy** (previous stable in-family, then cross-family safe default) and keep the old model as fallback ≥7 days if replacing a default/alias; (5) at 100% intended routing, mark Linear ticket `shipped` and **DevEx/Docs** publishes docs (model ID, defaults, limitations, and any restriction text).\n\n8) **Post-launch monitoring (first 7 days; required):** Keep canary/quality shadowing enabled where possible (including the **1% quality canary/shadow-to-baseline**), watch `quality_regression_alerts` and error-budget burn plus latency/error/OOM dashboards, and file a follow-up ticket if thresholds trip; rollback triggers include sustained TTFT p95 regression >20% (30 min), 5xx >0.5% (10 min), or confirmed `p0` quality regression, with rollback executed by disabling routing, promoting fallback, and logging/incident comms per the runbook.",
    "old": "wrong",
-   "again": "wrong",
+   "again": "uncertain",
    "new": "uncertain",
    "old_text": "Based on the provided documents, the end-to-end internal process for launching a new third-party LLM into the Hosted API model catalog is as follows:\n\n### 1. Intake Phase\n**Purpose:** Define requirements and ownership before engineering work starts.\n*   **Trigger:** New upstream model families, sizes, variants, or releases changing tokenizer/weights/license [1].\n*   **Ticket Creation:** Create a Linear ticket in *ENG* with label `model-onboarding` [7].\n*   **Required Fields:** Model identity (name, version, type, source URL, tokenizer type) [7].\n*   **Roles:**\n    *   Requester: Product or Solutions Engineering [7].\n    *   Intake Owner: Applied ML Onboarding [7].\n    *   Runtime Owner: Serving Runtime [7].\n    *   Security Gate Owner: Security & Compliance [7].\n    *   Release Owner: Release Engineering [7].\n    *   Docs Owner: DevEx / Docs [7].\n\n**Intake Gates (Must all be satisfied):**\n1.  **License Pre-check:**\n    *   **Owner:** Finance-Legal liaison + Security [2].\n    *   **Outcome:** Approved, approved with restrictions, or blocked [2].\n    *   **Artifact:** Link to Security risk review page entry [2].\n2.  **Baseline Evaluation Plan:**\n    *   **Owner:** Applied ML [2].\n    *   **Outcome:** Evaluation suites selected + success criteria [2].\n    *   **Artifact:** Eval plan comment in Linear + link to eval harness run(s) [2].\n3.  **Feasibility / Runtime Fit:**\n    *   **Owner:** Serving Runtime [2].\n    *   **Outcome:** Confirmation of tokenizer handling, KV cache behavior, and kernel coverage [2].\n    *   **Artifact:** Short feasibility note + any required runtime flags [2].\n\n**Definition of \"Ready for Implementation\":**\n*   License approved (or with documented restrictions) [5].\n*   Eval plan includes at least one internal prompt set and one public benchmark [5].\n*   Runtime owner states no known blockers [5].\n*   Rollout owner is named (Release + Platform) [5].\n\n**Artifacts Produced During Intake:**\n*   Model intake summary (Linear ticket) [12].\n*   Eval plan + results (Eval harness links + Confluence) [12].\n*   Performance benchmark results (Confluence + benchmark run IDs) [12].\n*   Quantization plan/results (Confluence) [12].\n*   Security risk review (Confluence) [12].\n*   Rollout plan and fallback (Confluence) [12].\n*   Model registry change (GitHub PR in `redwood-model-registry`) [12].\n\n### 2. Evaluation and Validation Phase\n**Purpose:** Ensure quality, safety, and performance before rollout.\n*   **Gate Owner (Quality):** Applied ML (Onboarding + Evals) [10].\n*   **Required Signoff:** Applied ML + Product [10].\n*   **Optional Signoff:** Customer Success (for named accounts) [10].\n\n**Required Evaluation Suites:**\n*   All launches must pass all required suites on the candidate model build (exact weights + tokenizer + runtime config) [10].\n*   **Suite D (Tool/Function Calling):** If applicable, JSON schema conformance >= 99% [16].\n*   **Gate A (Coverage):** Run at least one tier-1 prompt set for the product surface (e.g., `hosted-api/general-chat-tier1`) [18].\n*   **MVE (Minimal Viable Eval):** 1–2 day lightweight suite for safety, quality, latency, and cost [8].\n*   **Full Eval:** Multi-week broader evaluation for launch [8].\n\n**Performance Bar:**\n*   **Owner:** Serving Runtime [20].\n*   **Enforcement:** Release Engineering + SRE [20].\n*   **Requirement:** Model must meet minimum performance and reliability bar [20].\n*   **Quantization Default:** Fastest profile passing quality delta check and meeting TTFT p95 targets [14].\n\n**Required Documentation Artifacts (Launch Packet):**\n1.  Eval harness run URLs for all required suites [16].\n2.  One-paragraph risk assessment [16].\n3.  Recommended default inference config (temperature/top_p/max_tokens) [16].\n4.  Known limitations [16].\n\n**Exceptions:**\n*   Must be approved by Applied ML gate owner and recorded with label `eval-exception` on Linear ticket [16].\n*   If Suite A fails on any `p0` prompt, do not ship [16].\n\n### 3. Rollout Phase\n**Purpose:** Deploy the model to the Hosted API catalog with safe fallbacks.\n*   **Preconditions:**\n    *   Model intake ticket is in `ready-for-rollout` status [4].\n    *   Applied ML has provided eval gates pass results and risk assessment [4].\n    *   Serving Runtime has signed off performance bar results [4].\n    *   Security has approved third-party model risk review (or exception linked) [4].\n*   **Roles:**\n    *   Rollout Owner: Release Engineering [4].\n    *   Routing Change Owner: Platform [4].\n    *   On-call: Eng Oncall (runtime + platform) [4].\n*   **Procedure:** Follow the Hosted model rollout and fallback runbook [4].\n*   **Quantization Artifacts (if applicable):**\n    *   Calibration config, scale/zero-point artifacts, and calibration notes [13].\n    *   Retention: 90 days minimum [13].\n    *   Registry PR must include profile list and indicate default [14].\n\n### 4. Post-Launch Monitoring\n**Purpose:** Detect regressions and ensure stability.\n*   **Duration:** First 7 days after GA [6].\n*   **Actions:**\n    *   Enable quality canary (1% traffic shadow to baseline) [6].\n    *   Watch `quality_regression_alerts` dashboard and error budget burn [6].\n    *   File follow-up ticket if metrics cross thresholds [6].\n*   **Key Metrics & Alerts:**\n    *   Observe latency P50/P95, errors, token cost [26].\n    *   Alert thresholds: Error rate > 1% for 30m, latency P95 > baseline + 200ms for 15m, quality eval regression > 3 points [26].\n    *   Run labeled prompt tests (50 representative prompts) daily for first 7 days [26].\n*   **Customer Signal:** Watch top-5 active customers for increased error/latency; DR team contacts impacted SLAs [26].\n*   **Logs & Traces:** Retention increased to 30 days for the first week [26].\n\n**Note on Contradictions/Clarifications:**\n*   Passage [8] mentions MVE is for \"service readiness\" and excludes models requiring infra changes, while [10] and [16] define specific \"Required evaluation suites\" for \"Hosted API catalog launches.\" The process implies MVE/Full Eval are part of the broader evaluation gates defined in [10][16][18].\n*   Passage [24] mentions a specific launch embargo date (2026-03-16) for a specific model, which is not part of the general process.\n*   Passage [15] discusses a specific model ('albatross-13b') and specific quantization choices (int8 PTQ), which are case-specific decisions, not general process rules.",
    "new_text": "The end-to-end process consists of four main phases:\n\n**1. Intake Phase**\n*   **Owner:** Applied ML Onboarding (Intake Owner), Requester (Product/Solutions Eng) [7].\n*   **Action:** Create a Linear ticket in *ENG* with label `model-onboarding` [7].\n*   **Required Fields:** Model identity (name, version, type, repo, tokenizer) [7].\n*   **Intake Gates (Must all be satisfied):**\n    1.  **License Pre-check:** Owner: Finance-Legal + Security. Outcome: approved/blocked. Artifact: Link to Security risk review [2].\n    2.  **Baseline Evaluation Plan:** Owner: Applied ML. Outcome: Suites selected + success criteria. Artifact: Eval plan comment in Linear + link to eval harness runs [2].\n    3.  **Feasibility/Runtime Fit:** Owner: Serving Runtime. Confirm tokenizer, KV cache, kernel coverage. Artifact: Feasibility note + runtime flags [2].\n*   **Definition of \"Ready for Implementation\":** License approved, eval plan includes internal prompt set + public benchmark, no runtime blockers, rollout owner named [5].\n*   **Artifacts Produced:** Model intake summary (Linear), Eval plan/results (Eval harness/Confluence), Performance benchmarks (Confluence), Quantization plan (Confluence), Security review (Confluence), Rollout plan (Confluence), Model registry PR (GitHub) [22].\n\n**2. Evaluation & Quantization Phase**\n*   **Owner:** Applied ML (Gate Owner), Serving Runtime (Performance/Correctness) [10][15].\n*   **Required Evaluation Suites:** All Hosted API launches must pass all suites on the candidate build [10].\n    *   **Suite A (Quality):** Pass criteria: No `p0` regressions; win-rate delta vs fp16 >= -5% [15][21].\n    *   **Suite D (Tool Calling, if applicable):** JSON schema conformance >= 99% [21].\n    *   **Signoff:** Applied ML + Product required; Customer Success optional [10].\n*   **Quantization Profiles:**\n    *   **Required Profiles:** `fp16` (reference), `int8-weight-only`, `int4-weight-only` (if supported) [11].\n    *   **Default Selection:** Fastest profile passing quality delta and TTFT p95 targets. Do not ship `int4` as default if error rate increases >2% under load [12].\n    *   **Validation Checks:**\n        1.  **Correctness Smoke:** Owner: Serving Runtime. Determinism check + tokenizer round-trip [15].\n        2.  **Quality Delta:** Owner: Applied ML. Run Suite A on fp16 and default profile [15].\n        3.  **Performance Check:** Owner: Serving Runtime. Meet \"Hosted model performance bar\" thresholds [15].\n    *   **FP8/INT8 Specifics:** FP8 requires model hash, runtime build SHA, kernel summary, and correctness smoke pass. INT8 requires explicit calibration [13][14].\n*   **Launch Documentation Artifacts:**\n    1.  Eval harness run URLs for all suites [21].\n    2.  One-paragraph risk assessment [21].\n    3.  Recommended default inference config [21].\n    4.  Known limitations [21].\n\n**3. Rollout Phase**\n*   **Owner:** Release Engineering (Rollout Owner), Platform (Routing Change Owner) [4].\n*   **Preconditions:**\n    *   Intake ticket in `ready-for-rollout` status [4].\n    *   Applied ML eval gates pass + risk assessment provided [4].\n    *   Serving Runtime signed off on performance bar [4].\n    *   Security approved risk review (or exception linked) [4].\n*   **Release Ticket Artifacts:**\n    1.  Model build identifier (registry tag) [17].\n    2.  Prompt set selection justification [17].\n    3.  Eval report export link [17].\n    4.  Known limitations [17].\n    5.  Fallback compatibility statement [17].\n*   **Exceptions:** If gates are not met, an exception must be documented with risk description, impact radius, monitoring plan, rollback plan, and Applied ML approval [19].\n\n**4. Post-Launch Monitoring**\n*   **Duration:** First 7 days after GA [6].\n*   **Actions:**\n    *   Enable quality canary (1% traffic shadow) [6].\n    *   Monitor `quality_regression_alerts` dashboard and error budget burn [6].\n    *   File follow-up ticket if metrics cross thresholds [6].\n*   **Specific Metrics & Alerts:**\n    *   Observe latency P50/P95, errors, token cost [26].\n    *   Alert thresholds: Error rate >1% for 30m, Latency P95 > baseline +200ms for 15m, Quality regression >3 points [26].\n    *   Run labeled prompt tests (50 prompts) daily for 7 days [26].\n    *   Increase log/trace retention to 30 days for the first week [26].\n    *   Monitor top-5 active customers for SLA impacts [26]."
@@ -444,7 +444,7 @@
    "question": "I need help with setting up two different emails on my website. One for receiving order invoices and the other for general inquiries. Im specifically looking for guidance on how to set the email address for order confirmations in the Business Info section of my sites settings.",
    "known": "To set the email address for order confirmations in the Business Info section of your site's settings, follow these steps: \n\n1. Go to the Business Info section of your site's settings. \n2. Scroll down to the Location & Contact Info section. \n3. Enter an email address in the Email field. \n\nFor setting up additional business emails for different purposes, such as general inquiries, you can manage your incoming emails by setting up additional business email addresses for different parts of your company. If you own a company called Clothes by Wix, for example, and have the domain name clothesbywix.com, you can create more business emails for the different departments: info@clothesbywix.com, contact@clothesbywix.com, orders@clothesbywix.com, etc. To set up additional business emails, go to Business Email in your account, click Show User Info on the relevant account, click the More Actions icon next to the account you want to set up, select Set Up User, sign in to your Google Workspace account, enter your email address, click Next, enter your password, click Users, click Add new user, enter the user details and set a password (optional), and click Add.",
    "old": "wrong",
-   "again": "wrong",
+   "again": "unanswered",
    "new": "uncertain",
    "old_text": "To set the email address for receiving order confirmations, go to the **Business Info** section of your site's settings, scroll down to the **Location & Contact Info** section, and enter the email address in the **Email** field [1]. You can change this address at any time [1].\n\nRegarding your request to set up two different emails (one for order invoices and one for general inquiries):\n*   The passages state that store owner email notifications can currently only be sent to **one** email address [6].\n*   The email address entered in Business Info is the one that notifications are sent to when you make a sale [3].\n*   There is no information in the provided passages about setting up a separate email specifically for \"general inquiries\" or a distinct email for \"order invoices\" separate from the general store notification email.\n\nTherefore, the passages only provide the method for setting the single notification email for orders, and do not contain guidance on configuring a second, separate email for general inquiries or distinct invoice handling.",
    "new_text": "To set the email address for order confirmations, go to the Business Info section of your site's settings, scroll down to the Location & Contact Info section, enter the email address in the Email field, and save [1][3][4]. Note that store owner email notifications can only be sent to one email address [6]. The passages do not provide instructions for setting up a separate email for general inquiries."
@@ -564,7 +564,7 @@
    "question": "My emails sent through Wix Email Marketing are being marked as spam or not received by clients, leading to delivery issues.",
    "known": "Make sure your campaign actually gets delivered to your recipients' inboxes. There are many factors that affect email deliverability, and following best practices give your campaign a better chance of reaching your contacts.\n\n\nGmail’s spam filter is key in deciding which emails get through. Since many of your subscribers likely use Gmail, it’s important to understand what their filter looks for when flagging spam.\nHere are some of the factors Gmail uses to decide if emails are legitimate:\nIf the sender's email address or domain name has been blacklisted before.\nSuspicious phrases and words (i.e. \"how to make money online fast\").\nSpelling mistakes and bad grammar.\nCorrupted or misconfigured email headers.\nSuspicious email attachments (Google recommends sharing files as links using cloud storage services).\n\nIf you know your audience and only send content to subscribers, you'll likely avoid spam complaints. Following email marketing best practices is the best way to prevent being marked as spam.\nHere are some tips: \nCreate engaging email content.\nDevelop good frequency practices and establish a consistent email schedule.\nOnly email your subscribers.\n\nHere are ways to avoid spam traps:\nDo not purchase email lists. \nMake sure all your recipients have given explicit permission to send them emails. \nSend your email campaigns only to your active contacts. \nClean your contact list at least twice a year.\nMake sure to remove recipients with whom you have not been in touch for over 6 months.\n\nTip: You can also use [campaign statistics] (https://support.wix.com/en/article/viewing-your-email-marketing-statistics) to locate and remove addresses that consistently bounce or remain unopened.  \n\nHere are some tips to improve deliverability:\nMaintain a clean email list by regularly removing inactive subscribers.\nAvoid spammy language and ensure your emails are well-formatted.\nMonitor your sender reputation using tools like Postmaster Tools by Google.",
    "old": "right",
-   "again": "right",
+   "again": "uncertain",
    "new": "uncertain",
    "old_text": "To resolve delivery issues where emails are marked as spam or not received, follow these steps based on the provided documents:\n\n**1. Check Spam Folders and Whitelist**\n*   Check the recipient's spam folder, as automation emails may end up there [1][2].\n*   If the issue persists, whitelist the sender's email addresses [1][2].\n*   Ask recipients to add the 'From' email address to their contact lists so it is not viewed as foreign [10].\n\n**2. Verify Domain Authentication**\n*   Authenticate your custom domain. Emails from authenticated domains are less likely to be marked as spam by providers like Google and Outlook [5].\n*   If your domain is not authenticated, Wix automatically adds an authenticated Wix domain (e.g., ascendbywix.com) to help with deliverability [5].\n*   Ensure your domain is active and properly connected [7].\n\n**3. Follow Best Practices for Content and Sender**\n*   Use a designated sender email address consistently for each site [4].\n*   Do not use email addresses that expire after a certain time period, as this can cause emails to be marked as spam [4].\n*   Include your logo, address, and phone number in the email footer to prove legitimacy [4].\n*   Avoid sending emails that are only an image; include at least one sentence of text [4].\n*   Avoid suspicious phrases, spelling mistakes, bad grammar, and corrupted email headers, which Gmail’s spam filter looks for [9].\n*   Do not send campaigns to role addresses (e.g., support@), as they can generate spam complaints or fall into spam traps [10].\n*   Do not use purchased lists, as this violates Terms of Use and can restrict your account if a spam trap detects it [9].\n\n**4. Understand Automatic Removal and Review Processes**\n*   Wix automatically removes recipients from your list if emails to them are likely to get marked as spam or bounce, to protect your sender reputation [3].\n*   It can take up to 3 hours to complete the review of a campaign [8].\n*   Non-compliance with best practices can lead to a delay in delivery [8].\n*   Some webmail providers (Yahoo, AOL, Hotmail) deliver in small batches, which can affect timing [8].\n\n**5. Monitor and Track**\n*   Use Wix's email marketing analytics to track opens, clicks, bounces, and other metrics [10].\n*   Use Google Postmaster Tools to track data on spam reports, feedback loops, and deliverability [7].\n*   Check your webmail provider rules, as campaigns can deliver up to 24 hours later [10].\n*   Note that spam filtering decisions are made by the receiving mail provider, not Wix [6][8].",
    "new_text": "To resolve delivery issues, check the recipient's spam folder and whitelist your email address [1][2]. Ensure your custom domain is authenticated to improve legitimacy [5]. Follow best practices such as using a consistent sender address, including text content, and avoiding purchased lists or role addresses [4][9][10]. Verify that your domain is active and properly connected [6]. Note that final spam filtering decisions are made by the recipient's email provider, not Wix [7][8]."
@@ -588,7 +588,7 @@
    "question": "My Wix Payments account verification documents have been denied, specifically the company details.",
    "known": "If your Wix Payments account verification documents, specifically the company details, have been denied, it is important to ensure that the documents meet all the specified requirements. \n\nThe tax ID/registration number should be visible and clear\n  The company name should be visible and clear and match the business details in your Wix Payments account\n  The document must have been issued within the last 12 months\n  Documents must be sent in one of the following: HEIC, JPEG, JPG, PDF, PNG\n  The maximum file size is 10 MB\n  The minimum file size is 1 kB for PDF, 100 kB for other formats\n  \n  Note:\n  You may have changed your business name and the name on the business registration document does not match your current legal business name. If so, please upload the business registration document you currently have to your [Wix Payments account] (https://support.wix.com/en/article/updating-your-wix-payments-account-settings) and contact [Customer Care] (https://www.wix.com/contact) for assistance. In addition, you may be requested to provide an official name change documentation that displays both the original and new legal business name.",
    "old": "unanswered",
-   "again": "unanswered",
+   "again": "right",
    "new": "uncertain",
    "old_text": "",
    "new_text": "The documents were likely denied because the company name or tax ID/registration number was not visible, clear, or did not match the business details in your Wix Payments account or registered information [1][3][10]. For company director documents, the legal entity name and list of directors must be present, and the document must be issued within the last 12 months [3][16]. If using a bank letter or voided check, the bank logo, account number, and holder name must be visible, clear, and match the legal business name in your dashboard [8][18]. Ensure the document was issued in the same country as your business location [9]."
@@ -648,7 +648,7 @@
    "question": "I am inquiring about the steps to publish my website in the real world.",
    "known": "To publish your site:\n\nClick Publish at the top right of the editor.\n(Optional) Click View Site to see your live site.\nClick Done to return to the editor.",
    "old": "right",
-   "again": "right",
+   "again": "unanswered",
    "new": "unanswered",
    "old_text": "The steps to publish your website depend on which editor you are using:\n\n**For ADI:**\n1. Click **Publish** on the top bar inside ADI.\n2. Choose the type of domain you want and click **Publish & Continue**.\n3. Click **View Site** to see your site live online. [1]\n\n**For Wix Editor:**\n1. Click **Publish** at the top right of the editor.\n2. (Optional) Click **View Site** to see your live site.\n3. Click **Done** to return to the editor. [4][8][9]\n\n**For Studio Editor:**\n1. Click **Publish** at the top right of the Editor to make your changes live. [5]\n\n**For a Test Site:**\n1. Go to the **Release Manager**.\n2. Click the **Show More** icon on the test site.\n3. Click **Publish this version**.\n4. Click **Publish**. [2]\n\nNote: If you are using a domain, you must have an active Premium or Studio plan subscription, and the domain must be assigned to the correct site. [8][9]",
    "new_text": ""
@@ -780,7 +780,7 @@
    "question": "What are the three runtime precision settings introduced for controlling fp32 vs lower precision execution, and what does each mode allow?",
    "known": "The PR introduces three precision modes: **strict** (fp32 only), **balanced** (fp16 allowed but only under strict runtime validators), and **aggressive** (fp16/int8 allowed once the deployment has warmed and validators have a recent success window).",
    "old": "right",
-   "again": "right",
+   "again": "unanswered",
    "new": "unanswered",
    "old_text": "The three runtime precision settings are **strict**, **balanced**, and **aggressive**.\n- **Strict**: Allows only fp32.\n- **Balanced**: Allows fp16 with strict validators.\n- **Aggressive**: Allows fp16/int8 once warmed up.\n[26]",
    "new_text": ""
@@ -894,16 +894,28 @@
    "new_text": "The storm was caused by baseline drift/key mismatch and metric label cardinality inflation, which fragmented time series and defeated dedupe. Fixes that stopped the repeated pages included disabling paging rules, rolling back canary coverage to 3 models, pinning the evaluator to fixed baseline artifacts, and hotfixing to drop high-cardinality labels."
   },
   {
+   "id": "dif_106",
+   "group": "two documents",
+   "role": null,
+   "question": "What is the incident ID for the duplicate charge issue involving EdgeOptics, and what is the incident ID for the duplicate invoice issue affecting PETAL-210, ZEN-44, and ARROW-6?",
+   "known": "The EdgeOptics duplicate charge incident is ENG-INC-2026-082, and the duplicate invoice incident is FIN-1678.",
+   "old": "right",
+   "again": "right",
+   "new": "wrong",
+   "old_text": "The incident ID for the duplicate charge issue involving EdgeOptics is ENG-INC-2026-082 [3]. The incident ID for the duplicate invoice issue affecting PETAL-210, ZEN-44, and ARROW-6 is FIN-1678 [4].",
+   "new_text": "The incident ID for the EdgeOptics duplicate charge is ENG-INC-2026-082 [3]. The incident ID for the duplicate invoice issue affecting PETAL-210, ZEN-44, and ARROW-6 is not in the documents (only refund tracking ticket FIN-1678 is mentioned) [2][4]."
+  },
+  {
    "id": "dif_114",
    "group": "two documents",
    "role": null,
    "question": "What is the ALB idle timeout change that Jonah scheduled for the canary in the iOS SSE stream issue, and what is the token TTL for the Acme Mobile customer in the other streaming drop issue?",
    "known": "Jonah scheduled changing the ALB idle timeout to 120s for the canary, and the Acme Mobile customer's token TTL is 120s.",
    "old": "unanswered",
-   "again": "unanswered",
+   "again": "right",
    "new": "wrong",
    "old_text": "",
-   "new_text": "The ALB idle timeout change scheduled by Jonah for the canary is 120s [1][3]. The token TTL for the Acme Mobile customer is  (passages mention a 120s TTL for a different customer in [12] and a 60s refresh for Acme Mobile in [20], but do not explicitly state the TTL for Acme Mobile)."
+   "new_text": "The ALB idle timeout change scheduled by Jonah for the canary is 120s [1][3]. The token TTL for the Acme Mobile customer is not in the documents (passages mention a 120s TTL for a different customer in [12] and a 60s refresh for Acme Mobile in [20], but do not explicitly state the TTL for Acme Mobile)."
   },
   {
    "id": "dif_124",
@@ -924,7 +936,7 @@
    "question": "What was the token amount charged for each of the two duplicate attempts for AcmeAI's request req-789, and what was the total token delta on ACME's invoice INV-8742 due to duplicate charges?",
    "known": "For AcmeAI's request req-789, each attempt was charged 76 tokens (12 prompt + 64 completion on first, 0 prompt + 64 completion on retry, but both stored as full 76). For ACME's invoice INV-8742, the token delta was ~1,604 tokens due to two writes of ~802 tokens each.",
    "old": "unanswered",
-   "again": "wrong",
+   "again": "unanswered",
    "new": "right",
    "old_text": "",
    "new_text": "For request req-789, the accounting layer charged 76 tokens for each of the two duplicate attempts (total 152 tokens for that specific request). The total token delta on invoice INV-8742 due to duplicate charges was approximately 1,604 tokens."

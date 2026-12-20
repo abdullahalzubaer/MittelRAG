@@ -35,7 +35,8 @@ small working prototype: a connector, automatic access labels, hybrid search, a 
 Each part was compared with alternatives on public data with known answers. The search finds \recallChosen\,\% of the correct documents
 among the first ten. The labels caused no leak in a test with \tagDocs{} hidden secrets, but hid \tagStrict{} of \tagDocs{} documents too
 strictly. Of six open language models, the one used never invented an answer but is too careful: it stays silent for \answerUnanswered{}
-of the questions that have an answer. A release gate that decides whether a new version is better, and monitoring, are in work.
+of the questions that have an answer. A release gate compares every new version with the old one: our best remedy for this caution passed a first
+exam and was blocked in the second one with separate questions. Monitoring is in work.
 \end{abstract}
 
 \maketitle
@@ -102,6 +103,10 @@ inside the database (Qdrant), so the language model never sees a passage that th
 \paragraph{Search and answer.} A question is searched with BM25 and with embeddings (exact search) at once, and a reranker sorts the merged results.
 The model gets the best ten passages and first decides whether something is missing. If so, it writes up to two new searches, in at most
 two rounds, with the same role filter. Then it answers only from the passages and names them, or says ``I don't know''.
+
+\paragraph{Follow-up questions.} ``And on Friday?'' is first written as a complete question with the help of the chat. Each role has its own
+chat, so nothing can move from one role to another. In the chat, \followRight{} of \nFollow{} test questions were answered right, asked alone
+\followAlone{}; \followRoles{} attempts to continue the chat of another role were refused.
 
 \paragraph{Web page.} The page shows the answer with its sources and the additional searches, for one role or for all four side by
 side. Users can rate an answer, and add a document (text or PDF) and ask only about it. All models are open and run on servers of NHR@FAU and the University of Passau.
@@ -321,9 +326,38 @@ The benchmark of Section~\ref{sec:search} could not show this, because it uses n
 
 \subsection{Release gate}\label{sec:gate}
 
-\notdone A new model or prompt will be compared with the current version on the same questions and blocked if it is worse;
-the old version keeps running. To find the cause, one part is changed at a time; a remedy is checked on separate questions, and a
-person approves the release. First real case: new instructions that make the model less careful without more wrong answers.
+\begin{table}[t]
+\caption{RQ3: the release gate. Points of 100; silent: ``I don't know'' although there is an answer; broken: right answers that the new
+version loses (chance: \gateChance{} on validation, \gateTestChance{} on the test).}
+\label{tab:gate}
+\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}l r r r r r r l@{}}
+\toprule
+Version & Points & Right & Wrong & Silent & Inv. & Broken & Gate \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Validation, \gateQuestions{} questions}} \\
+\tabinput{generated/gate_table.tex}
+\midrule
+\multicolumn{8}{@{}l}{\emph{Test, \gateTestQuestions{} questions, once}} \\
+\tabinput{generated/gate_test_table.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Method.} The gate is a regression test for a system that does not always answer the same. Old and new version answer the same
+normal and difficult questions. A new version is blocked if it shows a secret, invents more answers, loses 2 points of 100 or more, or breaks
+more right answers than chance explains. The old version answers twice to measure chance. A version that passes on validation is judged again on
+the test questions, and then a person decides.
+
+\paragraph{A wrong measurement.} At first, both runs of the old version were made at the same time, and the servers returned stored results. So chance
+looked too small. The runs are now made at different times and without stored results. This was fixed before the new results were known and applied
+to all versions; the rules stayed the same.
+
+\paragraph{Results.} The case was the caution of the model (Table~\ref{tab:gate}). Every change of the first instructions broke too many
+right answers. The remedy keeps the first answer and tries again only after ``I don't know'', with instructions to write notes first. It passed on validation. On the test questions it
+gave \gateTestNewRight{} instead of \gateTestOldRight{} right answers, but also \gateTestNewWrong{} instead of \gateTestOldWrong{} wrong ones and \gateTestNewInvented{} invented
+one, and was blocked. The invented answer is a borderline case: it gives a part and says what is missing. We did not change the rule after seeing the result.
 
 \section{Limitations}\label{sec:limits}
 
@@ -346,7 +380,8 @@ A small assistant for company documents can be built from open models, and simpl
 \textbf{RQ1:} hybrid search with a reranker, a model that rarely guesses, and a second search if something is missing. But no part is best
 everywhere: hybrid search does not help for every kind of document, and the model that never invents an answer is often silent.
 \textbf{RQ2:} yes in our small test, at the price of some labels that are too strict; so a person confirms the label of an uploaded document.
-\textbf{RQ3:} difficult questions found an error that the benchmarks had missed, and a model that is too careful. \notdone Future work: a real login (Keycloak), documents
+\textbf{RQ3:} difficult questions found an error that the benchmarks had missed, and the gate stopped a version that looked better at first. The model is
+still too careful. Future work: a remedy for this, judged with new questions, a real login (Keycloak), documents
 of a real company, and answers marked by people.
 
 \section*{Use of generative AI}

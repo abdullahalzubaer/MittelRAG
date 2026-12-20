@@ -219,6 +219,42 @@ def agentic() -> str:
         macro("againGain", f"${100 * gain['points']:+.1f}$ [${100 * gain['low']:+.1f}$, ${100 * gain['high']:+.1f}$]")
 
 
+def follow_up() -> str:
+    """Step 5d: follow-up questions in their chat and asked alone."""
+    test = load("step5d_follow_up_test")["summary"]
+    return macro("nFollow", test["chat"]["questions"]) + macro("followRight", test["chat"]["right"]) + \
+        macro("followAlone", test["alone"]["right"]) + macro("followRoles", test["role_changes"]["chats"])
+
+
+def release_gate() -> str:
+    """Step 7: the decisions on the validation questions, and the second exam of the remedy on the test questions."""
+    labels = {"v2": "Less careful", "v3": "Notes first", "v3.1": "Notes first, changed", "v4": "Second try", "gpt-oss": "gpt-oss-120b",
+              "broken": "Broken on purpose"}
+
+    def row(label, r, broken="--", decision="--"):
+        return [label, percent(r["points"]), *(str(r[k]) for k in ("right", "wrong", "unanswered", "invented")), broken, decision]
+    rows, results = [], {name: load(f"step7_gate_tune_{name}") for name in labels}
+    for name, label in labels.items():
+        old, _, new = results[name]["table"][:3]
+        if not rows:
+            rows.append(row("Old version", old))
+        rows.append(row(label, new, str(results[name]["rules"][3]["new"]), results[name]["decision"]))
+    write("gate_table.tex", rows)
+    v4 = results["v4"]
+    text = macro("gateQuestions", v4["questions"]) + macro("gateChance", v4["rules"][3]["limit"]) + \
+        macro("gateOldRight", v4["table"][0]["right"]) + macro("gateNewRight", v4["table"][2]["right"])
+    test = load("step7_gate_test_v4")
+    if test is None:
+        return text + macro("gateTestDone", 0)
+    old, _, new = test["table"][:3]
+    points, broken = test["rules"][2:]
+    write("gate_test_table.tex", [row("Old version", old), row("Second try", new, str(broken["new"]), test["decision"])])
+    return text + macro("gateTestDone", 1) + macro("gateTestQuestions", test["questions"]) + macro("gateTestChance", broken["limit"]) + \
+        "".join(macro(f"gateTest{n}{k.title()}", r[k]) for n, r in (("Old", old), ("New", new)) for k in ("right", "wrong", "unanswered", "invented")) + \
+        macro("gateTestBroken", broken["new"]) + \
+        macro("gateTestGain", f"${100 * points['new']:+.1f}$ [${100 * points['low']:+.1f}$, ${100 * points['high']:+.1f}$]")
+
+
 def connecting() -> str:
     steps = load("step2_connector")
     return macro("connectorFiles", number(steps[0]["unchanged"])) + \
@@ -266,7 +302,7 @@ def readme():
 
 def main():
     GENERATED.mkdir(exist_ok=True)
-    text = data() + connecting() + tagging() + search() + judging() + answering() + agentic() + difficult()
+    text = data() + connecting() + tagging() + search() + judging() + answering() + agentic() + follow_up() + difficult() + release_gate()
     (GENERATED / "macros.tex").write_text("% written by scripts/make_report.py, do not edit\n" + text)
     readme()
 

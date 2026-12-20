@@ -62,6 +62,21 @@ Data: `results/step5b_answers_test.json`.
   instructions of step 7 do not make `qwen38-27b` less careful, `gpt-oss-120b` is the first candidate for the release gate.
 - **No sign of self-preference:** less than 1 point for both judges.
 
+## Settings
+
+| Setting | Value | Why | Compared with others? |
+|---|---|---|---|
+| Temperature | 0 | an answer from documents should be as repeatable as possible | no |
+| top_p, top_k, seed | not sent, so the server decides | not needed for the comparison | no |
+| Longest reply | 4,000 tokens | enough for every answer | no |
+| Reasoning before the answer | off for `qwen38-27b` | faster | no |
+| Passage size | 800 characters | found most correct documents ([step 2](step2_connector.md)) | yes: 1,500, 3,000, whole documents |
+| Passages for the model | the best 10 of the first 50 | a usual size | no |
+| Agentic search | at most 2 rounds, 2 searches each, 5 new passages per search | limits the waiting time | only on or off ([step 5c](step5_agentic.md)) |
+
+Temperature 0 does not make a served model repeat itself: the same question can still get a slightly different answer
+([step 7](step7_release_gate.md)).
+
 ## Design decisions
 
 **D1. A wrong answer costs a point.** If only correct answers counted, a model that always guesses would look good. The
