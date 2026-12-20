@@ -17,13 +17,13 @@
          min-height:100vh; min-height:100dvh; display:flex; flex-direction:column }
   header { background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2 }
   .wrap { max-width:1180px; width:100%; margin:0 auto; padding:0 20px }
-  header .wrap { display:flex; align-items:center; gap:28px; min-height:60px; flex-wrap:wrap }
+  header .wrap { display:flex; align-items:center; align-content:center; gap:4px 16px; min-height:60px; flex-wrap:wrap }
   h1 { font-size:19px; margin:0; display:flex; align-items:center; gap:9px } .logo { width:26px; height:26px }
   h2 { font-size:18px; margin:30px 0 4px } p { margin:6px 0 }
-  nav { display:flex; gap:4px }
+  nav { display:flex; flex-wrap:wrap }
   button, select, textarea { font:inherit; color:inherit }
   button { cursor:pointer }
-  nav button { border:0; background:none; padding:8px 12px; border-radius:6px; color:var(--soft) }
+  nav button { border:0; background:none; padding:8px 11px; border-radius:6px; color:var(--soft) }
   nav button[aria-selected=true] { background:var(--tint); color:var(--accent); font-weight:600 }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
   main.wrap { flex:1; display:flex; flex-direction:column }
@@ -155,6 +155,9 @@
                    color:var(--ink); font-size:16px }
   @media (prefers-reduced-motion:no-preference) { .busy::before { animation:turn .9s linear infinite } }
   @keyframes turn { to { transform:rotate(360deg) } }
+  #monitoring { padding-bottom:60px } #waiting { display:grid; gap:14px; max-width:820px; margin-top:12px }
+  #waiting h3 { text-transform:none; overflow-wrap:anywhere; flex:1 1 60% } #waiting .who { margin-bottom:0 }
+  #waiting textarea { border:1px solid var(--line); border-radius:10px; padding:8px 10px } #waiting .go { margin-left:0; font-size:14px }
   #only { max-width:820px; margin:0 auto 8px; font-size:14px; overflow-wrap:anywhere }
   [hidden] { display:none !important }
   @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth } }
@@ -175,6 +178,7 @@
     <button role="tab" aria-selected="false" data-tab="about">About the documents</button>
     <button role="tab" aria-selected="false" data-tab="add">Add a document</button>
     <button role="tab" aria-selected="false" data-tab="results">Benchmark results</button>
+    <button role="tab" aria-selected="false" data-tab="monitoring">Monitoring</button>
     <button role="tab" aria-selected="false" data-tab="guide">How it works</button>
   </nav>
   <button id="theme"></button>
@@ -212,7 +216,7 @@
       </div>
     </form>
     <p class="soft"><span id="chatting">You can ask follow-up questions.</span> In a company, the role comes from the login.
-      A rating saves question, answer, role and sources, without your name.
+      A rating saves question, answer, role and sources. A question that gets no answer or a slow one is saved for 30 days. Never a name.
       <button class="plain" id="clear" hidden>New chat</button></p>
   </div>
 </section>
@@ -230,6 +234,16 @@
 </section>
 
 <section id="results" hidden></section>
+
+<section id="monitoring" hidden>
+  <h2>What went wrong in the last 30 days</h2>
+  <p class="soft">For the person who runs the assistant. It shows questions of all roles, so in a company nobody else could open this page.</p>
+  <div id="counts" class="cards"></div>
+  <h2>Waiting for your decision</h2>
+  <p class="soft">"I don't know" can be right, for example if a role must not know the answer. Only a person can tell.</p>
+  <div id="waiting"></div>
+  <div id="learned"></div>
+</section>
 
 <section id="guide" hidden>
   <h2>What happens with a question</h2>
@@ -274,7 +288,7 @@
   <h2>What is open</h2>
   <ul>
     <li>The model is too careful: it sometimes says "I don't know" although the answer was found.</li>
-    <li>Still to come: monitoring and a real login.</li>
+    <li>Still to come: a real login.</li>
   </ul>
 
   <h2>Which models work behind it</h2>
@@ -704,9 +718,10 @@ for (const box of document.querySelectorAll("[data-icon]")) box.prepend(icon(box
 
 document.querySelectorAll("[data-tab]").forEach(tab => tab.addEventListener("click", () => {
   document.querySelectorAll("[data-tab]").forEach(t => t.setAttribute("aria-selected", t === tab));
-  for (const id of ["ask", "about", "add", "results", "guide"]) $(id).hidden = id !== tab.dataset.tab;
+  for (const id of ["ask", "about", "add", "results", "monitoring", "guide"]) $(id).hidden = id !== tab.dataset.tab;
   if (tab.dataset.tab === "about") showAbout().catch(error => $("about").replaceChildren(el("p", "", error.message)));
   if (tab.dataset.tab === "add") showUploads().catch(error => { $("progress").textContent = error.message; });
+  if (tab.dataset.tab === "monitoring") call("/monitoring").then(showMonitoring).catch(error => $("waiting").replaceChildren(el("p", "", error.message)));
   if (tab.dataset.tab === "guide") showChoices().catch(error => $("choices").replaceChildren(el("p", "", error.message)));
   if (tab.dataset.tab === "results") showResults().catch(error => $("results").replaceChildren(el("p", "", error.message)));
 }));
@@ -730,6 +745,46 @@ async function showAbout() {
   place.append(el("h2", "", `${total.toLocaleString("en")} documents`), el("p", "soft",
       "To find your own question, imagine that you work there: ask about customers, prices, problems, security or support."),
     wide(table(["From", "What it is", "Documents"], data.sources.map(s => [s.name, s.what, s.documents.toLocaleString("en")]))));
+}
+
+// --- monitoring ---
+
+function showMonitoring(data) {
+  const {counts} = data, fact = (value, text) => { const box = el("div", "fact"); box.append(el("b", "", value.toLocaleString("en")), el("div", "", text)); return box; };
+  $("counts").replaceChildren(fact(data.asked, "questions asked"), fact(counts["no answer"], "got no answer"),
+    fact(counts.slow, `took ${data.slow_from} seconds or longer`), fact(counts["not reachable"], "failed: models or database not reachable"),
+    fact(counts["thumbs down"], `thumbs down, ${data.thumbs_up} thumbs up`));
+  $("waiting").replaceChildren(...data.waiting.map(problem));
+  if (!data.waiting.length) $("waiting").append(el("p", "", "Nothing is waiting."));
+  $("learned").replaceChildren();
+  if (data.test_questions.length) $("learned").append(el("h2", "", "New test questions"),
+    el("p", "soft", "Before the next release gate, they are added to its questions. So the same mistake cannot come back unnoticed."),
+    wide(table(["Question", "Right answer", "Roles"], data.test_questions.map(q => [q.question, q.answer, q.roles.join(", ")]))));
+  $("learned").querySelector("table")?.classList.add("words");
+}
+
+// One question that went wrong: what happened, and the two possible decisions.
+function problem(p) {
+  const card = el("div", "card"), head = el("div", "who"), row = el("div", "row"), message = el("p", "soft");
+  head.append(el("h3", "", p.question), ...Object.entries(p.reasons).map(([reason, n]) => el("span", "tag locked", n > 1 ? `${reason}, ${n} times` : reason)));
+  const decide = async (decision, answer) => {
+    try { showMonitoring(await call("/monitoring", {question: p.question, decision, answer})); }
+    catch (error) { message.textContent = error.message; }
+  };
+  const start = () => row.replaceChildren(action("Fine as it is", "second", () => decide("fine")), action("Make it a test question", "second", write));
+  function write() {
+    const answer = el("textarea");
+    answer.maxLength = 2000;
+    answer.placeholder = "What is the right answer?";
+    answer.setAttribute("aria-label", "The right answer");
+    const save = action("Save", "go", () => answer.value.trim() ? decide("test question", answer.value.trim()) : answer.focus());
+    row.replaceChildren(answer, action("Cancel", "second", start), save);
+    answer.focus();
+  }
+  start();
+  card.append(head, el("p", "soft", `Asked as ${p.roles.map(r => r === "hr" ? "HR" : r).join(", ")}. Last time: ${p.last.slice(0, 16).replace("T", ", ")}.` +
+    (p.details.length ? ` Reason given: ${p.details.join(", ")}.` : "")), row, message);
+  return card;
 }
 
 // --- adding a document ---

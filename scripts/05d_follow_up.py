@@ -28,7 +28,7 @@ client = TestClient(service.app)
 
 
 def ask(question: str, role: str, previous: str | None = None):
-    reply = client.post("/ask", json={"question": question, "role": role, "previous": previous})
+    reply = client.post("/ask", json={"question": question, "role": role, "previous": previous, "record": False})
     if reply.status_code == 200 and reply.json()["saved"]:
         raise RuntimeError("The models are not reachable: a saved answer is no result.")
     return reply

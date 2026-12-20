@@ -1,4 +1,4 @@
-← [Step 7: release gate](step7_release_gate.md) · [README](../README.md) · Step 9: monitoring (next) →
+← [Step 7: release gate](step7_release_gate.md) · [README](../README.md) · [Step 9: monitoring](step9_monitoring.md) →
 
 # Step 8: delivery
 
@@ -73,7 +73,7 @@ one laptop. It also runs every Monday, because new security holes become known w
 **What it does not do**
 - **The release gate (step 7) is started by hand.** It needs the keys for the models, and they should not be on GitHub.
 - The check of the app runs without models and documents, so it uses the saved answers. It tests the app, not how good the answers are.
-- 10 of the 127 tests need the datasets and are skipped there; they run on the laptop.
+- 10 of the 135 tests need the datasets and are skipped there; they run on the laptop.
 - `pillow` is still installed on the laptop for the plots. The new version needs Python 3.11 or later, and this project uses 3.10, which no
   longer gets security updates since October 2026. **Moving to a newer Python is open.**
 - The operating system inside the package is not checked.

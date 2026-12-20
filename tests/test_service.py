@@ -91,7 +91,7 @@ def test_agentic_search_has_a_limit(monkeypatch):
 
 def test_the_page_can_choose_one_search(fake, monkeypatch):
     ways = []
-    monkeypatch.setattr(answer, "ask", lambda *args, agentic, path, second: ways.append(agentic) or {"question": "When?", "text": "", "passages": [], "seconds": {}})
+    monkeypatch.setattr(answer, "ask", lambda *args, agentic, path, second: ways.append(agentic) or {"question": "When?", "text": "", "answered": False, "passages": [], "seconds": {}})
     for choice in ({}, {"agentic": False}):
         client.post("/ask", json={"question": "When?", "role": "hr"} | choice)
     assert ways == [True, False]  # agentic is the standard

@@ -17,7 +17,7 @@ PARALLEL = 4
 
 def complete(job: tuple[str, str]) -> dict:
     question, role = job
-    result = service.ask(service.Question(question=question, role=role))
+    result = service.ask(service.Question(question=question, role=role, record=False))
     if result.pop("saved"):
         raise RuntimeError("the models are not reachable, nothing was saved")
     del result["id"]  # a new one is given each time the answer is shown

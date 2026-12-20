@@ -161,3 +161,9 @@ Source: `results/step3_documents_test_v3_v1.json`.
 - The first automatic security check found 60 known holes, all in packages that the running app does not need (a plotting library's image
   package and the installer tools). Leaving them out was enough; no update was needed.
 - The release gate does not run on GitHub: it needs the model keys. The pipeline tests the app with saved answers, not their quality.
+
+## Step 9: monitoring
+
+- "I don't know" is ambiguous: a role must not know it, no document says it, or the search missed it. The app cannot tell them apart, so a
+  person decides. This also keeps the number of saved questions small.
+- A monitoring page is itself a possible leak: it shows the questions of all roles. It needs its own access right, which the demo cannot give.

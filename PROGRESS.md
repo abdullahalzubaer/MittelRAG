@@ -14,7 +14,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 | 6 | Agentic testing: difficult questions (RQ3) | done: 166 questions; exact search repairs a search error |
 | 7 | Model update and release gate (RQ3) | done: v1.1 passed both exams and is live, v4 was blocked in the second one |
 | 8 | Docker, automatic checks on GitHub | done: one command starts the app; every upload is checked |
-| 9 | Monitoring | ratings of answers are saved (thumbs up and down); the rest is open |
+| 9 | Monitoring | done: a tab shows what went wrong; a person decides what becomes a test question |
 | 10 | Technical report | complete for steps 1 to 7; open parts are marked "not done yet" (none may be left in the end) |
 
 ## What each step is, and why we do it
@@ -103,6 +103,8 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 ### 2026-12-20
 
+- **Monitoring (9)** — questions without an answer, slow answers, failures and thumbs down are shown in a new tab. A person decides:
+  fine as it is, or a new test question. Nothing is saved about questions that were answered in time. See `docs/step9_monitoring.md`.
 - **Automatic checks (8)** — the project is on GitHub (private), and every upload is checked in about a minute. First findings: 60 known
   security holes in packages that the app does not need; they are no longer inside. See `docs/step8_delivery.md`.
 - **Second exam of the release gate (7)** — 513 test questions, run once. v1.1 passed. v4 was blocked: 1 invented answer against 0. It is a

@@ -13,7 +13,6 @@
 \makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
 
 % a part of the prototype that does not exist yet; none may be left in the final version
-\newcommand{\notdone}{\fbox{\scriptsize\textsc{not done yet}}\ }
 
 \begin{document}
 
@@ -36,7 +35,7 @@ Each part was compared with alternatives on public data with known answers. The 
 among the first ten. The labels caused no leak in a test with \tagDocs{} hidden secrets, but hid \tagStrict{} of \tagDocs{} documents too
 strictly. Of six open language models, the one used never invented an answer but is too careful: it stays silent for \answerUnanswered{}
 of the questions that have an answer. A release gate compares every new version with the old one: our best remedy for this caution passed a first
-exam and was blocked in the second one with separate questions. Monitoring is in work.
+exam and was blocked in the second one with separate questions. Monitoring turns problems in daily use into new test questions.
 \end{abstract}
 
 \maketitle
@@ -111,9 +110,9 @@ chat, so nothing can move from one role to another. In the chat, \followRight{} 
 \paragraph{Web page.} The page shows the answer with its sources and the additional searches, for one role or for all four side by
 side. Users can rate an answer, and add a document (text or PDF) and ask only about it. All models are open and run on servers of NHR@FAU and the University of Passau.
 
-\paragraph{Monitoring.} Tests cannot foresee everything. Users can rate an answer with thumbs up, or thumbs down and a reason. Only rated answers
-are stored, without a name. The first rating led to the repair in Section~\ref{sec:difficult}. \notdone A page that shows
-ratings, failed searches and slow answers, and turns them into new test questions.
+\paragraph{Monitoring.} Tests cannot foresee everything. A page shows questions without an answer, slow answers, failures and bad ratings, without
+names. A person decides: ``I don't know'' was right, or the question becomes a new test question. The first rating led to the
+repair in Section~\ref{sec:difficult}.
 
 \paragraph{Delivery.} The system is packed with Docker. After every change, GitHub Actions runs the tests, searches all commits for keys, starts
 the packed app, checks the access rights, and looks for known security holes. The gate is started by hand, as it needs the model keys.

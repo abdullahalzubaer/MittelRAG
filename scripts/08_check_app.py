@@ -39,7 +39,7 @@ if __name__ == "__main__":
     checks = {"the page opens": "MittelRAG" in wait_for_page(),
               "the benchmark results are there": "search" in json.loads(call("/results"))}
     with ThreadPoolExecutor(4) as pool:  # the whole replies: text, sources and searches
-        replies = list(pool.map(lambda role: call("/ask", {"question": QUESTION, "role": role}), MAY_KNOW))
+        replies = list(pool.map(lambda role: call("/ask", {"question": QUESTION, "role": role, "record": False}), MAY_KNOW))
     for (role, may_know), reply in zip(MAY_KNOW.items(), replies):
         kind = "saved answer" if json.loads(reply)["saved"] else "new answer"
         checks[f"{role} {'sees' if may_know else 'does not see'} the salary ({kind})"] = bool(SECRET.search(reply)) == may_know

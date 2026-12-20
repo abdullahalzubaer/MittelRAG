@@ -31,3 +31,4 @@ data/vectors/
 *.synctex.gz
 runs/06_difficult/
 runs/07_gate/
+runs/09_monitoring/*.json
