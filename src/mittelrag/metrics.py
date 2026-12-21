@@ -19,7 +19,7 @@ def mean(values: list[float]) -> float:
 
 
 def kappa(both_yes: float, only_first: float, only_second: float, both_no: float) -> float:
-    """Cohen's kappa of two readers who mark the same answers yes or no: their agreement without the part that chance alone would
+    """Cohen's kappa of two annotators who judge the same answers yes or no: their agreement without the part that chance alone would
     give. 0 is chance, 1 is perfect."""
     total = both_yes + only_first + only_second + both_no
     first, second = (both_yes + only_first) / total, (both_yes + only_second) / total

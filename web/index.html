@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MittelRAG</title>
+<title>MittelRAG: A RAG Assistant with Access Control</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b6e69'/%3E%3Cpath d='M6 7.5h12M6 16.5h12' stroke='%23fff' stroke-opacity='.45' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M6 12h12' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root { --ink:#1d2429; --soft:#5d6870; --line:#d9dee1; --paper:#f5f7f7; --card:#fff; --accent:#0b6e69; --tint:#e3f0ee;
@@ -276,15 +276,15 @@
   <h2>How a new version goes live: the release gate</h2>
   <div class="flow four-steps">
     <div class="step" data-icon="sort"><b>New version</b><span>another model or other instructions</span></div>
-    <div class="step" data-icon="fact"><b>Same exam</b><span>old and new version answer the same questions, marked by two other models</span></div>
+    <div class="step" data-icon="fact"><b>Same exam</b><span>old and new version answer the same questions, evaluated by two other models</span></div>
     <div class="step" data-icon="access"><b>Four rules</b><span>nothing unsafe, not more invented, not fewer points, not more right answers broken than by chance</span></div>
     <div class="step end" data-icon="employee"><b>A person decides</b><span>only if all four rules are met. Otherwise, the old version keeps running</span></div>
   </div>
   <p class="soft" id="now"></p>
 
   <h2>How each part was chosen</h2>
-  <p class="soft">Each part was compared with others on one set of questions and then checked on separate ones. The answers were marked by two language
-    models, not by people.</p>
+  <p class="soft">Each part was compared with others on one set of questions and then checked on separate ones. The answers were evaluated by two language
+    models, without human evaluation.</p>
   <div id="choices" class="cards"></div>
 
   <h2>What is open</h2>
@@ -621,7 +621,10 @@ function showGate(place, data) {
       if (later) badge.append(el("span", "later", "✗ 2nd: blocked"));
       bars.push({name: `${v.name}: ${SHORT[v.name] ?? v.about}`, counts: all(run, v.name), badge});
     }
-    place.append(el("p", "label", exam.replace("#", first.run.questions)), parts(bars));
+    const groups = [...new Map(first.run.table.filter(r => r.group !== "all").map(r => [r.group, r.questions])).entries()]
+      .map(([group, n]) => `${n} ${group}`);
+    const parts_text = groups.length ? ` (${groups.slice(0, -1).join(", ")}${groups.length > 1 ? " and " : ""}${groups.at(-1)})` : "";
+    place.append(el("p", "label", exam.replace("#", first.run.questions).replace(/questions\./, `questions${parts_text}.`)), parts(bars));
   }
   place.append(el("p", "soft", `¹ How the judges are used: each judge reads the question, the known correct answer and the new answer, and says whether the new one means the same. It does not know which version wrote it or what the other judge says. Both say yes: right. Both say no: wrong. Otherwise: the two judges disagree, no point. "I don't know" needs no judge.`));
   place.append(numbers(wide(table(["Version", "What is new", "Gate", "Questions", "Unsafe", "Invented", "Points of 100", "Right answers broken"], rows))));
@@ -644,7 +647,7 @@ async function showResults() {
     const methods = [...new Set(all.map(r => r.method))], get = (m, d) => all.find(r => r.method === m && r.dataset === d);
     const best = Object.fromEntries(sets.map(d => [d, Math.max(...methods.map(m => get(m, d).recall))]));
     place.append(el("h2", "", "Which search finds the correct documents?"),
-      el("p", "soft", `Recall@10: share of the correct documents among the first 10 found, on ${get(methods[0], "all").questions} test questions with known answers. BM25 compares words, dense retrieval compares embeddings, hybrid merges both. The line around each dot is the 95 % interval: the true value is probably inside.`),
+      el("p", "soft", `Recall@10: share of the correct documents among the first 10 found, on ${get(methods[0], "all").questions} test questions with known answers, from three public datasets: EnterpriseRAG-Bench (company documents), WixQA (help pages) and GermanRAG (German). BM25 compares words, dense retrieval compares embeddings, hybrid merges both. The line around each dot is the 95 % interval: the true value is probably inside.`),
       dots(methods.map(m => { const r = get(m, "all"); return {name: SEARCH_NAMES[m] + (m === data.search.chosen ? " (used)" : ""), value: r.recall, low: r.low, high: r.high, used: m === data.search.chosen}; }),
         .7, 1, .1, percent),
       numbers(table(["Search", "Enterprise", "Wix", "German", "All", "Interval"], methods.map(m => [SEARCH_NAMES[m] + (m === data.search.chosen ? " (used)" : ""),
@@ -653,7 +656,7 @@ async function showResults() {
   }
   if (data.tagging) {
     place.append(el("h2", "", "Does the model label documents correctly?"),
-      el("p", "soft", "25 documents, and 25 secrets hidden in other documents, after the second look. A leak: somebody can read what they should not."),
+      el("p", "soft", "25 documents of EnterpriseRAG-Bench, and 25 secrets hidden in other documents, after the second look. The correct labels and the secrets were written by Claude Opus 5.5 (high), not by a human annotator. A leak: somebody can read what they should not."),
       table(["Model", "Correct", "Too strict", "Leaks", "Secrets found"], Object.entries(data.tagging.models).map(([model, r]) => {
         const c = r.documents["second look"];
         return [model, `${c.correct ?? 0} of 25`, c["too strict"] ?? 0, (c.leak ?? 0) + (c["wrong group"] ?? 0), `${r.secrets["second look"]} of 25`];
@@ -662,7 +665,7 @@ async function showResults() {
   if (data.answers) {
     const rows = data.answers.table, top = Math.max(...rows.map(r => r.points));
     place.append(el("h2", "", "Which language model answers best?"),
-      el("p", "soft", `${data.answers.questions} test questions, the same passages for every model, marked by two other language models, not by people. Right: +1 point, wrong: −1, "I don't know" although there is an answer: 0, and 0 if the judges disagree. Invented: answered although there is no answer; also counted as wrong.`),
+      el("p", "soft", `${data.answers.questions} test questions from the same three datasets, the same passages for every model, evaluated by two other language models, without human evaluation. Right: +1 point, wrong: −1, "I don't know" although there is an answer: 0, and 0 if the judges disagree. Invented: answered although there is no answer; also counted as wrong.`),
       dots(rows.map(r => ({name: r.model.split("/").pop() + (r.model === data.answers.chosen ? " (used)" : ""), value: r.points, low: r.low, high: r.high, used: r.model === data.answers.chosen})),
         0, .8, .2, x => x.toFixed(2)),
       numbers(table(["Model", "Points per question", "Interval", "Right", "Wrong", "Judges disagree", "I don't know", "Invented"], rows.map(r => [
@@ -672,15 +675,17 @@ async function showResults() {
   }
   if (data.gate.length) showGate(place, data);
   if (data.judge) {
-    const rows = [...data.judge.table].sort((a, b) => b.agreement - a.agreement);
+    const both = data.judge.together, single = [...data.judge.table].sort((a, b) => b.agreement - a.agreement);
+    const rows = both ? [{judge: `Both judges together (${both.judged} answers)`, ...both}, ...single] : single;
     const role = name => name === data.judge.main ? " (main judge)" : name === data.judge.second ? " (second judge)"
       : name.startsWith("Claude") ? " (closed, only for comparison)" : "";
     place.append(el("h2", "", "Can a language model judge whether an answer is supported by its passages?"),
-      el("p", "soft", `Agreement with the marks of people, ${data.judge.answers} answers of the public dataset RAGTruth. Guessing gives 50 %. False alarm: a good answer is called unsupported. "Similarity" is the simple method that a judge has to beat.`),
-      dots(rows.map(r => ({name: r.judge + role(r.judge).replace(", only for comparison", ""), value: r.agreement, low: r.low, high: r.high, used: r.judge === data.judge.main})), .4, 1, .1, percent),
+      el("p", "soft", `Agreement with human annotations, ${data.judge.answers} answers of the public dataset RAGTruth, written by other language models: it tests only the judges, not MittelRAG. Guessing gives 50 %. False alarm: a good answer is called unsupported. "Similarity" is the simple method that a judge has to beat.`),
+      dots(rows.map(r => ({name: r.judge + role(r.judge).replace(", only for comparison", ""), value: r.agreement, low: r.low, high: r.high, used: r === rows[0]})), .4, 1, .1, percent),
       numbers(table(["Judge", "Agreement", "Interval", "Errors found", "False alarms"], rows.map(r => [r.judge + role(r.judge),
-        {text: percent(r.agreement), best: r === rows[0]}, `${percent(r.low)} to ${percent(r.high)}`, percent(r.errors_found), percent(r.false_alarms)]))));
-    if (data.correct) place.append(el("p", "soft", `Is the answer correct? On ${data.correct.answers} answers, the judges agree with the marks of Claude Opus 5.5 (not a person) for: ` +
+        {text: percent(r.agreement), best: r === single[0]}, `${percent(r.low)} to ${percent(r.high)}`, percent(r.errors_found), percent(r.false_alarms)]))));
+    if (both) place.append(el("p", "soft", `Both judges together, as they are used: an answer counts only where they agree. They agree on ${both.judged} of ${data.judge.answers} answers, and on these with the human annotations for ${percent(both.agreement)} (${percent(both.low)} to ${percent(both.high)}); the other ${both.uncertain} count as uncertain.`));
+    if (data.correct) place.append(el("p", "soft", `Is the answer correct? On ${data.correct.answers} answers, the judges agree with the annotations of Claude Opus 5.5 (high) (not a human annotator) for: ` +
       data.correct.table.map(r => `${r.judge} ${percent(r.agreement)}`).join("; ") + "."));
   }
 }
@@ -709,7 +714,7 @@ async function showChoices() {
     cards.push(["Labels", `${(count.leak ?? 0) + (count["wrong group"] ?? 0)} leaks`, `${count.correct} of 25 documents labelled correctly`,
       `qwen38-27b, two looks. ${used.secrets["second look"]} of 25 hidden secrets found`]);
   }
-  if (data.judge) cards.push(["Judge", percent(find(data.judge.table, "judge", data.judge.main).agreement), "agreement with people", `${data.judge.main}, on ${data.judge.answers} public answers`]);
+  if (data.judge) cards.push(["Judge", percent(find(data.judge.table, "judge", data.judge.main).agreement), "agreement with human annotators", `${data.judge.main}, on ${data.judge.answers} public answers`]);
   $("choices").replaceChildren(...cards.map(([part, number, what, how]) => {
     const card = el("div", "fact");
     card.append(el("strong", "", part), el("b", "", number), el("div", "", what), el("div", "", how));

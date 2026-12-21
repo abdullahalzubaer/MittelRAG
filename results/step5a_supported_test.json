@@ -1,5 +1,5 @@
 {
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "split": "test",
  "prompt": "judge_supported_v2",
  "answers": 150,
@@ -132,5 +132,18 @@
    "low": 0.0533,
    "high": 0.2133
   }
- ]
+ ],
+ "together": {
+  "judged": 130,
+  "uncertain": 20,
+  "agreement": 0.8744,
+  "low": 0.8194,
+  "high": 0.929,
+  "errors_found": 0.9552,
+  "false_alarms": 0.2063,
+  "unreadable": 0,
+  "kappa": 0.7524,
+  "kappa_low": 0.6291,
+  "kappa_high": 0.8601
+ }
 }

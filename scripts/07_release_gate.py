@@ -8,7 +8,7 @@
 The versions are in versions.yaml. Both answer the same questions, from the search to the answer, as in the web service:
 the normal questions of step 5, the difficult ones of step 6 and, on validation, those that went wrong in use
 (questions/from_use.json). The live version answers them twice, at different times, to measure chance. Judges and points are those of step 5;
-the same answer to the same question always gets the same mark. The rules are in src/mittelrag/gate.py.
+the same answer to the same question always gets the same judgement. The rules are in src/mittelrag/gate.py.
 
 Every answer and mark is saved at once in runs/07_gate/, so a stopped run continues where it was. The model's reply is kept as
 it came, so versions that only read it differently share one run. Writes results/step7_gate_<split>_<new>.json.
@@ -94,7 +94,7 @@ def answers(asked: dict[str, dict], split: str, version: dict, run: int) -> dict
 
 
 def same(i: str, text: str) -> str:
-    """One key for the same answer to the same question, so that it is marked only once."""
+    """One key for the same answer to the same question, so that it is evaluated only once."""
     return f"{i}|{hashlib.sha256(text.encode()).hexdigest()[:16]}"
 
 

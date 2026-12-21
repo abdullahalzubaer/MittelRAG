@@ -4,7 +4,7 @@
     .venv/bin/python scripts/05a_judge_supported.py --split test     # once, for the report
     .venv/bin/python scripts/05a_judge_supported.py --split test --reference   # two closed models, paid; changes no choice
 
-Three models mark answers from RAGTruth that people have already marked; similarity with a threshold is the baseline.
+Three models evaluate answers from RAGTruth that have human annotations; similarity with a threshold is the baseline.
 
 The rule, fixed before the first run:
 1. Measure: balanced agreement, the mean of the agreement on supported and on unsupported answers. A judge that always
@@ -95,6 +95,20 @@ def balanced(human: list[bool], marks: list[bool | None]) -> dict:
             "unreadable": marks.count(None)}
 
 
+def together(human: list[bool], first: list[bool | None], second: list[bool | None]) -> dict:
+    """Both judges together, as in the results: a mark counts only where the two agree; the other answers are uncertain."""
+    agreed = [i for i, (x, y) in enumerate(zip(first, second, strict=True)) if x == y and x is not None]
+    pairs = [(human[i], first[i]) for i in agreed]
+
+    def kappa(rows):
+        count = [sum(1 for h, m in rows if (h, m) == want) for want in ((True, True), (True, False), (False, True), (False, False))]
+        return metrics.kappa(*count)
+    rng = random.Random(SEED)
+    draws = sorted(kappa(rng.choices(pairs, k=len(pairs))) for _ in range(2000))
+    return {"judged": len(agreed), "uncertain": len(human) - len(agreed), **balanced([h for h, _ in pairs], [m for _, m in pairs]),
+            "kappa": round(kappa(pairs), 4), "kappa_low": round(draws[50], 4), "kappa_high": round(draws[1949], 4)}
+
+
 def best_threshold(human: list[bool], scores: list[float]) -> float:
     return max(sorted(set(scores)), key=lambda t: balanced_fast(human, scores, t))
 
@@ -148,7 +162,8 @@ def main():
     result = {"date": str(date.today()), "split": args.split, "prompt": judge.SUPPORTED_PROMPT, "answers": len(answers),
               "measure": "balanced agreement with human marks (RAGTruth, question answering)", "table": table,
               "reference_usd": round(sum(r.get("cost") or 0 for name in judges for r in replies[name]), 2),
-              "main": judge.MAIN, "second": judge.SECOND, "main_minus_other": minus}
+              "main": judge.MAIN, "second": judge.SECOND, "main_minus_other": minus,
+              "together": together(human, marks[judge.MAIN], marks[judge.SECOND])}
     (ROOT / "results" / f"step5a_supported_{args.split}.json").write_text(json.dumps(result, indent=1) + "\n")
 
 

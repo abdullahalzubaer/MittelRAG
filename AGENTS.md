@@ -1,6 +1,6 @@
 # AGENTS.md
 
-MittelRAG: an end-to-end prototype (12/2026) of a search assistant for company documents, its evaluation, and a release gate
+MittelRAG: a RAG assistant with access control for small and mid-sized companies. An end-to-end prototype (12/2026) with its evaluation and a release gate
 that blocks worse versions. The owner must be able to **explain every part**, so simple and clear beats clever.
 
 **Start here:** `PROGRESS.md`. Read it before working; after every step, update it and add a short log entry.

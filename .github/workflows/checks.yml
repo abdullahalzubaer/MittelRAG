@@ -1,5 +1,5 @@
 # Runs after every upload (push), and once a week because new security holes become known without any change of our code.
-# The same checks on a laptop: docs/step8_delivery.md. The release gate is not here: it needs the keys for the models.
+# The same checks on a laptop: docs/step8_delivery.md. The release gate is not here yet: it is started manually.
 name: checks
 
 on:

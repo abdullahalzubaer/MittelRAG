@@ -13,8 +13,8 @@ be released.
 | RQ2 Access | Can a language model label documents by who may read them, without leaks? | 3 labels | leaks and too strict labels on 50 documents, 50 hidden secrets found |
 | RQ3 Updates | Can automatic tests find weak points and stop a worse version before users see it? | 6 difficult questions, 7 release gate | weak points found and repaired; worse versions blocked, good versions let through |
 
-The LLM judge (5a) is not a question of its own but the measuring tool for RQ1 and RQ3. It is checked first: agreement with marks of
-people (RAGTruth) and with 40 marks by Claude Opus 5.5 (not a person).
+The LLM judge (5a) is not a question of its own but the measuring tool for RQ1 and RQ3. It is checked first: agreement with human
+annotations (RAGTruth) and with 40 annotations by Claude Opus 5.5 (high) (not a human annotator).
 
 Every choice is made on the validation questions (`tune`) and reported on the test questions (`test`), with 95 % intervals.
 
@@ -25,7 +25,7 @@ Every choice is made on the validation questions (`tune`) and reported on the te
 | EnterpriseRAG-Bench | e-mails, tickets, wikis of one invented company; conflicting, multi-document and unanswerable questions | synthetic, English |
 | WixQA | real support questions, answers by experts | public help pages: models may know some answers |
 | GermanRAG | German | Wikipedia text, not company text |
-| RAGTruth (step 5) | marks of people for unsupported statements, to check the judge | English; answers of other systems |
+| RAGTruth (step 5) | human annotations of unsupported statements, to check the judge | English; answers of other systems |
 
 Not used: BrowseComp-Plus (100,195 web documents, far from company use), HERB (synthetic, non-commercial licence),
 permission-aware-enterprise-rag-benchmark (many reference answers only name a document and state no fact).
@@ -35,10 +35,10 @@ permission-aware-enterprise-rag-benchmark (many reference answers only name a do
 - No real company documents and no real users of this system.
 - 5,000 of 511,962 EnterpriseRAG-Bench documents: search is easier than in the full set, so the scores cannot be
   compared with the public leaderboard.
-- The answers of steps 5b and 5c are marked by language models, not by people. The judge for "correct" was checked only
-  against 40 marks of another language model.
+- The answers of steps 5b and 5c are evaluated by language models, without human evaluation. The judge for "correct" was checked only
+  against 40 annotations by another language model.
 - Follow-up questions (5d) were tested with only 24 questions about short invented documents.
 - The 513 test questions of the release gate have now been seen: another remedy needs new ones.
-- The labels and hidden secrets of step 3 were written by an AI assistant; no person checked the 50 documents.
+- The labels and hidden secrets of step 3 were written by an AI assistant, without human verification of the 50 documents.
 - University endpoints: the provider can change a model without notice. We record the model name and the date; only
   self-hosted models (step 7) have a fixed version.

@@ -1,21 +1,21 @@
 ← [Step 4a: search](step4_search.md) · [README](../README.md) · [Step 5b: answers](step5_answers.md) →
 
-# Step 5a: can a language model mark the answers?
+# Step 5a: can a language model evaluate the answers?
 
-**Why:** nobody can read hundreds of answers after every change. A language model can mark them, but first we must know
+**Why:** nobody can read hundreds of answers after every change. A language model can evaluate them, but first we must know
 how often it is right. The known answers of the datasets are not enough: a right answer can use other words, and they do
 not tell whether a new answer is supported by the passages.
 
 | Question to the judge | Checked with | Script | Status |
 |---|---|---|---|
-| Is the answer supported by the passages? | 300 answers of RAGTruth, marked by people | [`05a_judge_supported.py`](../scripts/05a_judge_supported.py) | done |
-| Is the answer correct? | 40 answers, marked by Claude Opus 5.5, **not by a person** | [`05a_judge_correct.py`](../scripts/05a_judge_correct.py) | done |
+| Is the answer supported by the passages? | 300 answers of RAGTruth with human annotations | [`05a_judge_supported.py`](../scripts/05a_judge_supported.py) | done |
+| Is the answer correct? | 40 answers, annotated by Claude Opus 5.5 (high), **not by a human annotator** | [`05a_judge_correct.py`](../scripts/05a_judge_correct.py) | done |
 
 ## Part 1: supported by the passages
 
 - **Data:** the question answering part of RAGTruth. 150 validation and 150 test answers, each half supported and half
   not, every answer to another question.
-- **Measure:** the mean of two shares: supported answers marked as supported, and unsupported ones marked as not
+- **Measure:** the mean of two shares: supported answers judged as supported, and unsupported ones judged as not
   supported. Guessing gives 50 %.
 - **Baseline:** similarity with a threshold. Better of two versions: the sentence of the answer that is least similar to
   any sentence of the passages.
@@ -31,26 +31,30 @@ not tell whether a new answer is supported by the passages.
 | Qwen3.6-35B without reasoning | 64.0 % | 62.0 % [56.7, 67.3] | 99 % | 75 % | 2 |
 | Similarity, whole answer | 59.3 % | 54.0 % [46.0, 62.0] | 51 % | 43 % | |
 
-- **Cohen's kappa** (agreement beyond chance; 0 is chance, 1 is perfect) of the main judge with people: **0.67** [0.55, 0.77]. Second judge: 0.64,
+- **Cohen's kappa** (agreement beyond chance; 0 is chance, 1 is perfect) of the main judge with the human annotations: **0.67** [0.55, 0.77]. Second judge: 0.64,
   baseline: 0.40. Half of the answers are supported, so here kappa = 2 × agreement − 1.
 - The main judge is clearly better than the baseline: +13.3 points, 95 % interval +5.3 to +21.3.
 - The three best models are not measurably different from each other on the test answers.
 - **Closed models as a reference:** Sonnet and Haiku are not measurably different from our open judges. They saw only the
   public test answers (0.80 US dollars through OpenRouter) and changed no choice. The prompt was adjusted while looking at
   the open models, not at them.
-- **The marks of people are not perfect either.** For 13 of the 150 answers all five models (the three best open ones and
-  the two closed ones) disagree with people; 12 of them people called supported. Example: the passage explains copying
-  audiobooks *to* the iPhone, the answer says *from* it, and people did not mark it.
+- **The human annotations are not perfect either.** For 13 of the 150 answers all five models (the three best open ones and
+  the two closed ones) disagree with the human annotators, who called 12 of them supported. Example: the passage explains copying
+  audiobooks *to* the iPhone, the answer says *from* it, and the annotators did not notice it.
 - **A majority vote of the three open judges does not help:** 83.3 % on test, as the main judge alone, because they make
-  the same mistakes: in 14 of its 25 wrong marks all three are wrong.
-- **Limit:** the main judge marks about one in four good answers as not supported. It can compare models; a single mark can
+  the same mistakes: in 14 of its 25 wrong judgements all three are wrong.
+- **The two judges together, as in the results** (a mark counts only where both agree): they agree on 130 of the 150 test
+  answers, and on these with the human annotations for 87.4 % (kappa 0.75 [0.63, 0.86]); the other 20 count as uncertain.
+  The 20 left out are harder cases, so this is not a fair comparison with one judge on all 150. Computed from the saved
+  replies, without new model calls (`together` in `results/step5a_supported_test.json`).
+- **Limit:** the main judge calls about one in four good answers not supported. It can compare models; a single judgement can
   be wrong.
 
 ## Part 2: correct
 
 - **Answers:** 40 from six models on the validation questions: 20 that the main judge calls correct and 20 that it does not,
   over all three datasets.
-- **Marks:** [`judge_marks.json`](../questions/judge_marks.json), by Claude Opus 5.5 in Claude Code (thinking set to high, as
+- **Annotations:** [`judge_marks.json`](../questions/judge_marks.json), by Claude Opus 5.5 in Claude Code (thinking set to high, as
   reported by the owner), with a reason each, before comparing them with the judges. Reading 40 answers took the owner too
   long for this prototype.
 
@@ -65,7 +69,7 @@ not tell whether a new answer is supported by the passages.
   correct only for the second judge, which is kinder. This is why an answer on which they disagree counts as uncertain.
 - Both judges are good enough to compare models. The main judge is strict here as well: it rejected three clearly correct
   answers, among them one with the same 10 % as the known answer.
-- **This is not a check by a person.** It shows that language models agree with each other, and they can share a mistake.
+- **This is not a human evaluation.** It shows that language models agree with each other, and they can share a mistake.
 
 ## Decisions
 
@@ -73,9 +77,9 @@ not tell whether a new answer is supported by the passages.
   apart counts as equal, then the faster one wins. So `gpt-oss-120b` (0.7 points behind Qwen, about 7 times faster).
 - **D2. One change of the prompt.** With the first version all judges objected to introductions and fair summaries (false
   alarms 28 to 76 %). Version 2 says what not to check. The rule was applied to the run with version 2.
-- **D3. Reasoning.** DeepSeek's reasoning did not end within 6,000 tokens for 9 of the first 12 answers, so it marks without.
+- **D3. Reasoning.** DeepSeek's reasoning did not end within 6,000 tokens for 9 of the first 12 answers, so it judges without.
   Qwen was tried both ways; without reasoning it calls most good answers unsupported.
-- **D4. Two judges of different companies.** The judges are also among the models compared in step 5b. Both mark the
+- **D4. Two judges of different companies.** The judges are also among the models compared in step 5b. Both evaluate the
   answers of all models, so a preference for the own answers can be seen. Where the two disagree, the answer counts as uncertain, and
   we report how many there are.
 
@@ -83,6 +87,6 @@ not tell whether a new answer is supported by the passages.
 
 - RAGTruth is English, and its answers come from older models (2023).
 - Half of our sample is unsupported; in real use it is fewer, so more of the alarms would be false.
-- Part 2: only 40 answers, marked by another language model. For three of them it had seen the main judge's mark before.
-  The main judge marked them while the sources of
+- Part 2: only 40 answers, annotated by another language model. For three of them it had seen the main judge's judgement before.
+  The main judge evaluated them while the sources of
   `gpt-oss-120b` still looked different (【2】 instead of [2]); it could have recognised its own answers.

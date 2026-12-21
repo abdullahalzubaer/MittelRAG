@@ -19,7 +19,7 @@ new version ──────────┘                                   
 - **Questions:** 262 for validation: 180 normal (step 5), 73 difficult (step 6) and 9 that went wrong when the page was used
   ([`from_use.json`](../questions/from_use.json)). From the search to the answer, everything runs as in the web service.
 - **The live version answers twice, at different times.** What changes between these two runs is chance, not a worse version.
-- **Same answer, same mark:** an answer is marked only once. Otherwise a judge that decides differently the second time would look
+- **Same answer, same judgement:** an answer is evaluated only once. Otherwise a judge that decides differently the second time would look
   like a worse version.
 
 | Rule | The new version is blocked if it … |
@@ -33,7 +33,7 @@ The rules are in [`gate.py`](../src/mittelrag/gate.py) and were fixed before the
 
 ## Correction: how chance is measured (2026-12-20, 00:17)
 
-**Written before the new result was known:** the third run had answered 100 of 262 questions and nothing was marked.
+**Written before the new result was known:** the third run had answered 100 of 262 questions and nothing was evaluated.
 
 - **What was wrong:** chance was measured with two runs of v1.1 that ended in the same minute (23:10). They gave the same first reply
   to 232 of 262 questions, and only 1 right answer was lost. v4 ran about an hour later. Its first try is the same as v1.1, but
@@ -111,6 +111,6 @@ deterministic:
 | Who checks | simple code | two language models |
 | Passes if | every test is right | not worse than the live version, within the limits above |
 | One failed question | stops the release | is allowed if chance explains it |
-| When | on every change of the code | when the model, the instructions or the search change, because it takes much longer |
+| When | on every change of the code | when the model or the instructions change, because it takes much longer (two ways of searching cannot be compared yet) |
 
 The normal tests of the code are in [`tests/`](../tests) and run separately.

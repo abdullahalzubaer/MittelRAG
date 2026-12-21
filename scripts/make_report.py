@@ -15,7 +15,7 @@ SEARCHES = {"words": "BM25", "meaning, Qwen 4B": "Dense, Qwen3-4B",
             "meaning, Octen 8B": "Dense, Octen-8B", "both, Qwen 4B": "Hybrid, Qwen3-4B",
             "both, Octen 8B": "Hybrid, Octen-8B", "both, Qwen 4B, reranker": "Hybrid, Qwen3-4B, reranker",
             "both, Octen 8B, reranker": "Hybrid, Octen-8B, reranker"}
-TAGGERS = {"qwen38-27b, first look at once": "Qwen3.8-27B, fast", "qwen38-27b": "Qwen3.8-27B",
+TAGGERS = {"qwen38-27b, first look at once": "Qwen3.8-27B, fast (used)", "qwen38-27b": "Qwen3.8-27B",
            "gpt-oss-120b": "gpt-oss-120b"}
 
 
@@ -66,9 +66,11 @@ def write(name: str, rows: list[list[str]]):
 
 def data() -> str:
     sets = json.loads((ROOT / "data" / "manifest.json").read_text())["datasets"]
-    write("data_table.tex", [[label, number(sets[k]["docs"]), "{mean:.0f}$^{{\\pm {sd:.0f}}}$".format(**sets[k]["words_per_doc"]), str(sets[k]["tune"]), str(sets[k]["test"]),
-                              str(sets[k]["unanswerable"])] for k, label in DATASETS.items()])
-    return macro("nDocs", number(sum(s["docs"] for s in sets.values()))) + \
+    write("data_table.tex", [[f"{label}$^{{{note}}}$", number(sets[k]["docs"]), "{mean:.0f}$^{{\\pm {sd:.0f}}}$".format(**sets[k]["words_per_doc"]), str(sets[k]["tune"]), str(sets[k]["test"]),
+                              str(sets[k]["unanswerable"]), "$\\checkmark$" if k == "enterprise" else ""] for note, (k, label) in zip("abc", DATASETS.items(), strict=True)])
+    demo = json.loads((ROOT / "questions" / "demo_documents.json").read_text())["documents"]
+    return macro("nLiveDocs", number(sets["enterprise"]["docs"])) + macro("nDemoDocs", len(demo)) + \
+        macro("nDocs", number(sum(s["docs"] for s in sets.values()))) + \
         macro("nQuestions", sum(s["questions"] for s in sets.values())) + \
         macro("nTune", sum(s["tune"] for s in sets.values())) + macro("nTest", sum(s["test"] for s in sets.values()))
 
@@ -120,8 +122,12 @@ def tagging() -> str:
     used = models["qwen38-27b, first look at once"]
     first = used["documents"]["first look"]
     tune = {m: v["documents"]["second look"] for m, v in load("step3_documents_tune_v3_v1")["models"].items()}
-    return macro("tagTuneCorrect", tune["qwen38-27b, first look at once"]["correct"]) + \
-        macro("tagTuneOther", tune["gpt-oss-120b"]["correct"]) + macro("tagFirstLeaks", first.get("leak", 0) + first.get("wrong group", 0)) + \
+    fast = load("step3_documents_tune_v3_v1")["models"]["qwen38-27b, first look at once"]["secrets"]  # validation, no reasoning
+    short = load("step3_taggers_test_v2")  # the first round: three models, short texts
+    small = short["models"]["ibm-granite/granite-4.1-3b"]["rules, then model"]
+    return macro("tagShortTexts", short["texts"]) + macro("tagSmallLeaks", small["leak"] + small["wrong group"]) + \
+        macro("tagTuneCorrect", tune["qwen38-27b, first look at once"]["correct"]) + \
+        macro("tagTuneOther", tune["gpt-oss-120b"]["correct"]) + macro("tagTuneFastMissed", fast["of"] - fast["first look"]) + macro("tagFirstLeaks", first.get("leak", 0) + first.get("wrong group", 0)) + \
         macro("tagFirstSecrets", used["secrets"]["first look"]) + macro("tagCorrect", used["documents"]["second look"]["correct"]) + \
         macro("tagStrict", used["documents"]["second look"]["too strict"]) + \
         macro("tagSecrets", used["secrets"]["second look"]) + macro("tagDocs", 25)
@@ -136,10 +142,16 @@ def judging() -> str:
         # half of the answers are supported, so chance is 50 % and Cohen's kappa is 2 * agreement - 1
         rows.append([name + role, percent(r["agreement"]), f"${2 * r['agreement'] - 1:.2f}$" + ci(*(f"${2 * r[k] - 1:.2f}$" for k in ("low", "high"))),
                      f"{100 * r['errors_found']:.0f}", f"{100 * r['false_alarms']:.0f}"])
+    both = test["together"]  # the two judges together, as in the results: only the answers on which they agree
+    rows.insert(0, ["both together $^\\dagger$", percent(both["agreement"]),
+                    f"${both['kappa']:.2f}$" + ci(*(f"${both[k]:.2f}$" for k in ("kappa_low", "kappa_high"))),
+                    f"{100 * both['errors_found']:.0f}", f"{100 * both['false_alarms']:.0f}"])
     write("judge_table.tex", rows)
     new = {r["judge"]: r for r in test["table"]}
     main = new[test["main"]]
     text = macro("kappaMain", f"{2 * main['agreement'] - 1:.2f}")
+    text += macro("bothJudged", both["judged"]) + macro("bothUncertain", both["uncertain"]) + \
+        macro("bothAgree", percent(both["agreement"])) + macro("bothKappa", f"{both['kappa']:.2f}")
     text += macro("nJudge", test["answers"]) + macro("judgeMain", percent(new[test["main"]]["agreement"])) + \
         macro("judgeFound", f"{100 * new[test['main']]['errors_found']:.0f}") + \
         macro("judgeAlarms", f"{100 * new[test['main']]['false_alarms']:.0f}") + \
@@ -153,6 +165,10 @@ def judging() -> str:
         r, yes = correct[judge], marks["reader_correct"]
         text += macro(f"correct{name}", f"{100 * r['agreement']:.0f}")
         text += macro(f"correctKappa{name}", f"{metrics.kappa(yes - r['too_strict'], r['too_strict'], r['too_kind'], marks['answers'] - yes - r['too_kind']):.2f}")
+    weakest = next(r for r in load("step5a_supported_tune")["table"] if r["judge"] == "similarity, weakest sentence")
+    tune = {r["judge"]: r["agreement"] for r in load("step5a_supported_tune")["table"]}
+    text += macro("judgeTuneGap", f"{100 * (tune[test['second']] - tune[test['main']]):.1f}")
+    text += macro("baseThreshold", f"{weakest['threshold']:.2f}") + macro("baseTuneAgree", percent(weakest["agreement"]))
     return text + macro("nCorrect", marks["answers"])
 
 
@@ -174,11 +190,17 @@ def answering() -> str:
          str(r["no_answer_exists"] - r["no_answer_noticed"]), f"{100 * r['unsupported']:.1f}", f"{r['median_seconds']:.1f}"]
         for r, shown in zip(rows, best, strict=True)])
     used = next(r for r in rows if r["model"] == test["chosen"])
-    text = macro("answersDone", 1) + macro("nAnswerQuestions", test["questions"]) + macro("nNoAnswer", used["no_answer_exists"]) + \
+    top, chosen = max(tune["table"], key=lambda r: r["points"]), before[tune["chosen"]]  # the rule on validation
+    text = macro("tuneTopModel", MODELS[top["model"]]) + macro("tuneTopPoints", percent(top["points"])) + \
+        macro("tuneTopUnsup", f"{100 * top['unsupported']:.1f}") + macro("tuneChosenPoints", percent(chosen["points"])) + \
+        macro("tuneChosenUnsup", f"{100 * chosen['unsupported']:.1f}")
+    text += macro("silentFoundTune", chosen["silent_with_document"]) + macro("silentTune", chosen["unanswered"]) + \
+        macro("silentFoundTest", used["silent_with_document"])
+    text += macro("answersDone", 1) + macro("nAnswerQuestions", test["questions"]) + macro("nNoAnswer", used["no_answer_exists"]) + \
         macro("answerPoints", percent(used["points"])) + macro("answerRight", used["right"]) + \
-        macro("answerWrong", used["wrong"]) + macro("answerUnanswered", used["unanswered"]) + \
+        macro("answerWrong", used["wrong"]) + macro("answerUnanswered", used["unanswered"]) + macro("answerUncertain", used["uncertain"]) + \
         macro("answerInvented", used["no_answer_exists"] - used["no_answer_noticed"])
-    # the two judges with each other, on all answers that they marked; "uncertain" counts where they disagree
+    # the two judges with each other, on all answers that they evaluated; "uncertain" counts where they disagree
     pairs = []
     for r in rows:
         first, second = (r["judged"] * r["called_correct_by"][judge] for judge in test["judges"])
@@ -224,6 +246,7 @@ def difficult() -> str:
         macro("exactMore", round(sum((r["exact_ms"] - r["approximate_ms"]) * r["cases"] for r in exact["table"])
                                  / sum(r["cases"] for r in exact["table"]))) + \
         macro("exactRight", both[0]["table"][0]["right"]) + macro("translatedRight", both[1]["table"][0]["right"]) + \
+        macro("approximateRight", load("step6_difficult_tune_approximate")["table"][0]["right"]) + \
         macro("translatedNormal", signed(normal[0])) + \
         macro("instructionSeen", sum(seen)) + macro("instructionAll", len(seen))
 
@@ -268,7 +291,11 @@ def release_gate() -> str:
         rows.append(row(label, new, str(results[name]["rules"][3]["new"]), results[name]["decision"]))
     write("gate_table.tex", rows)
     v4 = results["v4"]
-    text = macro("gateQuestions", v4["questions"]) + macro("gateChance", v4["rules"][3]["limit"]) + \
+    cache = load("step7_cache_test")  # why chance looked too small at first
+    text = macro("cacheQuestions", cache["questions"]) + macro("cacheRequests", cache["requests_per_question"]) + \
+        macro("cacheReranker", cache["differ_with_fresh_results"]["reranker"]) + macro("cacheEmbeddings", cache["differ_with_fresh_results"]["embeddings"]) + \
+        macro("cacheMinutes", round(cache["results_kept_seconds"]["new_after"] / 60)) + macro("chanceBefore", cache["chance_before_fix"])
+    text += macro("nFromUse", next(r["questions"] for r in v4["table"] if r["group"] == "from use")) + macro("gateQuestions", v4["questions"]) + macro("gateChance", v4["rules"][3]["limit"]) + \
         macro("gateOldRight", v4["table"][0]["right"]) + macro("gateNewRight", v4["table"][2]["right"])
     test = load("step7_gate_test_v4")
     if test is None:
@@ -304,24 +331,26 @@ def readme():
     kappa = 2 * next(r["agreement"] for r in judges["table"] if r["judge"] == judges["main"]) - 1  # half of the answers are supported
     table += (f"\n- **Access rights** (step 3): {labels['correct']} of 25 documents labelled correctly, {labels['too strict']} "
               f"too strict, {labels.get('leak', 0) + labels.get('wrong group', 0)} leaks, {used['secrets']['second look']} of "
-              "25 hidden secrets found.\n  The correct labels were written by an AI assistant; no person checked them.\n"
-              f"- **Judge** (step 5a): `{judges['main']}` agrees with people for {share[judges['main']]} of "
-              f"{judges['answers']} public answers (Cohen's kappa {kappa:.2f}),\n  similarity with a threshold for "
-              f"{share['similarity, weakest sentence']}.\n")
+              "25 hidden secrets found (documents of EnterpriseRAG-Bench).\n  The correct labels were written by an AI assistant, without human verification.\n"
+              f"- **Judge** (step 5a): `{judges['main']}` agrees with the human annotations for {share[judges['main']]} of "
+              f"{judges['answers']} answers of RAGTruth (Cohen's kappa {kappa:.2f}),\n  similarity with a threshold for "
+              f"{share['similarity, weakest sentence']}. RAGTruth holds answers of other language models and tests only the judges.\n"
+              f"  Both judges together, as used: they agree on {judges['together']['judged']} of {judges['answers']} answers, and on these "
+              f"with the human annotations for {100 * judges['together']['agreement']:.0f} %.\n")
     answers, again = load("step5b_answers_test"), load("step5c_agentic_test")
     if answers and again:
         best = next(r for r in answers["table"] if r["model"] == answers["chosen"])
         gain = again["agentic_minus_single"][0]
         table += (f"- **Answers** (step 5b): `{answers['chosen']}` gives {best['right']} right, {best['wrong']} wrong and {best['uncertain']} "
                   f"uncertain answers to {answers['questions']} questions\n  and says \"I don't know\" {best['unanswered']} times although "
-                  "there is an answer. Marked by two language models, not by people.\n"
+                  "there is an answer. Evaluated by two language models, without human evaluation.\n"
                   f"- **Agentic search** (step 5c): {100 * gain['points']:+.1f} points of 100 compared with one search; {gain['better']} "
                   f"questions better, {gain['worse']} worse.\n")
     hard = load("step6_difficult_test_exact")
     if hard:
         r = hard["table"][0]
         table += (f"- **Difficult questions** (step 6): {r['right']} of {r['questions']} answered right, {r['wrong']} wrong, {r['unanswered']} times "
-                  "\"I don't know\" although there is an answer. Written and\n  checked by language models, not by people.\n")
+                  "\"I don't know\" although there is an answer. Written and\n  checked by language models, without human annotation.\n")
     start, end = "<!-- results:start (scripts/make_report.py) -->\n", "<!-- results:end -->"
     text = (ROOT / "README.md").read_text()
     before, rest = text.split(start)

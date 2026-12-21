@@ -17,7 +17,7 @@ SOURCES = {
             ["wixqa_expertwritten/test.jsonl", "wix_kb_corpus/wix_kb_corpus.jsonl"]),
     "german": ("DiscoResearch/germanrag", "dcaafc4bf5b44c96a1ced56c0a7d42da5a3a2c45", ["germanrag.jsonl"]),
 }
-# answers with human marks, to check the judge (step 5a); fixed version on GitHub
+# answers with human annotations, to check the judge (step 5a); fixed version on GitHub
 RAGTRUTH = ("https://raw.githubusercontent.com/ParticleMedia/RAGTruth/c103204b9ce28d6bbad859304bf30de72b8ed8fe/dataset/",
             ["source_info.jsonl", "response.jsonl"])
 
@@ -56,8 +56,8 @@ def german_passages() -> tuple[dict, dict]:
 
 
 def ragtruth_answers() -> list[dict]:
-    """RAGTruth, only its question answering part and only complete answers. "supported" is the human mark: False if
-    people marked any part of the answer as not in the passages or against them."""
+    """RAGTruth, only its question answering part and only complete answers. "supported" is the human annotation: False if
+    the annotators labelled any part of the answer as not in the passages or against them."""
     url, files = RAGTRUTH
     sources, answers = (read_jsonl(fetch(url + file, RAW / "ragtruth" / file)) for file in files)
     info = {s["source_id"]: s["source_info"] for s in sources if s["task_type"] == "QA"}

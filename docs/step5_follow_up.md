@@ -25,8 +25,8 @@ chat of another role. Chats are kept only in memory and are gone after a restart
 
 ## Result
 
-Follow-up questions about the invented demo documents, asked in their chat and alone. Claude Opus 5.5 wrote the questions and the
-expected facts before the first run; simple patterns check the answers, no model and no person.
+Follow-up questions about the invented demo documents, asked in their chat and alone. Claude Opus 5.5 (high) wrote the questions and the
+expected facts before the first run; simple patterns check the answers, without a model and without human evaluation.
 
 | Questions | Right in the chat | Right when asked alone | Right document found, in the chat | Alone |
 |---|---|---|---|---|
@@ -44,7 +44,7 @@ Data: `results/step5d_follow_up_tune.json`, `results/step5d_follow_up_test.json`
 While using the app, the author asked "Wann hat die Kantine geöffnet?" (When is the canteen open?) and then "un im freitag?" ("and on
 friday?" with typing mistakes). The model only corrected the typing to "Und am Freitag?" and left out the canteen, so nothing was found.
 
-`follow_up_v2` says that a question without a topic must get the topic of the chat. Claude Opus 5.5 wrote it, and 38 new questions before
+`follow_up_v2` says that a question without a topic must get the topic of the chat. Claude Opus 5.5 (high) wrote it, and 38 new questions before
 its first run: short ones, typing mistakes, a change of language, and new topics. Each new question was asked three times.
 
 | Questions | `follow_up_v1` (in use) | `follow_up_v2` |

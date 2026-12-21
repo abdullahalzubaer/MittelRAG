@@ -1,4 +1,4 @@
-# MittelRAG: company document search that blocks its own bad updates
+# MittelRAG: A RAG Assistant with Access Control for Small and Mid-Sized Companies
 
 *Mittelstand* (German small and mid-sized companies) + *RAG*. An end-to-end prototype: a search assistant for company
 documents with agentic search (the language model decides whether to search again), its evaluation, and a release gate
@@ -35,7 +35,7 @@ answer. So v1.1 stays live.*
 | 3 | Policy tagging: who may read what | [`step3_policy_tagging.md`](docs/step3_policy_tagging.md), [`step3_labels.md`](docs/step3_labels.md) | [`03_policy_tagging.py`](scripts/03_policy_tagging.py), [`03a_compare_taggers.py`](scripts/03a_compare_taggers.py), [`03b_try_roles.py`](scripts/03b_try_roles.py), [`03c_check_documents.py`](scripts/03c_check_documents.py) |
 | 4a | Which search finds the right document | [`step4_search.md`](docs/step4_search.md) | [`04a_search_benchmark.py`](scripts/04a_search_benchmark.py) |
 | 4b | Web page: ask questions in four roles, add a document, see the results | [`step3_policy_tagging.md`](docs/step3_policy_tagging.md#documents-added-in-the-browser) | [`service.py`](src/mittelrag/service.py), [`uploads.py`](src/mittelrag/uploads.py), [`04b_save_answers.py`](scripts/04b_save_answers.py) |
-| 5a | Can a language model mark the answers? | [`step5_judge.md`](docs/step5_judge.md) | [`05a_judge_supported.py`](scripts/05a_judge_supported.py), [`05a_judge_correct.py`](scripts/05a_judge_correct.py) |
+| 5a | Can a language model evaluate the answers? | [`step5_judge.md`](docs/step5_judge.md) | [`05a_judge_supported.py`](scripts/05a_judge_supported.py), [`05a_judge_correct.py`](scripts/05a_judge_correct.py) |
 | 5b | Which language model answers best | [`step5_answers.md`](docs/step5_answers.md) | [`05b_answers.py`](scripts/05b_answers.py), [`05b_judge.py`](scripts/05b_judge.py) |
 | 5c | One search or agentic search | [`step5_agentic.md`](docs/step5_agentic.md) | [`05c_agentic.py`](scripts/05c_agentic.py) |
 | 5d | Follow-up questions | [`step5_follow_up.md`](docs/step5_follow_up.md) | [`05d_follow_up.py`](scripts/05d_follow_up.py) |
@@ -49,6 +49,7 @@ Also: [`RESEARCH.md`](RESEARCH.md) (questions, data, limitations), [`PROGRESS.md
 
 ## Results so far
 
+Questions from three public datasets: EnterpriseRAG-Bench (company documents), WixQA (help pages) and GermanRAG (German).
 Search: recall@10 (share of the correct documents among the first 10 found) on the test questions.
 
 <!-- results:start (scripts/make_report.py) -->
@@ -62,15 +63,16 @@ Search: recall@10 (share of the correct documents among the first 10 found) on t
 | Hybrid, Qwen3-4B, reranker (**used**) | 89.0 % | 83.6 % | 100.0 % | 90.0 % | 87.5–92.4 % |
 | Hybrid, Octen-8B, reranker | 89.4 % | 86.0 % | 100.0 % | 91.1 % | 88.6–93.4 % |
 
-- **Access rights** (step 3): 21 of 25 documents labelled correctly, 4 too strict, 0 leaks, 25 of 25 hidden secrets found.
-  The correct labels were written by an AI assistant; no person checked them.
-- **Judge** (step 5a): `gpt-oss-120b` agrees with people for 83 % of 150 public answers (Cohen's kappa 0.67),
-  similarity with a threshold for 70 %.
+- **Access rights** (step 3): 21 of 25 documents labelled correctly, 4 too strict, 0 leaks, 25 of 25 hidden secrets found (documents of EnterpriseRAG-Bench).
+  The correct labels were written by an AI assistant, without human verification.
+- **Judge** (step 5a): `gpt-oss-120b` agrees with the human annotations for 83 % of 150 answers of RAGTruth (Cohen's kappa 0.67),
+  similarity with a threshold for 70 %. RAGTruth holds answers of other language models and tests only the judges.
+  Both judges together, as used: they agree on 130 of 150 answers, and on these with the human annotations for 87 %.
 - **Answers** (step 5b): `qwen38-27b` gives 248 right, 45 wrong and 57 uncertain answers to 420 questions
-  and says "I don't know" 70 times although there is an answer. Marked by two language models, not by people.
+  and says "I don't know" 70 times although there is an answer. Evaluated by two language models, without human evaluation.
 - **Agentic search** (step 5c): +2.6 points of 100 compared with one search; 10 questions better, 2 worse.
 - **Difficult questions** (step 6): 76 of 93 answered right, 3 wrong, 9 times "I don't know" although there is an answer. Written and
-  checked by language models, not by people.
+  checked by language models, without human annotation.
 <!-- results:end -->
 
 Method and limits: [technical report](technical_report/technical_report.pdf).

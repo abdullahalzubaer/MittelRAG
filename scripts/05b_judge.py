@@ -1,9 +1,9 @@
-"""Step 5b, part 2: two judges mark the answers of 05b_answers.py, and the rule below chooses the language model.
+"""Step 5b, part 2: two judges evaluate the answers of 05b_answers.py, and the rule below chooses the language model.
 
     .venv/bin/python scripts/05b_judge.py --split tune     # all six models; choose here
     .venv/bin/python scripts/05b_judge.py --split test     # all six models, once; changes no choice
 
-The rule, fixed before the first mark:
+The rule, fixed before the first evaluation:
 1. Each question gives a model points:
    +1  right: both judges call the answer correct, or the model says "I don't know" and there is no answer
     0  uncertain (the judges disagree or a reply is unreadable), or "I don't know" although there is an answer
@@ -76,6 +76,9 @@ def main():
                "no_answer_exists": sum(not q["answerable"] for q in questions.values()),
                "no_answer_noticed": sum(not mine[i]["answered"] for i, q in questions.items() if not q["answerable"]),
                "judged": len(judged),
+               # "I don't know" although there is an answer, but a correct document was among the passages: the model was too careful
+               "silent_with_document": sum(not a["answered"] and questions[a["id"]]["answerable"] and any(
+                   d in p["path"] for d in questions[a["id"]]["gold_docs"] for p in questions[a["id"]]["passages"]) for a in mine.values()),
                # an answer counts as unsupported only if both judges say so
                "unsupported": round(metrics.mean([set(marks(a, "supported")) == {False} for a in judged]), 4),
                "median_seconds": round(float(np.median([a["seconds"] for a in mine.values()])), 1),

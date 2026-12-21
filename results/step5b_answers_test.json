@@ -1,5 +1,5 @@
 {
- "date": "2026-12-19",
+ "date": "2026-12-20",
  "split": "test",
  "questions": 420,
  "answer_prompt": "answer_v1",
@@ -26,6 +26,7 @@
    "no_answer_exists": 49,
    "no_answer_noticed": 42,
    "judged": 363,
+   "silent_with_document": 6,
    "unsupported": 0.0441,
    "median_seconds": 4.3,
    "points_by_dataset": {
@@ -54,6 +55,7 @@
    "no_answer_exists": 49,
    "no_answer_noticed": 49,
    "judged": 301,
+   "silent_with_document": 64,
    "unsupported": 0.0033,
    "median_seconds": 1.4,
    "points_by_dataset": {
@@ -82,6 +84,7 @@
    "no_answer_exists": 49,
    "no_answer_noticed": 46,
    "judged": 312,
+   "silent_with_document": 55,
    "unsupported": 0.0256,
    "median_seconds": 1.0,
    "points_by_dataset": {
@@ -110,6 +113,7 @@
    "no_answer_exists": 49,
    "no_answer_noticed": 49,
    "judged": 283,
+   "silent_with_document": 82,
    "unsupported": 0.0141,
    "median_seconds": 1.2,
    "points_by_dataset": {
@@ -138,6 +142,7 @@
    "no_answer_exists": 49,
    "no_answer_noticed": 38,
    "judged": 351,
+   "silent_with_document": 18,
    "unsupported": 0.0057,
    "median_seconds": 1.5,
    "points_by_dataset": {
@@ -166,6 +171,7 @@
    "no_answer_exists": 49,
    "no_answer_noticed": 28,
    "judged": 302,
+   "silent_with_document": 59,
    "unsupported": 0.1788,
    "median_seconds": 0.5,
    "points_by_dataset": {

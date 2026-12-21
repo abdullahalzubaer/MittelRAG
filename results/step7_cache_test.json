@@ -1,0 +1,10 @@
+{
+ "date": "2026-12-20",
+ "about": "Why chance looked too small in the release gate: the model servers kept results and sent them again. Values as measured and recorded in docs/step7_release_gate.md; no new run.",
+ "questions": 12,
+ "requests_per_question": 4,
+ "differ_with_stored_results": {"reranker": 0, "embeddings": 0},
+ "differ_with_fresh_results": {"reranker": 9, "embeddings": 2},
+ "results_kept_seconds": {"still_stored_after": 590, "new_after": 620},
+ "chance_before_fix": 1
+}

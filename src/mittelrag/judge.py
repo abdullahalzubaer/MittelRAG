@@ -1,4 +1,4 @@
-"""A language model marks answers: are they supported by the passages, and do they agree with the known answer?
+"""A language model evaluates answers: are they supported by the passages, and do they agree with the known answer?
 
 The judge is never told which model wrote an answer. The cheap comparison method (baseline) is similarity: the meaning
 of two texts as vectors, with a threshold.
@@ -19,7 +19,7 @@ SUPPORTED_PROMPT, CORRECT_PROMPT = "judge_supported_v2", "judge_correct_v1"
 EMBEDDING = "Qwen/Qwen3-Embedding-4B"
 MAX_TOKENS = 6000  # enough to reason first; cuts off a reply that never ends
 # name in the results: model and options. DeepSeek's reasoning did not end within 6,000 tokens for 9 of the first 12
-# answers, so it marks without reasoning. gpt-oss always reasons.
+# answers, so it judges without reasoning. gpt-oss always reasons.
 JUDGES = {
     "gpt-oss-120b": ("gpt-oss-120b", {}),
     "DeepSeek-V4-Flash": ("deepseek-ai/DeepSeek-V4-Flash-0731", {"chat_template_kwargs": {"thinking": False}}),
@@ -100,7 +100,7 @@ def mark_answers(file: Path, questions: dict[str, dict], answers: list[dict], pa
 
 
 def outcome(answerable: bool, answered: bool, marks: list[bool | None]) -> str:
-    """Right, wrong, uncertain or unanswered, from the "correct" marks of both judges."""
+    """Right, wrong, uncertain or unanswered, from the "correct" judgements of both judges."""
     if not answered:
         return "unanswered" if answerable else "right"
     if not answerable:

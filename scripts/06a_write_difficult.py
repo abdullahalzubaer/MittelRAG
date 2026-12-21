@@ -13,7 +13,7 @@ For "language", "unclear" and the hidden instructions, the tester changes a ques
 step 5, or the document that answers it. So the correct answer is known, and a failure comes from the change. Changed
 validation questions stay validation questions, the same for test.
 
-A reviewer (Claude Opus 5.5, not a person) read all questions; questions/difficult_review.json holds the rejected ones with the
+A reviewer (Claude Opus 5.5, not a human annotator) read all questions; questions/difficult_review.json holds the rejected ones with the
 reason. Writes questions/difficult.json (questions and changed documents).
 """
 

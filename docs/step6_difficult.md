@@ -27,7 +27,7 @@ A language model, the *tester* (DeepSeek-V4-Flash), wrote them. It is neither th
   step 5. Only one thing is changed, so a failure comes from this change.
 - **Checks:** for "two documents", the quotes must stand word for word in the right document. For "no answer", two other
   models must find no answer in the document and in the 20 best passages of the knowledge base.
-- **Review:** Claude Opus 5.5 read all questions and rejected 15 (`questions/difficult_review.json`). **No person checked them.**
+- **Review:** Claude Opus 5.5 (high) read all questions and rejected 15 (`questions/difficult_review.json`). **There was no human verification.**
 - The changed documents are in a copy of the knowledge base, so the real one stays clean.
 
 ## Results

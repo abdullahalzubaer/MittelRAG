@@ -3,10 +3,10 @@
     .venv/bin/python scripts/05a_judge_correct.py --page      # 40 answers as a page: runs/05a_judge/mark.html
     .venv/bin/python scripts/05a_judge_correct.py --score     # compares the marks in questions/judge_marks.json
 
-The marks come from Claude Opus 5.5, not from a person (see the note in the file). The page is kept so that a person can
-mark the same answers later: put {key: {"correct": true, "doubtful": false}} into the same file.
+The annotations come from Claude Opus 5.5, not from a human annotator (see the note in the file). The page is kept so that a person can
+annotate the same answers later: put {key: {"correct": true, "doubtful": false}} into the same file.
 
-The answers come from the validation questions of step 5b (05b_answers.py). The main judge marks them first; the page
+The answers come from the validation questions of step 5b (05b_answers.py). The main judge evaluates them first; the page
 shows 20 that it calls correct and 20 that it calls not correct, mixed, without saying so. Otherwise nearly all of them
 could be correct, and we would not see whether the judge notices mistakes. German texts get an English translation.
 """

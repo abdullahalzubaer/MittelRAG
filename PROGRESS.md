@@ -42,10 +42,10 @@ What is done, what is open, what needs a decision, and why each step exists. Que
   benchmarks of step 5 decide which model and which version it uses in the end.
 
 **5. Evaluation and LLM judge**
-- *What:* measures how often the answers are correct. Two language models (the judges) mark the answers; no person marks
-  them.
-- *Can we trust the judges?* "Is it supported by the passages?" was compared with the marks of people in a public dataset
-  (RAGTruth, 150 test answers). "Is it correct?" was compared with 40 marks by Claude Opus 5.5, **not by a person**.
+- *What:* measures how often the answers are correct. Two language models (the judges) evaluate the answers; there is no
+  human evaluation.
+- *Can we trust the judges?* "Is it supported by the passages?" was compared with the human annotations of a public dataset
+  (RAGTruth, 150 test answers). "Is it correct?" was compared with 40 annotations by Claude Opus 5.5 (high), **not by a human annotator**.
 - *Why:* nobody can read hundreds of answers after every change, but an automatic judge must first earn our trust.
 - *Order:* check the judge (5a), compare the language models with the same passages (5b), then one search against
   several with the best model (5c). The winners go into the web service.
@@ -67,7 +67,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 **8. Docker, automatic checks on GitHub**
 - *What:* packs the system so that it runs anywhere, and checks every code change automatically: tests, keys uploaded by mistake, known
-  security holes, and whether the app starts and keeps the access rights. The release gate is started by hand, as it needs the keys.
+  security holes, and whether the app starts and keeps the access rights. The release gate is still started manually.
 - *Why:* mistakes should be found before users see them, not after.
 
 **9. Monitoring**
@@ -86,6 +86,8 @@ What is done, what is open, what needs a decision, and why each step exists. Que
   - *What:* people sign in, and the assistant reads their role from the login instead of from the menu on the page.
   - *Why:* today the role is only a claim: anyone can choose "managing director". That is fine for a demo on one laptop
     with invented documents, but not for real ones.
+- **Automatic start of the release gate** — *What:* it starts when a model or a prompt changes, and also covers the search, which it cannot compare yet. *Why:* today it is started
+  manually, so somebody has to remember it.
 - **Scanned pages** — *What:* read the text in pictures of pages with OCR (for example Tesseract, with its German language file). *Why:* many
   older company documents exist only as scans. *To measure first:* how many words and numbers are read wrongly, because a wrong number
   gives a wrong answer.
@@ -104,6 +106,13 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 ## Log (latest; older entries in `docs/log.md`)
 
+### 2026-12-21
+
+- **Report, third review by the author (10)** — clearer evaluation setup (judges, baseline, both judges together), a table of the four rules of
+  the release gate, an appendix on the use of validation and test data, and a plan for a less careful model as future work. New in the
+  results: both judges together (87.4 % on the 130 answers where they agree), and silent answers although a correct document was found.
+  Corrected: the release gate cannot compare two ways of searching yet. The results page shows the same.
+
 ### 2026-12-20
 
 - **Slow reranker (4)** — its server needed 19 seconds and more. The page now continues without it after 3 seconds and says so. See D5 in
@@ -112,7 +121,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
   (`src/mittelrag/word.py`). New example: `examples/parking_rules.docx`. Scanned pages are still not read.
 - **Report, second review by the author (10)** — Section 2 starts with an overview and follows the new Figure 1 (seven numbered parts); a
   picture of the web page; models, exact search, RRF and validation questions explained; recall@10 named everywhere.
-- **Report after a review by the author (10)** — new: the prompts as an appendix, Cohen's kappa of the judges (0.67 with people, 0.51 with each other),
+- **Report after a review by the author (10)** — new: the prompts as an appendix, Cohen's kappa of the judges (0.67 with human annotators, 0.51 with each other),
   the length of the documents, a table of the points, and data, ground truth and judges in the captions. The page names the judges.
 - **Second instruction for follow-up questions (5d)** — tried, not released. It repairs "un im freitag?" ("and on friday?" with typing
   mistakes), but adds the old topic to new questions: validation 45 against 37 of 48, test 55 against 62 of 66. The app did not change.

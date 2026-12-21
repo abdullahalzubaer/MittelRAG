@@ -21,7 +21,7 @@ first search ─► model: is something missing? ── no ──► answer
 ## How it was compared
 
 - Both ways use the same questions, the same model (`qwen38-27b`) and the same first search, and the points and judges of
-  [step 5b](step5_answers.md). No person marked the answers.
+  [step 5b](step5_answers.md). There was no human evaluation.
 - If the model asks for no further search, the answer is the same one. So a difference can only come from more searches.
 
 ## Result on the validation questions (180)
@@ -73,7 +73,7 @@ the limit was reached. A menu switches back to one search.
 
 **W1. Few questions change:** 12 of 420 on the test. The gain is real but small.
 
-**W2. It does not help a model that is too careful.** In three cases that we read, the answer stood in the first passage, and the
+**W2. It does not help a model that is too careful.** In three cases read by Claude Opus 5.5 (high) (not a human annotator), the answer stood in the first passage, and the
 model still said "I don't know". That needs better instructions (step 7).
 
 **W3. A role that may not read the answer waits longer**, because the model searches again in vain, about 4 to 8 seconds.

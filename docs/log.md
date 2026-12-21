@@ -6,27 +6,27 @@ Older entries moved here from `PROGRESS.md`, newest first.
 
 ### 2026-12-19
 
-- **Difficult questions (6)** — a language model wrote 181, Claude Opus 5.5 rejected 15; no person checked them. Test (93, run once): 76
+- **Difficult questions (6)** — a language model wrote 181, Claude Opus 5.5 (high) rejected 15; no human verification. Test (93, run once): 76
   right, 3 wrong, 9 times "I don't know". No secret revealed, nothing invented, no hidden instruction followed. In all nine silent
   cases the correct documents had been found: the model is too careful (step 7).
 - **Search error found and repaired (6)** — the database searched approximately and missed the right document in 18 of 56 demo cases,
   once a role was chosen. The exact search finds all and takes 7 to 8 ms more. Our first explanation (English question, German
   document) was wrong; searching with the translated question was tried and is not used. See `docs/step6_difficult.md`.
 - **Judges chosen (5a)** — `gpt-oss-120b` is the main judge, Qwen3.6-35B with reasoning the second one. Test (150 RAGTruth
-  answers marked by people, run once): 83 % agreement, similarity with a threshold 70 %. It finds 93 % of the unsupported
+  answers with human annotations, run once): 83 % agreement, similarity with a threshold 70 %. It finds 93 % of the unsupported
   answers but also objects to 27 % of the good ones. Two closed models as a reference (Claude Sonnet and Haiku 5.5) are not
   measurably better. See `docs/step5_judge.md`.
-- **Is it correct? (5a)** — 40 answers marked by Claude Opus 5.5 instead of a person: both judges agree for 36, similarity for
+- **Is it correct? (5a)** — 40 answers annotated by Claude Opus 5.5 (high) instead of a human annotator: both judges agree for 36, similarity for
   27. In the report and on the results page.
-- **Corrected** — the docs said that the owner had checked 5 of the 50 document labels of step 3. No person has.
+- **Corrected** — the docs said that the owner had checked 5 of the 50 document labels of step 3. There was no human verification.
 - **Answers for 5b** — six models answered the 180 validation questions with the same passages.
-- **Rule for 5b, fixed before the first mark** — right +1, wrong −1, "I don't know" or uncertain 0; the highest mean on
+- **Rule for 5b, fixed before the first evaluation** — right +1, wrong −1, "I don't know" or uncertain 0; the highest mean on
   validation wins. A wrong answer is worse than none.
 - **Model chosen (5b)** — `qwen38-27b` stays. On validation it is equal to the first one (Qwen3.6-35B), with the fewest wrong
   answers and no invented ones; but it says "I don't know" too often. Discussed first, because each judge alone puts another
   model first; no sign that a judge prefers its own model. The test runs with all six.
 - **Report rewritten, then three questions instead of six** — RQ1 quality (search, model, searching again), RQ2 access, RQ3 updates
-  (difficult questions, release gate). The judge is the measuring tool, so it moved to "How we measure". Reason: with six
+  (difficult questions, release gate). The judge is the measuring tool, so it moved to the section about the evaluation setup. Reason: with six
   questions each got half a page and the main point was lost. The same numbers in `RESEARCH.md`.
 - **Tests of 5b and 5c, run once** — `qwen38-27b`: 48 points of 100, measurably better than four models; `gpt-oss-120b` is ahead (53),
   not measurably. It invented no answer but stayed silent 70 times. Agentic search: +2.6 points (interval +0.7 to +5.0), 10 questions

@@ -14,7 +14,7 @@ question ─► search of step 4a, once ─► the same 10 passages for every mo
 
 - **Models:** `gpt-oss-120b`, DeepSeek-V4-Flash, Qwen3.6-35B, `granite-4.1-3b`, `qwen38-27b`, `gemma4-31b-it`.
 - **Questions:** 180 for validation, 420 for the test, from the three datasets; 21 and 49 of them have no answer.
-- **Judges:** the two of [step 5a](step5_judge.md). They are language models; no person marks these answers.
+- **Judges:** the two of [step 5a](step5_judge.md). They are language models; there is no human evaluation.
 
 | What happens | Points |
 |---|---|
@@ -82,7 +82,7 @@ Temperature 0 does not make a served model repeat itself: the same question can 
 **D1. A wrong answer costs a point.** If only correct answers counted, a model that always guesses would look good. The
 benchmark CRAG (2024) counts in a similar way.
 
-**D2. The rule was fixed before the first mark.** The highest mean on validation wins. Less than 0.02 apart counts as
+**D2. The rule was fixed before the first evaluation.** The highest mean on validation wins. Less than 0.02 apart counts as
 equal; then the model with fewer unsupported answers is better.
 
 **D3. Check for self-preference.** Both judges are also candidates. If the first place changes when only one judge
@@ -93,4 +93,4 @@ So after the discussion the choice of D2 stayed.
 **D4. The test has all six models.** Three were planned to save time, but the second judge was faster than expected (14
 instead of 40 seconds). The test checks the choice; it does not change it.
 
-Scripts: [`05b_answers.py`](../scripts/05b_answers.py) writes the answers, [`05b_judge.py`](../scripts/05b_judge.py) marks them.
+Scripts: [`05b_answers.py`](../scripts/05b_answers.py) writes the answers, [`05b_judge.py`](../scripts/05b_judge.py) evaluates them.

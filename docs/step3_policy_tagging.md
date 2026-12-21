@@ -65,7 +65,7 @@ was used to improve the prompts and choose the model, the other half was used on
 | qwen38-27b, reasoning in both looks | 19 | 6 | 0 | 25 |
 | gpt-oss-120b, reasoning in both looks | 14 | 11 | 0 | 24 |
 
-All 4 documents that are too strict had been marked as doubtful when they were labelled, before any model saw them.
+All 4 documents that are too strict had been annotated as doubtful when they were labelled, before any model saw them.
 
 **2. Four roles ask the same questions** (`scripts/03b_try_roles.py`). 20 invented demo documents, 4 for each row of the
 first table, in English and German. All 20 got the correct label, and every role found exactly what the table says.
@@ -116,8 +116,10 @@ only, so management could have read a personal document.
 **W1. A small test.** 25 documents and 25 secrets in the final half, only 5 of these documents confidential. "No leaks in
 our test" does not mean that there are never any.
 
+Only three models were tested for the labels; another one could be better.
+
 **W2. The labels and the secrets were written by an AI assistant.** The owner of this project looked through the 60 short
-texts briefly and changed one label; no person checked the 50 documents. Real documents from a company could be harder.
+texts briefly and changed one label; the 50 documents had no human verification. Real documents from a company could be harder.
 
 **W3. The groups are simple.** Four roles for the whole company; a real one has departments, projects and people on
 leave. Where a company already manages access rights, this should come on top: "this file is open to all staff and

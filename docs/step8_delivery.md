@@ -71,9 +71,10 @@ one laptop. It also runs every Monday, because new security holes become known w
 **Does the check really notice a mistake?** We put the salary into the saved answer of the employee on purpose: the check failed, as it must.
 
 **What it does not do**
-- **The release gate (step 7) is started by hand.** It needs the keys for the models, and they should not be on GitHub.
+- **The release gate (step 7) is still started manually.** It is needed only when the model or the prompt changes. It cannot compare two
+  ways of searching yet. Future work: it starts automatically, and also covers the search.
 - The check of the app runs without models and documents, so it uses the saved answers. It tests the app, not how good the answers are.
-- 10 of the 135 tests need the datasets and are skipped there; they run on the laptop.
+- 10 of the 144 tests need the datasets and are skipped there; they run on the laptop.
 - `pillow` is still installed on the laptop for the plots. The new version needs Python 3.11 or later, and this project uses 3.10, which no
   longer gets security updates since October 2026. **Moving to a newer Python is open.**
 - The operating system inside the package is not checked.
