@@ -145,3 +145,4 @@ def test_about_counts_the_documents(monkeypatch):
     result = client.get("/about").json()
     assert [(s["name"], s["documents"]) for s in result["sources"]] == [("Slack", 2), ("Demo documents", 1)]
     assert {q["role"] for q in result["questions"]} <= {"all", "employee", "hr", "management", "managing director"}
+    assert all(s["source"] and s["text"] for s in result["samples"]) and all(q["answer"] for q in result["benchmark_questions"])

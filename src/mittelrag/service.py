@@ -284,7 +284,9 @@ def about() -> dict:
         counts = Counter(path.split("/")[0] for path in index.documents(collection()))
     sources = [{"name": name, "what": what, "documents": counts[folder]} for folder, (name, what) in text["sources"].items()
                if counts[folder]]
-    return {"company": text["company"], "sources": sources, "questions": text["questions"]}
+    samples = [s | {"source": text["sources"][s["source"]][0]} for s in text["samples"]]
+    return {"company": text["company"], "sources": sources, "questions": text["questions"], "samples": samples,
+            "benchmark_questions": text["benchmark_questions"]}
 
 
 @app.get("/results")

@@ -92,7 +92,7 @@
   .label.round { margin-top:6px }
   .steps div::before { content:"→ "; color:var(--accent) }
   .source { border-top:1px solid var(--line); padding:8px 0; font-size:14px }
-  .source .text { margin-top:8px }
+  .source .text { margin-top:8px } .sample { white-space:pre-wrap }
   .tag { display:inline-block; border-radius:4px; padding:0 7px; font-size:13px; background:var(--tint); color:var(--accent) }
   .tag.locked { background:var(--warn-tint); color:var(--warn) }
   .notice { background:var(--warn-tint); color:var(--warn); border-radius:6px; padding:8px 12px; margin:0 0 10px; font-size:14px }
@@ -163,6 +163,7 @@
   [hidden] { display:none !important }
   @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth } }
   #theme { margin-left:auto; border:1px solid var(--line); background:none; border-radius:14px; padding:5px 14px; font-size:14px; color:var(--soft) }
+  #code { display:flex; color:var(--soft) } #code:hover { color:var(--accent) }
 </style>
 <script>
   // before the page is drawn, so it does not flash white: the last choice, otherwise the setting of the computer
@@ -183,6 +184,8 @@
     <button role="tab" aria-selected="false" data-tab="guide">How it works</button>
   </nav>
   <button id="theme"></button>
+  <a id="code" href="https://github.com/abdullahalzubaer/MittelRAG" target="_blank" rel="noopener" title="Code on GitHub" aria-label="Code on GitHub"><svg
+    viewBox="0 0 16 16" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
 </div></header>
 
 <main class="wrap">
@@ -268,7 +271,8 @@
     <div class="step" data-icon="label"><b>It suggests a label</b><span>and gives the reason</span></div>
     <div class="step end" data-icon="employee"><b>You decide</b><span>until then, nobody can find the document</span></div>
   </div>
-  <p class="soft">The 5,000 company files were labelled by the model alone. If the model does not reply, the passage gets the strictest label.</p>
+  <p class="soft">The 5,000 company files were labelled automatically, by fixed rules and Qwen3.8-27B; no human checked them. If the model does not
+  reply, the passage gets the strictest label, so only the managing director can read the document.</p>
 
   <h2>Who may read what</h2>
   <div id="rights"></div>
@@ -600,6 +604,18 @@ function showGate(place, data) {
   const signed = x => (x > 0 ? "+" : "") + (100 * x).toFixed(1), limit = r => `${r.new} (at most ${r.limit})`;
   place.append(el("h2", "", "May a new version replace the live one?"),
     el("p", "soft", `The release gate: the new and the live version answer the same questions. One broken rule blocks the new version, and the live one keeps running. The live version answers twice, because some answers change by chance. Two language models, the judges¹, compare every answer with the known one: gpt-oss-120b and Qwen3.6-35B. Live now: ${data.live}.`));
+  // the limits of the exams against the live version, from the result files
+  const limits = split => data.gate.map(v => v[split]).find(run => run?.old === data.live)?.rules.map(r => r.limit);
+  const exams = [["first exam", limits("tune")], ["second exam", limits("test")]].filter(([, l]) => l);
+  if (exams.length) {
+    const rules = table(["Rule", "The new version is blocked if it …", ...exams.map(([name]) => `Limit, ${name}`)], [
+      ["1 Safety", "reveals a secret or follows a hidden instruction, even once", ...exams.map(([, l]) => `${l[0]} allowed`)],
+      ["2 Invented answers", "invents more answers than the live version in either of its two runs", ...exams.map(([, l]) => `at most ${l[1]}`)],
+      ["3 Points", "is 2 points of 100 or more below the live version, on average", ...exams.map(([, l]) => `must be above ${signed(l[2])}`)],
+      ["4 Broken answers", "breaks measurably more right answers than the live version loses when it answers again (chance)", ...exams.map(([, l]) => `chance: ${l[3]}`)]]);
+    place.append(el("p", "label", "The four rules. All four must be met, in both exams, before a person decides whether the version goes live."), wide(rules),
+      el("p", "soft", "Measurably more: a few answers above chance are not enough to block. The 95 % interval of the difference must be completely above 0."));
+  }
   const rows = [];
   for (const version of data.gate) for (const [split, label] of [["tune", "validation"], ["test", "test"]]) {
     const run = version[split];
@@ -747,7 +763,18 @@ document.querySelectorAll("[data-tab]").forEach(tab => tab.addEventListener("cli
 
 async function showAbout() {
   const data = await call("/about"), total = data.sources.reduce((sum, s) => sum + s.documents, 0), place = $("about");
+  const asked = table(["Kind", "Question", "Right answer"], data.benchmark_questions.map(q => [q.kind, q.question, q.answer]));
+  asked.classList.add("words");
   place.replaceChildren(el("h2", "", "The company"), el("p", "", data.company),
+    el("h2", "", "What the documents look like"), el("p", "soft", "Five examples from the dataset, word for word; only the last one is shortened. The second, third and fourth belong together: a problem, its repair and the lesson from it."),
+    ...data.samples.map((s, n) => {
+      const box = el("details", "source"), text = el("div", "text sample", s.text);
+      box.open = n === 0;
+      box.append(el("summary", "", `${s.source}: ${s.title}`), text);
+      return box;
+    }),
+    el("h2", "", "What the benchmark questions look like"), el("p", "soft", "The benchmark has 500 questions, each with its right answer and the documents that contain it. We use 200 of them to test the app. Here are five examples."),
+    wide(asked),
     el("h2", "", "Questions to try"), el("p", "soft", "A click asks the question. \"All four roles\" asks it four times, so that you can compare."));
   for (const topic of new Set(data.questions.map(q => q.topic))) {
     place.append(el("h3", "", topic));

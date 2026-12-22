@@ -96,7 +96,7 @@ Code, texts and invented documents: [MIT](LICENSE). Parts of public datasets kee
 
 | Dataset | Licence | Where in this repository |
 |---|---|---|
-| EnterpriseRAG-Bench, © 2026 DanswerAI, Inc. | MIT | `web/saved_answers.json`, `questions/difficult.json`, questions and answers in `results/step7_gate_*.json` |
+| EnterpriseRAG-Bench, © 2026 DanswerAI, Inc. | MIT | `web/saved_answers.json`, `questions/difficult.json`, `questions/about_documents.json`, questions and answers in `results/step7_gate_*.json` |
 | WixQA, Wix.com AI Research | MIT | questions and answers in `results/step7_gate_*.json` |
 | [GermanRAG](https://huggingface.co/datasets/DiscoResearch/germanrag), DiscoResearch, from GermanDPR | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `questions/german_unanswerable.json` (selected, with our checks), questions and answers in `results/step7_gate_*.json` (ids `ger_`) |
 | RAGTruth, © 2023 Particle Media | MIT | only results, no texts |
