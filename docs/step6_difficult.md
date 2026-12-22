@@ -4,7 +4,7 @@
 
 **Status:** done. The service uses the exact search of the database since this step.
 
-**Why:** the questions of the public datasets are mostly clear and written by people who know the documents. Real users write
+**Why:** the questions of the public datasets are mostly clear and fit the documents well. Real users write
 short questions with typing errors, in another language, or ask for things they may not see. We want to find such weak points
 before the users do.
 
