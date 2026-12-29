@@ -9,7 +9,7 @@ be released.
 
 | # | Question | Steps | Measured by |
 |---|---|---|---|
-| RQ1 Quality | How should an assistant search and answer so that its answers are correct? | 4a search, 5b language model, 5c agentic search, 5d follow-up questions | recall@10, MRR@10; points (right +1, wrong −1, "I don't know" or uncertain 0), compared question by question; time |
+| RQ1 Quality | How should an assistant search and answer so that its answers are correct? | 4a search, 5b language model, 5c agentic RAG, 5d follow-up questions | recall@10, MRR@10; points (right +1, wrong −1, "I don't know" or uncertain 0), compared question by question; time |
 | RQ2 Access | Can a language model label documents by who may read them, without leaks? | 3 labels | leaks and too strict labels on 50 documents, 50 hidden secrets found |
 | RQ3 Updates | Can automatic tests find weak points and stop a worse version before users see it? | 6 difficult questions, 7 release gate | weak points found and repaired; worse versions blocked, good versions let through |
 

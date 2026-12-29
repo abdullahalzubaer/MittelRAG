@@ -64,7 +64,7 @@ def new_searches(question: str, searches: list[str], passages: list[dict], model
 
 
 def find_again(question: str, passages: list[dict], model: str, search_for) -> tuple[list[dict], list[list[str]]]:
-    """Agentic search: starts with the passages of the first search; search_for(text) finds more, best first. Returns all
+    """Agentic RAG: starts with the passages of the first search; search_for(text) finds more, best first. Returns all
     passages and the additional searches of each round. Stops if the model wants no new search, at the latest after
     ROUNDS rounds."""
     searches, passages, rounds = [question], list(passages), []

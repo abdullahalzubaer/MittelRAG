@@ -1,16 +1,16 @@
 # MittelRAG: A RAG Assistant with Access Control for Small and Mid-Sized Companies
 
 *Mittelstand* (German small and mid-sized companies) + *RAG*. An end-to-end prototype: a search assistant for company
-documents with agentic search (the language model decides whether to search again), its evaluation, and a release gate
+documents with agentic RAG (the language model decides whether to search again), its evaluation, and a release gate
 that blocks worse versions. All documents shown are invented or public.
 
-![One question, asked in four roles: only HR and the managing director see the salary](docs/images/roles.png)
+![One question, asked in four roles: only HR and the managing director see the salary](docs/images/four_roles.png)
 
 *The same question in four roles. Only HR and the managing director may read the salary; the others get "I don't know".*
 
 ```
-documents ─► connector ─► policy tag ─► agentic search ─► answer with source ─► evaluation ─► release or block ─► monitoring
-             step 2       step 3        steps 4, 5c                             steps 5, 6    steps 7, 8          step 9
+documents ─► connector ─► policy tag ─► agentic RAG: search, answer with source ─► evaluation ─► release or block ─► monitoring
+             step 2       step 3        steps 4, 5c                                steps 5, 6    steps 7, 8          step 9
 ```
 
 <details><summary><b>More pictures: release gate and monitoring</b></summary>
@@ -26,6 +26,9 @@ answer. So v1.1 stays live.*
 
 </details>
 
+**Agentic RAG** means here: the language model decides whether something is missing and writes new searches, in at most two extra
+rounds. It is a simple form, with one model and one search tool ([step 5c](docs/step5_agentic.md)).
+
 ## Where to read
 
 | Step | What | Doc | Script |
@@ -37,7 +40,7 @@ answer. So v1.1 stays live.*
 | 4b | Web page: ask questions in four roles, add a document, see the results | [`step3_policy_tagging.md`](docs/step3_policy_tagging.md#documents-added-in-the-browser) | [`service.py`](src/mittelrag/service.py), [`uploads.py`](src/mittelrag/uploads.py), [`04b_save_answers.py`](scripts/04b_save_answers.py) |
 | 5a | Can a language model evaluate the answers? | [`step5_judge.md`](docs/step5_judge.md) | [`05a_judge_supported.py`](scripts/05a_judge_supported.py), [`05a_judge_correct.py`](scripts/05a_judge_correct.py) |
 | 5b | Which language model answers best | [`step5_answers.md`](docs/step5_answers.md) | [`05b_answers.py`](scripts/05b_answers.py), [`05b_judge.py`](scripts/05b_judge.py) |
-| 5c | One search or agentic search | [`step5_agentic.md`](docs/step5_agentic.md) | [`05c_agentic.py`](scripts/05c_agentic.py) |
+| 5c | One search or agentic RAG | [`step5_agentic.md`](docs/step5_agentic.md) | [`05c_agentic.py`](scripts/05c_agentic.py) |
 | 5d | Follow-up questions | [`step5_follow_up.md`](docs/step5_follow_up.md) | [`05d_follow_up.py`](scripts/05d_follow_up.py) |
 | 6 | Difficult questions, written by a language model | [`step6_difficult.md`](docs/step6_difficult.md) | [`06a_write_difficult.py`](scripts/06a_write_difficult.py), [`06b_difficult.py`](scripts/06b_difficult.py), [`06c_language_search.py`](scripts/06c_language_search.py), [`06d_exact_search.py`](scripts/06d_exact_search.py) |
 | 7 | Release gate: may a new version replace the old one? | [`step7_release_gate.md`](docs/step7_release_gate.md) | [`07_release_gate.py`](scripts/07_release_gate.py), [`gate.py`](src/mittelrag/gate.py) |
@@ -70,7 +73,7 @@ Search: recall@10 (share of the correct documents among the first 10 found) on t
   Both judges together, as used: they agree on 130 of 150 answers, and on these with the human annotations for 87 %.
 - **Answers** (step 5b): `qwen38-27b` gives 248 right, 45 wrong and 57 uncertain answers to 420 questions
   and says "I don't know" 70 times although there is an answer. Evaluated by two language models, without human evaluation.
-- **Agentic search** (step 5c): +2.6 points of 100 compared with one search; 10 questions better, 2 worse.
+- **Agentic RAG** (step 5c): +2.6 points of 100 compared with one search; 10 questions better, 2 worse.
 - **Difficult questions** (step 6): 76 of 93 answered right, 3 wrong, 9 times "I don't know" although there is an answer. Written and
   checked by language models, without human annotation.
 <!-- results:end -->

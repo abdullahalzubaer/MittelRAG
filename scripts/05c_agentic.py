@@ -8,7 +8,7 @@ Single: the answers of the chosen model in step 5b. Agentic: starts with the sam
 most 2 rounds of 2 more searches, each adds up to 5 new passages. If it asks for none, the answer is the one of step 5b, so a
 difference can only come from the additional searches. Judges and points are those of step 5b.
 
-The rule, fixed before the first run: agentic search is used only if it gains at least 0.02 points per question on the
+The rule, fixed before the first run: agentic RAG is used only if it gains at least 0.02 points per question on the
 validation questions. Otherwise the single search stays, because it is faster.
 
 Every answer and mark is saved at once in runs/05c_agentic/, so a stopped run continues where it was.

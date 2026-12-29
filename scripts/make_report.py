@@ -344,7 +344,7 @@ def readme():
         table += (f"- **Answers** (step 5b): `{answers['chosen']}` gives {best['right']} right, {best['wrong']} wrong and {best['uncertain']} "
                   f"uncertain answers to {answers['questions']} questions\n  and says \"I don't know\" {best['unanswered']} times although "
                   "there is an answer. Evaluated by two language models, without human evaluation.\n"
-                  f"- **Agentic search** (step 5c): {100 * gain['points']:+.1f} points of 100 compared with one search; {gain['better']} "
+                  f"- **Agentic RAG** (step 5c): {100 * gain['points']:+.1f} points of 100 compared with one search; {gain['better']} "
                   f"questions better, {gain['worse']} worse.\n")
     hard = load("step6_difficult_test_exact")
     if hard:

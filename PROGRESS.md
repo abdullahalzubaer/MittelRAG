@@ -9,8 +9,8 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 | 1 | Data and models | done |
 | 2 | Connector | done |
 | 3 | Policy tagging (RQ2) | done; all 5,020 documents are labelled, 75 stay locked by an error |
-| 4 | RAG and web service: 4a search benchmark (RQ1), 4b first web page with a temporary model, 4c agentic search | done; the page uses the model of 5b and agentic search (5c) |
-| 5 | Evaluation: 5a check of the LLM judge, 5b answer benchmark, choose the model (RQ1), 5c single or agentic (RQ1), 5d follow-up questions | done: `qwen38-27b`, agentic search and follow-up questions are used |
+| 4 | RAG and web service: 4a search benchmark (RQ1), 4b first web page with a temporary model, 4c agentic RAG | done; the page uses the model of 5b and agentic RAG (5c) |
+| 5 | Evaluation: 5a check of the LLM judge, 5b answer benchmark, choose the model (RQ1), 5c single or agentic (RQ1), 5d follow-up questions | done: `qwen38-27b`, agentic RAG and follow-up questions are used |
 | 6 | Agentic testing: difficult questions (RQ3) | done: 166 questions; exact search repairs a search error |
 | 7 | Model update and release gate (RQ3) | done: v1.1 passed both exams and is live, v4 was blocked in the second one |
 | 8 | Docker, automatic checks on GitHub | done: one command starts the app; every upload is checked |
@@ -34,7 +34,7 @@ What is done, what is open, what needs a decision, and why each step exists. Que
   Four roles (employee, HR, management, managing director) only find what they may read.
 - *Why:* one assistant for the whole company must not show salaries or customer data to everyone.
 
-**4. RAG: single search and agentic search**
+**4. RAG: one search or agentic RAG**
 - *What:* the assistant finds passages and writes an answer with its source. Two versions: one search, or the model
   decides itself whether to search again.
 - *Why:* this is the product itself. Searching again may help with difficult questions but takes longer.
@@ -105,6 +105,11 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 - None at the moment. Decided on 2026-12-20: v1.1 goes live, and the follow-up questions stay on the page.
 
 ## Log (latest; older entries in `docs/log.md`)
+
+### 2026-12-29
+
+- **Name (5c)** — "agentic search" is now called "agentic RAG", the usual term, with a short explanation in the README, step 5c and the
+  report. Only the name changed, not how it works. Older log entries keep the old name.
 
 ### 2026-12-21
 

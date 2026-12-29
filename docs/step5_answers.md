@@ -1,4 +1,4 @@
-← [Step 5a: judge](step5_judge.md) · [README](../README.md) · [Step 5c: agentic search](step5_agentic.md) →
+← [Step 5a: judge](step5_judge.md) · [README](../README.md) · [Step 5c: agentic RAG](step5_agentic.md) →
 
 # Step 5b: which language model answers best?
 
@@ -72,7 +72,7 @@ Data: `results/step5b_answers_test.json`.
 | Reasoning before the answer | off for `qwen38-27b` | faster | no |
 | Passage size | 800 characters | found most correct documents ([step 2](step2_connector.md)) | yes: 1,500, 3,000, whole documents |
 | Passages for the model | the best 10 of the first 50 | a usual size | no |
-| Agentic search | at most 2 rounds, 2 searches each, 5 new passages per search | limits the waiting time | only on or off ([step 5c](step5_agentic.md)) |
+| Agentic RAG | at most 2 rounds, 2 searches each, 5 new passages per search | limits the waiting time | only on or off ([step 5c](step5_agentic.md)) |
 
 Temperature 0 does not make a served model repeat itself: the same question can still get a slightly different answer
 ([step 7](step7_release_gate.md)).

@@ -37,7 +37,7 @@ Small and mid-sized companies want to ask questions about their own documents. A
 show it to the wrong person, and not get worse unnoticed when a part of it is replaced. MittelRAG is an end-to-end prototype for these
 three points, built from open models. \emph{Quality:} we compared seven search methods and six language models on three public benchmark
 datasets with \nQuestions{} questions. The chosen hybrid search (BM25, embeddings and a reranker) reaches a recall@10 of \recallChosen\,\%.
-With agentic search, the chosen model, Qwen3.8-27B, invented no answer on the test questions, but it stays silent for \againUnanswered{} of
+With agentic RAG, the chosen model, Qwen3.8-27B, invented no answer on the test questions, but it stays silent for \againUnanswered{} of
 \nSearchQuestions{} questions that have an answer. \emph{Access:} the same model labels each document by who may read it. In a test with
 \tagDocs{} documents and \tagDocs{} hidden secrets, this caused no leak, but \tagStrict{} documents were labelled too strictly.
 \emph{Updates:} a release gate compares every new version with the old one. Our best remedy for the silence passed a first exam, but was
@@ -80,7 +80,7 @@ RQ1 and RQ2 decide what the live system uses.
   \node[box] (index) at (5.6,0) {Search index\\(Qdrant)};
   \node[box] (page) at (0,-2.05) {\textbf{3} Web page:\\question and role};
   \node[box] (follow) at (2.8,-2.05) {\textbf{4} Follow-up\\(optional)};
-  \node[box] (search) at (5.6,-2.05) {\textbf{5} Agentic search\\and answer};
+  \node[box] (search) at (5.6,-2.05) {\textbf{5} Agentic RAG:\\search, answer};
   \node[box] (monitoring) at (0,-4.25) {\textbf{6} Monitoring};
   \node[box] (gate) at (2.8,-4.25) {\textbf{7} Release gate\\for new versions};
   \node[box] (live) at (5.6,-4.25) {Live version\\(models, prompts)};
@@ -102,8 +102,8 @@ RQ1 and RQ2 decide what the live system uses.
   \draw[arr] (gate) -- (live);
   \draw[arr] ([xshift=6mm]live.north) -- ([xshift=6mm]search.south);
 \end{tikzpicture}
-\Description{Flow diagram in three rows. Documents: connector, access labels, search index. Questions: web page, follow-up, agentic search
-and answer, which gets readable passages from the index and returns the answer to the web page. Updates: monitoring, release gate, live
+\Description{Flow diagram in three rows. Documents: connector, access labels, search index. Questions: web page, follow-up, agentic RAG
+(search and answer), which gets readable passages from the index and returns the answer to the web page. Updates: monitoring, release gate, live
 version, which is used for search and answer.}
 \caption{Architecture of MittelRAG. \emph{Documents:} (1) a connector reads them, (2) a language model labels who may read them, and they go
 into the search index. \emph{Questions:} (3) a user asks in a role, (4) a follow-up question is first completed, and (5) the model gets only
@@ -116,7 +116,7 @@ from daily use become test questions, and (7) a new version goes live only if it
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.86\textwidth,trim=0 285 0 0,clip]{../docs/images/roles.png}
+\includegraphics[width=0.86\textwidth]{../docs/images/four_roles.png}
 \Description{Screenshot of the web page. The question What does Anna Huber earn is answered for HR and the managing director, with the source.
 Employee and management get: I don't know.}
 \caption{The web page: the same question in all four roles. Only HR and the managing director may read the salary (label
@@ -129,7 +129,7 @@ paragraphs below. The live system holds \nLiveDocs{} documents of one invented c
 example a salary review.
 
 One language model, Qwen3.8-27B, does all the reading and writing in steps 2, 4 and 5.\footnote{It was chosen in separate comparisons for the labels
-(Section~\ref{sec:access}) and the answers (Section~\ref{sec:answers}). For follow-up questions and agentic search we did not compare models.} Every model can be replaced; the release gate is there to check
+(Section~\ref{sec:access}) and the answers (Section~\ref{sec:answers}). For follow-up questions and agentic RAG we did not compare models.} Every model can be replaced; the release gate is there to check
 the change. All models are open and run on servers of NHR@FAU and the University of Passau.
 
 \paragraph{(1) Connector.} Company documents change every day, and the assistant must not answer from an old or deleted one. The
@@ -176,7 +176,7 @@ searched as it is. With rewriting, \followRight{} of \nFollow{} test questions w
 a salary that HR asked for. Each role therefore has its own chat. As a test, we tried \followRoles{} times to continue a chat in another role, and the
 system refused every time.
 
-\paragraph{(5) Agentic search and answer.} A question often uses other words than the document, but a name or a number must match exactly.
+\paragraph{(5) Agentic RAG: search and answer.} A question often uses other words than the document, but a name or a number must match exactly.
 Hybrid search covers both: embeddings (Qwen3-Embedding-4B) compare the meaning, and BM25 compares words. The embedding search is
 \emph{exact}: it compares the question with every passage that the role may read, because the approximate search, the default in
 Qdrant and most vector databases, skips most of them and can miss the right one (Section~\ref{sec:difficult}). The scores of the two searches cannot be compared; reciprocal rank fusion (RRF)
@@ -187,7 +187,7 @@ says so, to keep users from waiting for a slow server; the recall@10 on the test
 
 One search is not always enough, for example if the answer is spread over two documents. The language model, Qwen3.8-27B, therefore gets the
 best ten passages and first decides whether something is missing. If so, it writes up to two new searches, in at most two rounds, and each adds
-up to five passages. This is similar to tool calling with one tool: the model asks for a search in a short JSON reply, and the program runs it
+up to five passages. This is a simple form of agentic RAG, similar to tool calling with one tool: the model asks for a search in a short JSON reply, and the program runs it
 with the same role filter. Then the model answers only from the passages and names them, or says ``I don't know'', because an invented answer is
 worse than none.
 
@@ -266,7 +266,7 @@ Judge & Agree & $\kappa$ & Found & False al. \\
 \end{tabular}
 \end{table}
 
-\paragraph{Judges.} Judges are needed only where the system writes an answer in its own words: the language models and agentic search in RQ1,
+\paragraph{Judges.} Judges are needed only where the system writes an answer in its own words: the language models and agentic RAG in RQ1,
 and the difficult questions and release gate in RQ3. The search, ``I don't know'' (the dataset says whether an answer exists) and the labels of RQ2
 are evaluated programmatically. RQ1 and RQ3 compare several models and versions on the same questions, which yields several thousand answers. Human
 annotation at this scale was not feasible for this prototype. In addition, a correct answer can be phrased differently from the known answer, so an
@@ -416,10 +416,10 @@ Qwen3.8-27B invented no answer but stayed silent \answerUnanswered{} times, a we
 \silentFoundTest{} of \answerUnanswered{} on the test, so caution is the main cause. In three validation cases read by Claude Opus~5.5 (high), the answer stood almost
 word for word in the first passage.
 
-\subsection{Does agentic search help?}\label{sec:agentic}
+\subsection{Does agentic RAG help?}\label{sec:agentic}
 
 \begin{table}[t]
-\caption{RQ1, agentic search compared with one search on the \nAnswerQuestions{} test questions. Points [95\,\% interval]. Docs: correct documents among the passages (\%); the
+\caption{RQ1, agentic RAG compared with one search on the \nAnswerQuestions{} test questions. Points [95\,\% interval]. Docs: correct documents among the passages (\%); the
 other columns, data, ground truth and judges as in Table~\ref{tab:answers}.}
 \label{tab:agentic}
 \small
@@ -433,14 +433,14 @@ other columns, data, ground truth and judges as in Table~\ref{tab:answers}.}
 \end{tabular}
 \end{table}
 
-\paragraph{Method.} One search can miss a part of the answer, but every further search costs time. Agentic search, in which the
+\paragraph{Method.} One search can miss a part of the answer, but every further search costs time. Agentic RAG, in which the
 model may search again (Section~\ref{sec:system}), is therefore used only if it gains at least two points on validation. Both ways start with the
 same passages, and if the model wants no further search, the answer is the same. A difference comes only from the additional searches.
 
 \paragraph{Results.} On validation it gained \againTuneGain{} points: \againTuneBetter{} questions got better and \againTuneWorse{} worse. So the live system uses it. On
 the \nAnswerQuestions{} test questions (Table~\ref{tab:agentic}) the gain is smaller, \againGain{} points: the model searched again for \againSearched{}
 questions, \againBetter{} got better and \againWorse{} worse. Again no answer was invented.
-No German question changed. So agentic search helps a little, but it does not cure the caution: the model still
+No German question changed. So agentic RAG helps a little, but it does not cure the caution: the model still
 stays silent for \againUnanswered{} of the \nSearchQuestions{} questions that have an answer.
 
 \section{RQ2: Access}\label{sec:access}
@@ -618,7 +618,7 @@ one, and was blocked. The invented answer is a borderline case: it gives a part 
 \section{Conclusion and future work}\label{sec:conclusion}
 
 An end-to-end assistant for company documents can be built from open models, and targeted benchmarks help to choose its parts.
-\textbf{RQ1:} hybrid search with a reranker, a model that rarely guesses, and agentic search if something is missing. But no part is best
+\textbf{RQ1:} hybrid search with a reranker, a model that rarely guesses, and agentic RAG, which searches again if something is missing. But no part is best
 everywhere: hybrid search does not help for every kind of document, and the model that invented no answer on the test is often silent.
 \textbf{RQ2:} yes in our small test, at the price of some labels that are too strict; so a person confirms the label of an uploaded document.
 \textbf{RQ3:} difficult questions found an error that the benchmarks had missed, and the gate stopped a version that looked better at first. The model is
@@ -666,7 +666,7 @@ Judges: supported (Sec.~\ref{sec:measure}) & \nJudge{} RAGTruth answers & choose
 Judges: correct (Sec.~\ref{sec:measure}) & \nCorrect{} own answers to validation questions, annotated by Claude Opus~5.5 (high) & agreement of the two chosen judges; nothing is chosen & -- & -- \\
 Search (Sec.~\ref{sec:search}) & \nTune{} questions & choose the search method and the embedding model & \nTest{} questions (\nSearchQuestions{} with an answer) & recall@10 and MRR@10 (Table~\ref{tab:search}) \\
 Language model (Sec.~\ref{sec:answers}) & \nTune{} questions & choose the model by the fixed rule & \nTest{} questions & points of all models (Table~\ref{tab:answers}) \\
-Agentic search (Sec.~\ref{sec:agentic}) & \nTune{} questions & use it only if it gains at least two points & \nTest{} questions & gain over one search (Table~\ref{tab:agentic}) \\
+Agentic RAG (Sec.~\ref{sec:agentic}) & \nTune{} questions & use it only if it gains at least two points & \nTest{} questions & gain over one search (Table~\ref{tab:agentic}) \\
 Labels (Sec.~\ref{sec:access}) & \tagDocs{} documents and \tagDocs{} hidden secrets & choose the model, the fast first look and the second look & \tagDocs{} other documents and \tagDocs{} other secrets & labels, leaks and secrets found (Table~\ref{tab:tagging}) \\
 Difficult questions (Sec.~\ref{sec:difficult}) & \nDifficultTune{} questions & test repairs (translated question dropped, exact search checked) & \nDifficult{} questions & weak points of the live version (Table~\ref{tab:difficult}) \\
 Release gate (Sec.~\ref{sec:gate}) & \gateQuestions{} questions: \nTune{} normal, \nDifficultTune{} difficult, \nFromUse{} from use & first exam: may a new version continue? & \gateTestQuestions{} questions: \nTest{} normal, \nDifficult{} difficult & second exam, once per version that passed; then a person decides (Table~\ref{tab:gate}) \\
@@ -681,7 +681,7 @@ replaced by the program. Earlier versions and the prompts that wrote the difficu
 
 \subsection{The assistant (Qwen3.8-27B)}
 \prompt{Answer}{Writes the answer from the passages}{answer_v1}
-\prompt{Agentic search}{Decides whether something is missing}{search_again_v1}
+\prompt{Agentic RAG}{Decides whether something is missing}{search_again_v1}
 \prompt{Follow-up question}{Makes the question complete before the search}{follow_up_v1}
 \prompt{Second try}{Only in the version that the gate blocked, after ``I don't know''}{answer_v3}
 

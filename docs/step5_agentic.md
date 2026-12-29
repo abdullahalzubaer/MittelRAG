@@ -1,13 +1,14 @@
 ← [Step 5b: answers](step5_answers.md) · [README](../README.md) · [Step 5d: follow-up questions](step5_follow_up.md) →
 
-# Step 5c: one search or agentic search?
+# Step 5c: one search or agentic RAG?
 
-**Status:** done. Agentic search was chosen on the validation questions, checked once on the test questions, and is used by the
+**Status:** done. Agentic RAG was chosen on the validation questions, checked once on the test questions, and is used by the
 service.
 
-**Agentic search** means here: the language model decides whether something is missing and writes its own new searches. It is
+**Agentic RAG** means here: the language model decides whether something is missing and writes its own new searches. It is
 similar to tool calling with one tool, but the model asks in a short JSON reply and our program runs the search. The first
-search always runs.
+search always runs. So it is a simple form of agentic RAG: one model, one search tool, at most two extra rounds, and no separate plan.
+Until 2026-12-29 we called it "agentic search".
 
 **Why:** some answers are spread over several documents, and one search can miss one of them. Searching again costs time, so
 it should only be used if the answers really get better.
@@ -59,7 +60,7 @@ Data: `results/step5c_agentic_test.json`.
 
 ## Design decisions
 
-**D1. The rule was fixed before the first full run.** Agentic search is used only if it gains at least 0.02 points per question
+**D1. The rule was fixed before the first full run.** Agentic RAG is used only if it gains at least 0.02 points per question
 on validation. Otherwise one search stays, because it is faster.
 
 **D2. At most two more rounds.** Without a limit, a question without an answer would be searched for forever.

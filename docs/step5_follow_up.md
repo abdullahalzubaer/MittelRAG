@@ -1,4 +1,4 @@
-← [Step 5c: agentic search](step5_agentic.md) · [README](../README.md) · [Step 6: difficult questions](step6_difficult.md) →
+← [Step 5c: agentic RAG](step5_agentic.md) · [README](../README.md) · [Step 6: difficult questions](step6_difficult.md) →
 
 # Step 5d: follow-up questions
 
