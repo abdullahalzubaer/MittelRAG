@@ -106,6 +106,11 @@ What is done, what is open, what needs a decision, and why each step exists. Que
 
 ## Log (latest; older entries in `docs/log.md`)
 
+### 2027-01-01
+
+- **Report, author (10)** — the author is now named as an independent researcher, with ORCID, email and a note that the project was carried
+  out independently of the PhD position. Nothing else in the report changed.
+
 ### 2026-12-29
 
 - **Name (5c)** — "agentic search" is now called "agentic RAG", the usual term, with a short explanation in the README, step 5c and the
